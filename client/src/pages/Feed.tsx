@@ -78,7 +78,7 @@ export default function Feed() {
             <PostComposer
               onSubmit={handleCreatePost}
               isLoading={createPostMutation.isPending}
-              userProfilePicture={user?.profilePicture}
+              userProfilePicture={user?.profilePicture || undefined}
               userName={user?.name || "User"}
             />
 

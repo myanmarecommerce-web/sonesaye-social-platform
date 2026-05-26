@@ -10,6 +10,10 @@ import Feed from "./pages/Feed";
 import Reels from "./pages/Reels";
 import Marketplace from "./pages/Marketplace";
 import Messenger from "./pages/Messenger";
+import Profile from "./pages/Profile";
+import Groups from "./pages/Groups";
+import Watch from "./pages/Watch";
+import Saved from "./pages/Saved";
 
 function Router() {
   const { isAuthenticated, loading } = useAuth();
@@ -23,9 +27,13 @@ function Router() {
     <Switch>
       <Route path={"/login"} component={Login} />
       <Route path={"/"} component={isAuthenticated ? Feed : Login} />
+      <Route path={"/profile/:id"} component={isAuthenticated ? Profile : Login} />
+      <Route path={"/groups"} component={isAuthenticated ? Groups : Login} />
+      <Route path={"/watch"} component={isAuthenticated ? Watch : Login} />
       <Route path={"/reels"} component={isAuthenticated ? Reels : Login} />
       <Route path={"/marketplace"} component={isAuthenticated ? Marketplace : Login} />
       <Route path={"/messenger"} component={isAuthenticated ? Messenger : Login} />
+      <Route path={"/saved"} component={isAuthenticated ? Saved : Login} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
@@ -37,6 +45,7 @@ function Router() {
 // - Using light theme with Navy Blue, Gold, and White color palette
 // - Colors are defined in index.css with CSS variables
 // - Theme is consistent across all components
+// - Primary: Navy Blue (#001F3F), Accent: Gold (#D4AF37), Background: White (#FFFFFF)
 
 function App() {
   return (

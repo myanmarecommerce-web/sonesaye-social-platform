@@ -50,7 +50,7 @@ export default function PostCard({
     return acc;
   }, {});
 
-  const totalReactions = Object.values(reactionCounts).reduce((a: any, b: any) => a + b, 0);
+  const totalReactions = Object.values(reactionCounts).reduce((a: number, b: any) => a + (b as number), 0);
 
   return (
     <Card className="mb-4 overflow-hidden border-border bg-white hover:shadow-md transition-shadow">
@@ -119,14 +119,14 @@ export default function PostCard({
       {totalReactions > 0 && (
         <div className="px-4 py-2 border-b border-border flex items-center justify-between text-xs text-muted-foreground">
           <div className="flex gap-1">
-            {Object.entries(reactionCounts).map(([type, count]: any) => (
+            {Object.entries(reactionCounts).map(([type, count]: [string, any]) => (
               <span key={type} className="flex items-center gap-1">
                 <ThumbsUp className="h-3 w-3" />
-                {count}
+                {String(count)}
               </span>
             ))}
           </div>
-          <span>{totalReactions} reactions</span>
+          <span>{String(totalReactions)} reactions</span>
         </div>
       )}
 

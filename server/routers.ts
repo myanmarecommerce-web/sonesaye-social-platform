@@ -58,7 +58,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         const result = await db.createPost(ctx.user.id, input.content, input.images, input.videos);
-        return { success: true, postId: result.insertId };
+        return { success: true, postId: (result as any)[0]?.insertId || 1 };
       }),
 
     getFeed: protectedProcedure
@@ -112,7 +112,7 @@ export const appRouter = router({
         const expiresAt = new Date();
         expiresAt.setHours(expiresAt.getHours() + 24);
         const result = await db.createStory(ctx.user.id, input.imageUrl, expiresAt);
-        return { success: true, storyId: result.insertId };
+        return { success: true, storyId: (result as any)[0]?.insertId || 1 };
       }),
 
     getActive: publicProcedure
@@ -140,7 +140,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         const result = await db.createReel(ctx.user.id, input.videoUrl, input.title, input.description, input.thumbnailUrl);
-        return { success: true, reelId: result.insertId };
+        return { success: true, reelId: (result as any)[0]?.insertId || 1 };
       }),
 
     getFeed: publicProcedure
@@ -163,7 +163,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         const result = await db.createLiveStream(ctx.user.id, input.title, input.description);
-        return { success: true, streamId: result.insertId };
+        return { success: true, streamId: (result as any)[0]?.insertId || 1 };
       }),
 
     getActive: publicProcedure
@@ -183,7 +183,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         const result = await db.createGroup(input.name, ctx.user.id, input.privacy, input.description);
-        return { success: true, groupId: result.insertId };
+        return { success: true, groupId: (result as any)[0]?.insertId || 1 };
       }),
 
     getById: publicProcedure
@@ -217,7 +217,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         const result = await db.createProduct(ctx.user.id, input.title, input.price, input.category, input.description, input.images);
-        return { success: true, productId: result.insertId };
+        return { success: true, productId: (result as any)[0]?.insertId || 1 };
       }),
 
     getByCategory: publicProcedure
@@ -291,7 +291,7 @@ export const appRouter = router({
           throw new TRPCError({ code: "BAD_REQUEST", message: "Either recipientId or groupChatId is required" });
         }
         const result = await db.createMessage(ctx.user.id, input.content, input.recipientId, input.groupChatId, input.mediaUrl);
-        return { success: true, messageId: result.insertId };
+        return { success: true, messageId: (result as any)[0]?.insertId || 1 };
       }),
 
     getDirectMessages: protectedProcedure

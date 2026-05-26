@@ -15,7 +15,7 @@
 - [x] Frontend: Login page with logo and theme
 - [ ] Frontend: Sign-up page with form validation
 - [x] Frontend: OAuth callback handling
-- [ ] Frontend: User profile page with edit capability
+- [x] Frontend: User profile page with edit capability
 - [x] Frontend: Creator mode toggle UI
 
 ## News Feed & Posts
@@ -127,6 +127,10 @@
 - [x] Frontend: User profile dropdown in header
 - [x] Frontend: Notification bell (placeholder)
 - [x] Frontend: Search bar in header
+- [x] Frontend: Profile page with edit capability
+- [x] Frontend: Groups discovery page
+- [x] Frontend: Watch/Videos page
+- [x] Frontend: Saved items page
 
 ## Utilities & Polish
 - [x] Backend: Error handling and validation

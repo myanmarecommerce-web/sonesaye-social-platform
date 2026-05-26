@@ -315,7 +315,7 @@ export async function createProduct(sellerId: number, title: string, price: numb
   const result = await db.insert(products).values({
     sellerId,
     title,
-    price,
+    price: String(price),
     category,
     description,
     images: images ? JSON.stringify(images) : null,
@@ -386,13 +386,12 @@ export async function getSavedItems(userId: number, itemType?: 'post' | 'reel' |
   const db = await getDb();
   if (!db) return [];
 
-  let query = db.select().from(savedItems).where(eq(savedItems.userId, userId));
-
+  const conditions = [eq(savedItems.userId, userId)];
   if (itemType) {
-    query = query.where(eq(savedItems.itemType, itemType));
+    conditions.push(eq(savedItems.itemType, itemType));
   }
 
-  const result = await (query as any)
+  const result = await (db.select().from(savedItems).where(and(...conditions)) as any)
     .orderBy(desc(savedItems.savedAt))
     .limit(limit)
     .offset(offset);
