@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Heart,
+  MessageCircle,
+  Share2,
+  MoreHorizontal,
+  ThumbsUp,
+} from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+interface PostCardProps {
+  id: number;
+  author: {
+    id: number;
+    name: string;
+    profilePicture?: string;
+  };
+  content: string;
+  images?: string[];
+  videos?: string[];
+  createdAt: Date;
+  reactions?: any[];
+  onReact?: (reactionType: string) => void;
+  onShare?: () => void;
+}
+
+export default function PostCard({
+  id,
+  author,
+  content,
+  images,
+  videos,
+  createdAt,
+  reactions = [],
+  onReact,
+  onShare,
+}: PostCardProps) {
+  const [isLiked, setIsLiked] = useState(false);
+
+  const reactionCounts = reactions.reduce((acc: any, r: any) => {
+    acc[r.reactionType] = (acc[r.reactionType] || 0) + 1;
+    return acc;
+  }, {});
+
+  const totalReactions = Object.values(reactionCounts).reduce((a: any, b: any) => a + b, 0);
+
+  return (
+    <Card className="mb-4 overflow-hidden border-border bg-white hover:shadow-md transition-shadow">
+      {/* Header */}
+      <div className="p-4 border-b border-border flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <img
+            src={author.profilePicture || "https://via.placeholder.com/40"}
+            alt={author.name}
+            className="h-10 w-10 rounded-full object-cover"
+          />
+          <div>
+            <h3 className="font-semibold text-foreground">{author.name}</h3>
+            <p className="text-xs text-muted-foreground">
+              {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
+            </p>
+          </div>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem>Save Post</DropdownMenuItem>
+            <DropdownMenuItem>Report</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
+      {/* Content */}
+      <div className="p-4">
+        <p className="text-foreground mb-3">{content}</p>
+
+        {/* Images */}
+        {images && images.length > 0 && (
+          <div className={`grid gap-2 mb-3 ${images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+            {images.map((img, idx) => (
+              <img
+                key={idx}
+                src={img}
+                alt={`Post image ${idx + 1}`}
+                className="w-full h-48 object-cover rounded-lg"
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Videos */}
+        {videos && videos.length > 0 && (
+          <div className="mb-3 space-y-2">
+            {videos.map((video, idx) => (
+              <video
+                key={idx}
+                src={video}
+                controls
+                className="w-full h-48 rounded-lg bg-black"
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Reactions Bar */}
+      {totalReactions > 0 && (
+        <div className="px-4 py-2 border-b border-border flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex gap-1">
+            {Object.entries(reactionCounts).map(([type, count]: any) => (
+              <span key={type} className="flex items-center gap-1">
+                <ThumbsUp className="h-3 w-3" />
+                {count}
+              </span>
+            ))}
+          </div>
+          <span>{totalReactions} reactions</span>
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="p-3 flex gap-2 border-t border-border">
+        <Button
+          variant="ghost"
+          className="flex-1 text-muted-foreground hover:text-primary hover:bg-secondary"
+          onClick={() => {
+            setIsLiked(!isLiked);
+            onReact?.("like");
+          }}
+        >
+          <Heart className={`h-4 w-4 mr-2 ${isLiked ? "fill-destructive text-destructive" : ""}`} />
+          Like
+        </Button>
+        <Button
+          variant="ghost"
+          className="flex-1 text-muted-foreground hover:text-primary hover:bg-secondary"
+        >
+          <MessageCircle className="h-4 w-4 mr-2" />
+          Comment
+        </Button>
+        <Button
+          variant="ghost"
+          className="flex-1 text-muted-foreground hover:text-primary hover:bg-secondary"
+          onClick={onShare}
+        >
+          <Share2 className="h-4 w-4 mr-2" />
+          Share
+        </Button>
+      </div>
+    </Card>
+  );
+}

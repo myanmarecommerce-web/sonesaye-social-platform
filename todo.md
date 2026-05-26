@@ -1,0 +1,152 @@
+# Myanmarecommerce Social Media Platform - Phase 1 TODO
+
+## Theme & Branding
+- [x] Process and optimize logo asset
+- [x] Define Navy Blue, Gold, White color palette in Tailwind config
+- [x] Integrate logo into Login/Sign-up pages
+- [x] Integrate logo into Header/Navigation
+- [x] Apply theme colors to all UI components
+
+## Authentication & User Management
+- [x] Backend: User schema with profile fields (bio, profilePicture, coverPhoto, isCreator)
+- [x] Backend: OAuth login/signup procedures
+- [x] Backend: User profile update procedures
+- [x] Backend: Professional/Creator Mode toggle procedure
+- [x] Frontend: Login page with logo and theme
+- [ ] Frontend: Sign-up page with form validation
+- [x] Frontend: OAuth callback handling
+- [ ] Frontend: User profile page with edit capability
+- [x] Frontend: Creator mode toggle UI
+
+## News Feed & Posts
+- [x] Backend: Posts schema (content, images, videos, reactions, shares)
+- [x] Backend: Feed algorithm procedure (chronological + algorithmic sorting)
+- [x] Backend: Post creation procedure (text, images, videos)
+- [x] Backend: Post reactions procedure (Like, Love, Haha, Wow, Sad, Angry)
+- [x] Backend: Post share procedure
+- [x] Backend: Infinite scroll pagination
+- [x] Frontend: News feed layout with infinite scroll
+- [x] Frontend: Post card component with reactions
+- [x] Frontend: Post creation modal/composer
+- [x] Frontend: Image/video upload preview
+- [x] Frontend: Share functionality UI
+
+## Stories
+- [x] Backend: Stories schema (24-hour expiry, viewer tracking)
+- [x] Backend: Story creation procedure
+- [x] Backend: Story viewer procedure
+- [ ] Backend: Story expiry cleanup job
+- [ ] Frontend: Story creation flow
+- [x] Frontend: Story viewer component
+- [ ] Frontend: Story ring indicators on profiles
+- [ ] Frontend: Story timeline/carousel
+
+## Watch & Reels
+- [x] Backend: Reels schema (vertical videos, metadata)
+- [x] Backend: Reels feed procedure with infinite scroll
+- [ ] Backend: Reel interactions (reactions, comments)
+- [x] Frontend: Vertical video feed (TikTok-style)
+- [x] Frontend: Video player with controls
+- [ ] Frontend: Reel upload interface
+- [ ] Frontend: Reel interactions UI
+
+## Live Streaming
+- [x] Backend: Live streams schema (status, viewer count, metadata)
+- [x] Backend: Go-live procedure
+- [ ] Backend: Live stream status updates
+- [ ] Frontend: Go-live button and modal
+- [ ] Frontend: Live stream viewer with live badge
+- [ ] Frontend: Viewer count display
+- [ ] Frontend: Live chat UI (placeholder)
+
+## Groups
+- [x] Backend: Groups schema (name, description, privacy, members)
+- [x] Backend: Group creation procedure
+- [ ] Backend: Group member management (add, remove, roles)
+- [x] Backend: Group posts procedure
+- [x] Backend: Group privacy settings (Public/Private)
+- [ ] Frontend: Groups discovery page
+- [ ] Frontend: Group creation form
+- [ ] Frontend: Group profile page
+- [ ] Frontend: Group member management UI
+- [ ] Frontend: Group posts feed
+
+## Marketplace
+- [x] Backend: Products schema (title, description, price, images, category)
+- [x] Backend: Product listing procedure
+- [x] Backend: Product search and filter procedure
+- [x] Backend: Category browsing procedure
+- [ ] Backend: Product detail procedure
+- [x] Frontend: Marketplace home with categories
+- [x] Frontend: Product listing grid
+- [ ] Frontend: Product detail page
+- [x] Frontend: Search and filter UI
+- [ ] Frontend: Product upload form
+
+## Ads Manager
+- [x] Backend: Ads schema (campaign, budget, targeting, status)
+- [x] Backend: Ad creation procedure
+- [ ] Backend: Ad performance analytics procedure
+- [ ] Backend: Ad status management (active, paused, ended)
+- [ ] Frontend: Ads manager dashboard
+- [ ] Frontend: Ad creation form
+- [ ] Frontend: Ad performance metrics display
+- [ ] Frontend: Ad campaign management UI
+
+## Messenger
+- [x] Backend: Messages schema (sender, receiver, content, media)
+- [x] Backend: Direct message procedure
+- [ ] Backend: Group chat procedure
+- [x] Backend: Message history procedure
+- [ ] Backend: Real-time message updates (WebSocket/polling)
+- [x] Frontend: Messenger page with conversation list
+- [x] Frontend: Direct message chat UI
+- [ ] Frontend: Group chat UI
+- [x] Frontend: Message input with media support
+- [ ] Frontend: Real-time message updates
+
+## Memories
+- [ ] Backend: Memories query procedure (posts from same date previous years)
+- [ ] Backend: Memory filtering and sorting
+- [ ] Frontend: Memories page/section
+- [ ] Frontend: Memory timeline display
+- [ ] Frontend: Memory sharing UI
+
+## Saved/Bookmarks
+- [x] Backend: Saved items schema (posts, videos, products)
+- [x] Backend: Save/unsave procedure
+- [x] Backend: Saved items query procedure
+- [ ] Frontend: Saved items page
+- [x] Frontend: Save button on posts/videos/products
+- [ ] Frontend: Saved items grid/list display
+
+## Navigation & Layout
+- [x] Frontend: Main navigation header with logo
+- [x] Frontend: Sidebar navigation with all sections
+- [ ] Frontend: Mobile responsive navigation
+- [x] Frontend: User profile dropdown in header
+- [x] Frontend: Notification bell (placeholder)
+- [x] Frontend: Search bar in header
+
+## Utilities & Polish
+- [x] Backend: Error handling and validation
+- [ ] Backend: Rate limiting
+- [ ] Backend: Input sanitization
+- [x] Frontend: Loading states and skeletons
+- [x] Frontend: Error boundaries and error messages
+- [x] Frontend: Toast notifications
+- [ ] Frontend: Empty states
+- [ ] Frontend: Responsive design (mobile, tablet, desktop)
+- [ ] Frontend: Accessibility (ARIA labels, keyboard navigation)
+- [x] Testing: Unit tests for critical procedures
+- [ ] Testing: Component tests for UI elements
+- [ ] Documentation: API documentation
+- [ ] Documentation: Component documentation
+
+## Deployment & Final
+- [ ] Environment configuration
+- [ ] Database migrations
+- [ ] Build and deployment setup
+- [ ] Performance optimization
+- [ ] Security review
+- [ ] Final testing and QA
