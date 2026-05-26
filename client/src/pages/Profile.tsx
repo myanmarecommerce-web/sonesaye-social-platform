@@ -39,11 +39,14 @@ export default function Profile() {
           <div className="max-w-4xl mx-auto px-4 pb-8">
             {/* Cover Photo */}
             <div className="relative h-48 bg-gradient-to-r from-primary to-accent rounded-lg overflow-hidden mb-4">
-              <img
-                src={user.coverPhoto || "https://via.placeholder.com/1200x300"}
-                alt="Cover"
-                className="w-full h-full object-cover"
-              />
+                <img
+                  src={user.coverPhoto || "https://via.placeholder.com/1200x300"}
+                  alt="Cover"
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = "https://via.placeholder.com/1200x300";
+                  }}
+                />
             </div>
 
             {/* Profile Header */}
@@ -52,7 +55,7 @@ export default function Profile() {
               <div className="relative -mt-16 z-10">
                 <img
                   src={user.profilePicture || "https://via.placeholder.com/150"}
-                  alt={user.name}
+                  alt={user.name || "User"}
                   className="h-32 w-32 rounded-full object-cover border-4 border-white shadow-lg"
                 />
               </div>
@@ -60,8 +63,8 @@ export default function Profile() {
               {/* Info & Actions */}
               <div className="flex-1 flex items-end justify-between pb-4">
                 <div>
-                  <h1 className="text-3xl font-bold text-primary">{user.name}</h1>
-                  <p className="text-muted-foreground">@{user.email?.split("@")[0]}</p>
+                  <h1 className="text-3xl font-bold text-primary">{user.name || "User"}</h1>
+                  <p className="text-muted-foreground">@{(user.email || "user").split("@")[0]}</p>
                 </div>
 
                 <div className="flex gap-2">
