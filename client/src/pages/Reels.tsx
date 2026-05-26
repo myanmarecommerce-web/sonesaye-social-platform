@@ -3,6 +3,8 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
 import SocialHeader from "@/components/SocialHeader";
 import SocialSidebar from "@/components/SocialSidebar";
+import Avatar from "@/components/Avatar";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 import { trpc } from "@/lib/trpc";
 import { Heart, MessageCircle, Share2, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,13 +66,11 @@ export default function Reels() {
           {currentReel ? (
             <div className="relative w-full h-full max-w-md bg-black flex items-center justify-center">
               {/* Video */}
-              <video
-                ref={videoRef}
-                src={currentReel.videoUrl}
-                className="w-full h-full object-cover"
-                autoPlay
-                muted={isMuted}
-                loop
+              <ImagePlaceholder
+                alt={currentReel.title || "Reel"}
+                type="reel"
+                index={currentIndex}
+                className="w-full h-full"
               />
 
               {/* Overlay Gradient */}
@@ -104,10 +104,9 @@ export default function Reels() {
               {/* Bottom Info */}
               <div className="absolute bottom-4 left-4 right-4 z-10">
                 <div className="flex items-center gap-3 mb-3">
-                  <img
-                    src="https://via.placeholder.com/40"
-                    alt="Creator"
-                    className="h-10 w-10 rounded-full object-cover"
+                  <Avatar
+                    name="Creator"
+                    size="md"
                   />
                   <div>
                     <h3 className="text-white font-semibold text-sm">Creator Name</h3>

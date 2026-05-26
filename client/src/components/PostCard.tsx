@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import Avatar from "@/components/Avatar";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 import {
   Heart,
   MessageCircle,
@@ -57,10 +59,10 @@ export default function PostCard({
       {/* Header */}
       <div className="p-4 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img
-            src={author.profilePicture || "https://via.placeholder.com/40"}
-            alt={author.name}
-            className="h-10 w-10 rounded-full object-cover"
+          <Avatar
+            name={author.name}
+            src={author.profilePicture}
+            size="md"
           />
           <div>
             <h3 className="font-semibold text-foreground">{author.name}</h3>
@@ -90,11 +92,12 @@ export default function PostCard({
         {images && images.length > 0 && (
           <div className={`grid gap-2 mb-3 ${images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
             {images.map((img, idx) => (
-              <img
+              <ImagePlaceholder
                 key={idx}
-                src={img}
                 alt={`Post image ${idx + 1}`}
-                className="w-full h-48 object-cover rounded-lg"
+                type="post"
+                index={idx}
+                className="w-full h-48 rounded-lg"
               />
             ))}
           </div>
@@ -104,12 +107,14 @@ export default function PostCard({
         {videos && videos.length > 0 && (
           <div className="mb-3 space-y-2">
             {videos.map((video, idx) => (
-              <video
-                key={idx}
-                src={video}
-                controls
-                className="w-full h-48 rounded-lg bg-black"
-              />
+              <div key={idx} className="relative w-full h-48 rounded-lg bg-black overflow-hidden group">
+                <ImagePlaceholder
+                  alt={`Video ${idx + 1}`}
+                  type="reel"
+                  index={idx}
+                  className="w-full h-full"
+                />
+              </div>
             ))}
           </div>
         )}

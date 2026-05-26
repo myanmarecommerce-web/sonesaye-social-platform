@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import SocialHeader from "@/components/SocialHeader";
 import SocialSidebar from "@/components/SocialSidebar";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,17 +80,12 @@ export default function Marketplace() {
                 {products.map((product: any) => (
                   <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-border">
                     {/* Product Image */}
-                    <div className="w-full h-48 bg-secondary flex items-center justify-center">
-                      {product.images && JSON.parse(product.images).length > 0 ? (
-                        <img
-                          src={JSON.parse(product.images)[0]}
-                          alt={product.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <ShoppingBag className="h-12 w-12 text-muted-foreground" />
-                      )}
-                    </div>
+                    <ImagePlaceholder
+                      alt={product.title}
+                      type="product"
+                      index={product.id}
+                      className="w-full h-48"
+                    />
 
                     {/* Product Info */}
                     <div className="p-4">

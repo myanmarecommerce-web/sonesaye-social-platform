@@ -1,6 +1,7 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Avatar from "@/components/Avatar";
 import { Bell, Search, Menu, LogOut } from "lucide-react";
 import { Link } from "wouter";
 import { getLoginUrl } from "@/const";
@@ -48,11 +49,11 @@ export default function SocialHeader() {
               {/* User Menu */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="rounded-full">
-                    <img
-                      src={user?.profilePicture || "https://via.placeholder.com/40"}
-                      alt="Profile"
-                      className="h-8 w-8 rounded-full object-cover"
+                  <Button variant="ghost" size="icon" className="rounded-full p-0">
+                    <Avatar
+                      name={user?.name || "User"}
+                      src={user?.profilePicture}
+                      size="sm"
                     />
                   </Button>
                 </DropdownMenuTrigger>

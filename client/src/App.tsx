@@ -5,6 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { useAuth } from "@/_core/hooks/useAuth";
+import BottomNavigation from "./components/BottomNavigation";
 import Login from "./pages/Login";
 import Feed from "./pages/Feed";
 import Reels from "./pages/Reels";
@@ -57,6 +58,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <BottomNavigation />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
