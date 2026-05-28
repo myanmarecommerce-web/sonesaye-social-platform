@@ -1,293 +1,453 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, decimal, longtext, index } from "drizzle-orm/mysql-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  integer,
+  varchar,
+  uniqueIndex,
+  index,
+  jsonb,
+  pgEnum,
+} from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
 
-/**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
- */
-export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
-  id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
-  name: text("name"),
-  email: varchar("email", { length: 320 }),
-  loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
-  bio: text("bio"),
-  profilePicture: varchar("profilePicture", { length: 512 }),
-  coverPhoto: varchar("coverPhoto", { length: 512 }),
-  isCreator: boolean("isCreator").default(false),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
-}, (table) => ({
-  emailIdx: index("email_idx").on(table.email),
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+export const userRoleEnum = pgEnum('user_role', ['user', 'admin', 'moderator']);
+export const authProviderEnum = pgEnum('auth_provider', [
+  'email',
+  'phone',
+  'google',
+  'facebook',
+]);
+export const deviceTypeEnum = pgEnum('device_type', [
+  'web',
+  'mobile',
+  'tablet',
+  'desktop',
+]);
+export const loginStatusEnum = pgEnum('login_status', [
+  'success',
+  'failed',
+  'blocked',
+]);
+
+// ============================================================================
+// USERS TABLE
+// ============================================================================
+
+export const users = pgTable(
+  'users',
+  {
+    id: text('id').primaryKey(),
+    email: varchar('email', { length: 255 }).unique(),
+    phone: varchar('phone', { length: 20 }).unique(),
+    username: varchar('username', { length: 100 }).unique().notNull(),
+    displayName: varchar('display_name', { length: 255 }),
+    avatar: text('avatar'),
+    bio: text('bio'),
+    
+    // Password
+    passwordHash: text('password_hash'),
+    passwordSalt: text('password_salt'),
+    passwordChangedAt: timestamp('password_changed_at'),
+    
+    // Account Status
+    isEmailVerified: boolean('is_email_verified').default(false),
+    isPhoneVerified: boolean('is_phone_verified').default(false),
+    isActive: boolean('is_active').default(true),
+    isBanned: boolean('is_banned').default(false),
+    
+    // Profile
+    role: userRoleEnum('role').default('user'),
+    isVerified: boolean('is_verified').default(false),
+    verificationBadge: text('verification_badge'),
+    
+    // Two-Factor Authentication
+    twoFactorEnabled: boolean('two_factor_enabled').default(false),
+    twoFactorSecret: text('two_factor_secret'),
+    backupCodes: jsonb('backup_codes'),
+    
+    // Preferences
+    language: varchar('language', { length: 10 }).default('en'),
+    timezone: varchar('timezone', { length: 50 }).default('UTC'),
+    notificationsEnabled: boolean('notifications_enabled').default(true),
+    
+    // Metadata
+    lastLoginAt: timestamp('last_login_at'),
+    lastActivityAt: timestamp('last_activity_at'),
+    loginAttempts: integer('login_attempts').default(0),
+    loginBlockedUntil: timestamp('login_blocked_until'),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    deletedAt: timestamp('deleted_at'),
+  },
+  (table) => ({
+    emailIdx: index('idx_users_email').on(table.email),
+    phoneIdx: index('idx_users_phone').on(table.phone),
+    usernameIdx: index('idx_users_username').on(table.username),
+    isActiveIdx: index('idx_users_is_active').on(table.isActive),
+    isBannedIdx: index('idx_users_is_banned').on(table.isBanned),
+  }),
+);
+
+// ============================================================================
+// AUTH PROVIDERS TABLE
+// ============================================================================
+
+export const authProviders = pgTable(
+  'auth_providers',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    provider: authProviderEnum('provider').notNull(),
+    providerUserId: varchar('provider_user_id', { length: 255 }).notNull(),
+    email: varchar('email', { length: 255 }),
+    displayName: varchar('display_name', { length: 255 }),
+    avatar: text('avatar'),
+    metadata: jsonb('metadata'),
+    
+    // Tokens
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    accessTokenExpiresAt: timestamp('access_token_expires_at'),
+    
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdIdx: index('idx_auth_providers_user_id').on(table.userId),
+    providerIdx: index('idx_auth_providers_provider').on(table.provider),
+    providerUserIdIdx: uniqueIndex('idx_auth_providers_provider_user_id').on(
+      table.provider,
+      table.providerUserId,
+    ),
+  }),
+);
+
+// ============================================================================
+// OTP TABLE
+// ============================================================================
+
+export const otps = pgTable(
+  'otps',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    email: varchar('email', { length: 255 }),
+    phone: varchar('phone', { length: 20 }),
+    code: varchar('code', { length: 10 }).notNull(),
+    type: varchar('type', { length: 50 }).notNull(), // 'email_verification', 'phone_verification', 'password_reset', 'login'
+    
+    // Verification
+    isVerified: boolean('is_verified').default(false),
+    verifiedAt: timestamp('verified_at'),
+    
+    // Expiration
+    expiresAt: timestamp('expires_at').notNull(),
+    attempts: integer('attempts').default(0),
+    maxAttempts: integer('max_attempts').default(5),
+    
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdIdx: index('idx_otps_user_id').on(table.userId),
+    emailIdx: index('idx_otps_email').on(table.email),
+    phoneIdx: index('idx_otps_phone').on(table.phone),
+    typeIdx: index('idx_otps_type').on(table.type),
+    expiresAtIdx: index('idx_otps_expires_at').on(table.expiresAt),
+  }),
+);
+
+// ============================================================================
+// SESSIONS TABLE
+// ============================================================================
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    deviceId: text('device_id').notNull(),
+    
+    // Tokens
+    accessToken: text('access_token').notNull(),
+    refreshToken: text('refresh_token').notNull(),
+    accessTokenExpiresAt: timestamp('access_token_expires_at').notNull(),
+    refreshTokenExpiresAt: timestamp('refresh_token_expires_at').notNull(),
+    
+    // Session Info
+    ipAddress: varchar('ip_address', { length: 45 }),
+    userAgent: text('user_agent'),
+    isActive: boolean('is_active').default(true),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    lastActivityAt: timestamp('last_activity_at').defaultNow(),
+    expiresAt: timestamp('expires_at').notNull(),
+  },
+  (table) => ({
+    userIdIdx: index('idx_sessions_user_id').on(table.userId),
+    deviceIdIdx: index('idx_sessions_device_id').on(table.deviceId),
+    isActiveIdx: index('idx_sessions_is_active').on(table.isActive),
+    expiresAtIdx: index('idx_sessions_expires_at').on(table.expiresAt),
+  }),
+);
+
+// ============================================================================
+// DEVICES TABLE
+// ============================================================================
+
+export const devices = pgTable(
+  'devices',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    
+    // Device Info
+    deviceName: varchar('device_name', { length: 255 }).notNull(),
+    deviceType: deviceTypeEnum('device_type').notNull(),
+    deviceId: varchar('device_id', { length: 255 }).unique(),
+    
+    // Browser/OS Info
+    browser: varchar('browser', { length: 100 }),
+    browserVersion: varchar('browser_version', { length: 50 }),
+    os: varchar('os', { length: 100 }),
+    osVersion: varchar('os_version', { length: 50 }),
+    
+    // Location
+    ipAddress: varchar('ip_address', { length: 45 }),
+    country: varchar('country', { length: 100 }),
+    city: varchar('city', { length: 100 }),
+    coordinates: jsonb('coordinates'), // { latitude, longitude }
+    
+    // Status
+    isActive: boolean('is_active').default(true),
+    isTrusted: boolean('is_trusted').default(false),
+    
+    // Timestamps
+    lastUsedAt: timestamp('last_used_at').defaultNow(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdIdx: index('idx_devices_user_id').on(table.userId),
+    deviceIdIdx: index('idx_devices_device_id').on(table.deviceId),
+    isActiveIdx: index('idx_devices_is_active').on(table.isActive),
+    isTrustedIdx: index('idx_devices_is_trusted').on(table.isTrusted),
+  }),
+);
+
+// ============================================================================
+// LOGIN HISTORY TABLE
+// ============================================================================
+
+export const loginHistory = pgTable(
+  'login_history',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    deviceId: text('device_id').references(() => devices.id, {
+      onDelete: 'set null',
+    }),
+    
+    // Login Info
+    status: loginStatusEnum('status').notNull(),
+    method: varchar('method', { length: 50 }).notNull(), // 'email', 'phone', 'google', 'facebook'
+    
+    // Device Info
+    ipAddress: varchar('ip_address', { length: 45 }),
+    userAgent: text('user_agent'),
+    browser: varchar('browser', { length: 100 }),
+    os: varchar('os', { length: 100 }),
+    
+    // Location
+    country: varchar('country', { length: 100 }),
+    city: varchar('city', { length: 100 }),
+    
+    // Error Info
+    errorMessage: text('error_message'),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdIdx: index('idx_login_history_user_id').on(table.userId),
+    deviceIdIdx: index('idx_login_history_device_id').on(table.deviceId),
+    statusIdx: index('idx_login_history_status').on(table.status),
+    createdAtIdx: index('idx_login_history_created_at').on(table.createdAt),
+  }),
+);
+
+// ============================================================================
+// PASSWORD RESET TOKENS TABLE
+// ============================================================================
+
+export const passwordResetTokens = pgTable(
+  'password_reset_tokens',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    token: text('token').notNull().unique(),
+    tokenHash: text('token_hash').notNull().unique(),
+    
+    // Status
+    isUsed: boolean('is_used').default(false),
+    usedAt: timestamp('used_at'),
+    
+    // Expiration
+    expiresAt: timestamp('expires_at').notNull(),
+    
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdIdx: index('idx_password_reset_tokens_user_id').on(table.userId),
+    tokenIdx: index('idx_password_reset_tokens_token').on(table.token),
+    expiresAtIdx: index('idx_password_reset_tokens_expires_at').on(
+      table.expiresAt,
+    ),
+  }),
+);
+
+// ============================================================================
+// BLOCKED IPS TABLE
+// ============================================================================
+
+export const blockedIps = pgTable(
+  'blocked_ips',
+  {
+    id: text('id').primaryKey(),
+    ipAddress: varchar('ip_address', { length: 45 }).unique().notNull(),
+    reason: text('reason'),
+    blockedUntil: timestamp('blocked_until').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    ipAddressIdx: index('idx_blocked_ips_ip_address').on(table.ipAddress),
+    blockedUntilIdx: index('idx_blocked_ips_blocked_until').on(
+      table.blockedUntil,
+    ),
+  }),
+);
+
+// ============================================================================
+// AUDIT LOG TABLE
+// ============================================================================
+
+export const auditLogs = pgTable(
+  'audit_logs',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    action: varchar('action', { length: 100 }).notNull(),
+    resourceType: varchar('resource_type', { length: 100 }),
+    resourceId: text('resource_id'),
+    
+    // Changes
+    changes: jsonb('changes'),
+    metadata: jsonb('metadata'),
+    
+    // Request Info
+    ipAddress: varchar('ip_address', { length: 45 }),
+    userAgent: text('user_agent'),
+    
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdIdx: index('idx_audit_logs_user_id').on(table.userId),
+    actionIdx: index('idx_audit_logs_action').on(table.action),
+    createdAtIdx: index('idx_audit_logs_created_at').on(table.createdAt),
+  }),
+);
+
+// ============================================================================
+// RELATIONS
+// ============================================================================
+
+export const usersRelations = relations(users, ({ many }) => ({
+  authProviders: many(authProviders),
+  otps: many(otps),
+  sessions: many(sessions),
+  devices: many(devices),
+  loginHistory: many(loginHistory),
+  passwordResetTokens: many(passwordResetTokens),
+  auditLogs: many(auditLogs),
 }));
 
-export type User = typeof users.$inferSelect;
-export type InsertUser = typeof users.$inferInsert;
-
-// Posts table
-export const posts = mysqlTable("posts", {
-  id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").notNull(),
-  content: longtext("content"),
-  images: text("images"), // JSON array of image URLs
-  videos: text("videos"), // JSON array of video URLs
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-}, (table) => ({
-  userIdIdx: index("userId_idx").on(table.userId),
-  createdAtIdx: index("createdAt_idx").on(table.createdAt),
+export const authProvidersRelations = relations(authProviders, ({ one }) => ({
+  user: one(users, {
+    fields: [authProviders.userId],
+    references: [users.id],
+  }),
 }));
 
-export type Post = typeof posts.$inferSelect;
-export type InsertPost = typeof posts.$inferInsert;
-
-// Post Reactions table
-export const postReactions = mysqlTable("postReactions", {
-  id: int("id").autoincrement().primaryKey(),
-  postId: int("postId").notNull(),
-  userId: int("userId").notNull(),
-  reactionType: mysqlEnum("reactionType", ["like", "love", "haha", "wow", "sad", "angry"]).notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => ({
-  postIdIdx: index("postId_idx").on(table.postId),
-  userIdIdx: index("userId_idx").on(table.userId),
+export const otpsRelations = relations(otps, ({ one }) => ({
+  user: one(users, {
+    fields: [otps.userId],
+    references: [users.id],
+  }),
 }));
 
-export type PostReaction = typeof postReactions.$inferSelect;
-export type InsertPostReaction = typeof postReactions.$inferInsert;
-
-// Post Shares table
-export const postShares = mysqlTable("postShares", {
-  id: int("id").autoincrement().primaryKey(),
-  postId: int("postId").notNull(),
-  userId: int("userId").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => ({
-  postIdIdx: index("postId_idx").on(table.postId),
-  userIdIdx: index("userId_idx").on(table.userId),
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, {
+    fields: [sessions.userId],
+    references: [users.id],
+  }),
+  device: one(devices, {
+    fields: [sessions.deviceId],
+    references: [devices.id],
+  }),
 }));
 
-export type PostShare = typeof postShares.$inferSelect;
-export type InsertPostShare = typeof postShares.$inferInsert;
-
-// Stories table
-export const stories = mysqlTable("stories", {
-  id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").notNull(),
-  imageUrl: varchar("imageUrl", { length: 512 }).notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  expiresAt: timestamp("expiresAt").notNull(),
-}, (table) => ({
-  userIdIdx: index("userId_idx").on(table.userId),
-  expiresAtIdx: index("expiresAt_idx").on(table.expiresAt),
+export const devicesRelations = relations(devices, ({ one, many }) => ({
+  user: one(users, {
+    fields: [devices.userId],
+    references: [users.id],
+  }),
+  sessions: many(sessions),
+  loginHistory: many(loginHistory),
 }));
 
-export type Story = typeof stories.$inferSelect;
-export type InsertStory = typeof stories.$inferInsert;
-
-// Story Views table
-export const storyViews = mysqlTable("storyViews", {
-  id: int("id").autoincrement().primaryKey(),
-  storyId: int("storyId").notNull(),
-  userId: int("userId").notNull(),
-  viewedAt: timestamp("viewedAt").defaultNow().notNull(),
-}, (table) => ({
-  storyIdIdx: index("storyId_idx").on(table.storyId),
-  userIdIdx: index("userId_idx").on(table.userId),
+export const loginHistoryRelations = relations(loginHistory, ({ one }) => ({
+  user: one(users, {
+    fields: [loginHistory.userId],
+    references: [users.id],
+  }),
+  device: one(devices, {
+    fields: [loginHistory.deviceId],
+    references: [devices.id],
+  }),
 }));
 
-export type StoryView = typeof storyViews.$inferSelect;
-export type InsertStoryView = typeof storyViews.$inferInsert;
+export const passwordResetTokensRelations = relations(
+  passwordResetTokens,
+  ({ one }) => ({
+    user: one(users, {
+      fields: [passwordResetTokens.userId],
+      references: [users.id],
+    }),
+  }),
+);
 
-// Reels table
-export const reels = mysqlTable("reels", {
-  id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").notNull(),
-  videoUrl: varchar("videoUrl", { length: 512 }).notNull(),
-  thumbnailUrl: varchar("thumbnailUrl", { length: 512 }),
-  title: varchar("title", { length: 255 }),
-  description: text("description"),
-  viewCount: int("viewCount").default(0),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => ({
-  userIdIdx: index("userId_idx").on(table.userId),
-  createdAtIdx: index("createdAt_idx").on(table.createdAt),
+export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
+  user: one(users, {
+    fields: [auditLogs.userId],
+    references: [users.id],
+  }),
 }));
-
-export type Reel = typeof reels.$inferSelect;
-export type InsertReel = typeof reels.$inferInsert;
-
-// Live Streams table
-export const liveStreams = mysqlTable("liveStreams", {
-  id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").notNull(),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  status: mysqlEnum("status", ["live", "ended", "scheduled"]).default("scheduled"),
-  viewerCount: int("viewerCount").default(0),
-  streamUrl: varchar("streamUrl", { length: 512 }),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  endedAt: timestamp("endedAt"),
-}, (table) => ({
-  userIdIdx: index("userId_idx").on(table.userId),
-  statusIdx: index("status_idx").on(table.status),
-}));
-
-export type LiveStream = typeof liveStreams.$inferSelect;
-export type InsertLiveStream = typeof liveStreams.$inferInsert;
-
-// Groups table
-export const groups = mysqlTable("groups", {
-  id: int("id").autoincrement().primaryKey(),
-  name: varchar("name", { length: 255 }).notNull(),
-  description: text("description"),
-  ownerId: int("ownerId").notNull(),
-  privacy: mysqlEnum("privacy", ["public", "private"]).default("public"),
-  coverPhoto: varchar("coverPhoto", { length: 512 }),
-  memberCount: int("memberCount").default(0),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => ({
-  ownerIdIdx: index("ownerId_idx").on(table.ownerId),
-  privacyIdx: index("privacy_idx").on(table.privacy),
-}));
-
-export type Group = typeof groups.$inferSelect;
-export type InsertGroup = typeof groups.$inferInsert;
-
-// Group Members table
-export const groupMembers = mysqlTable("groupMembers", {
-  id: int("id").autoincrement().primaryKey(),
-  groupId: int("groupId").notNull(),
-  userId: int("userId").notNull(),
-  role: mysqlEnum("role", ["admin", "moderator", "member"]).default("member"),
-  joinedAt: timestamp("joinedAt").defaultNow().notNull(),
-}, (table) => ({
-  groupIdIdx: index("groupId_idx").on(table.groupId),
-  userIdIdx: index("userId_idx").on(table.userId),
-}));
-
-export type GroupMember = typeof groupMembers.$inferSelect;
-export type InsertGroupMember = typeof groupMembers.$inferInsert;
-
-// Group Posts table
-export const groupPosts = mysqlTable("groupPosts", {
-  id: int("id").autoincrement().primaryKey(),
-  groupId: int("groupId").notNull(),
-  userId: int("userId").notNull(),
-  content: longtext("content"),
-  images: text("images"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => ({
-  groupIdIdx: index("groupId_idx").on(table.groupId),
-  userIdIdx: index("userId_idx").on(table.userId),
-}));
-
-export type GroupPost = typeof groupPosts.$inferSelect;
-export type InsertGroupPost = typeof groupPosts.$inferInsert;
-
-// Marketplace Products table
-export const products = mysqlTable("products", {
-  id: int("id").autoincrement().primaryKey(),
-  sellerId: int("sellerId").notNull(),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
-  category: varchar("category", { length: 100 }),
-  images: text("images"), // JSON array of image URLs
-  status: mysqlEnum("status", ["available", "sold", "removed"]).default("available"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => ({
-  sellerIdIdx: index("sellerId_idx").on(table.sellerId),
-  categoryIdx: index("category_idx").on(table.category),
-  statusIdx: index("status_idx").on(table.status),
-}));
-
-export type Product = typeof products.$inferSelect;
-export type InsertProduct = typeof products.$inferInsert;
-
-// Ads Campaigns table
-export const adsCampaigns = mysqlTable("adsCampaigns", {
-  id: int("id").autoincrement().primaryKey(),
-  creatorId: int("creatorId").notNull(),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  budget: decimal("budget", { precision: 10, scale: 2 }).notNull(),
-  status: mysqlEnum("status", ["active", "paused", "ended"]).default("active"),
-  impressions: int("impressions").default(0),
-  clicks: int("clicks").default(0),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  endedAt: timestamp("endedAt"),
-}, (table) => ({
-  creatorIdIdx: index("creatorId_idx").on(table.creatorId),
-  statusIdx: index("status_idx").on(table.status),
-}));
-
-export type AdsCampaign = typeof adsCampaigns.$inferSelect;
-export type InsertAdsCampaign = typeof adsCampaigns.$inferInsert;
-
-// Messages table
-export const messages = mysqlTable("messages", {
-  id: int("id").autoincrement().primaryKey(),
-  senderId: int("senderId").notNull(),
-  recipientId: int("recipientId"),
-  groupChatId: int("groupChatId"),
-  content: longtext("content"),
-  mediaUrl: varchar("mediaUrl", { length: 512 }),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => ({
-  senderIdIdx: index("senderId_idx").on(table.senderId),
-  recipientIdIdx: index("recipientId_idx").on(table.recipientId),
-  groupChatIdIdx: index("groupChatId_idx").on(table.groupChatId),
-}));
-
-export type Message = typeof messages.$inferSelect;
-export type InsertMessage = typeof messages.$inferInsert;
-
-// Group Chats table
-export const groupChats = mysqlTable("groupChats", {
-  id: int("id").autoincrement().primaryKey(),
-  name: varchar("name", { length: 255 }),
-  createdBy: int("createdBy").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => ({
-  createdByIdx: index("createdBy_idx").on(table.createdBy),
-}));
-
-export type GroupChat = typeof groupChats.$inferSelect;
-export type InsertGroupChat = typeof groupChats.$inferInsert;
-
-// Group Chat Members table
-export const groupChatMembers = mysqlTable("groupChatMembers", {
-  id: int("id").autoincrement().primaryKey(),
-  groupChatId: int("groupChatId").notNull(),
-  userId: int("userId").notNull(),
-  joinedAt: timestamp("joinedAt").defaultNow().notNull(),
-}, (table) => ({
-  groupChatIdIdx: index("groupChatId_idx").on(table.groupChatId),
-  userIdIdx: index("userId_idx").on(table.userId),
-}));
-
-export type GroupChatMember = typeof groupChatMembers.$inferSelect;
-export type InsertGroupChatMember = typeof groupChatMembers.$inferInsert;
-
-// Saved Items table
-export const savedItems = mysqlTable("savedItems", {
-  id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").notNull(),
-  itemType: mysqlEnum("itemType", ["post", "reel", "product"]),
-  itemId: int("itemId").notNull(),
-  savedAt: timestamp("savedAt").defaultNow().notNull(),
-}, (table) => ({
-  userIdIdx: index("userId_idx").on(table.userId),
-  itemTypeIdx: index("itemType_idx").on(table.itemType),
-}));
-
-export type SavedItem = typeof savedItems.$inferSelect;
-export type InsertSavedItem = typeof savedItems.$inferInsert;
