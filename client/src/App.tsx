@@ -23,7 +23,7 @@ import Saved from '@/pages/Saved';
 import AdsManager from '@/pages/AdsManager';
 
 // Icons (using lucide-react or similar)
-import { Home, Search, Plus, Heart, User, MessageCircle, ShoppingBag, Users, Video, Zap } from 'lucide-react';
+import { Home, MessageCircle, ShoppingBag, Video, User } from 'lucide-react';
 
 /**
  * Router component with route definitions
@@ -47,8 +47,8 @@ function Router() {
   const navItems: NavItem[] = isAuthenticated
     ? [
         { id: 'home', label: 'Home', icon: <Home size={24} />, href: '/' },
-        { id: 'search', label: 'Search', icon: <Search size={24} />, href: '/search' },
-        { id: 'create', label: 'Create', icon: <Plus size={24} />, href: '/create' },
+        { id: 'reels', label: 'Reels', icon: <Video size={24} />, href: '/reels' },
+        { id: 'marketplace', label: 'Shop', icon: <ShoppingBag size={24} />, href: '/marketplace' },
         { id: 'messages', label: 'Messages', icon: <MessageCircle size={24} />, href: '/messenger', badge: 0 },
         { id: 'profile', label: 'Profile', icon: <User size={24} />, href: '/profile/me' },
       ]

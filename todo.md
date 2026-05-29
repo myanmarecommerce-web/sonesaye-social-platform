@@ -13,7 +13,7 @@
 - [x] Backend: User profile update procedures
 - [x] Backend: Professional/Creator Mode toggle procedure
 - [x] Frontend: Login page with logo and theme
-- [ ] Frontend: Sign-up page with form validation
+- [x] Frontend: Sign-up page with form validation
 - [x] Frontend: OAuth callback handling
 - [x] Frontend: User profile page with edit capability
 - [x] Frontend: Creator mode toggle UI
@@ -123,7 +123,7 @@
 ## Navigation & Layout
 - [x] Frontend: Main navigation header with logo
 - [x] Frontend: Sidebar navigation with all sections
-- [ ] Frontend: Mobile responsive navigation (integrate MobileBottomNav into App.tsx)
+- [x] Frontend: Mobile responsive navigation (integrate MobileBottomNav into App.tsx)
 - [x] Frontend: User profile dropdown in header
 - [x] Frontend: Notification bell (placeholder)
 - [x] Frontend: Search bar in header

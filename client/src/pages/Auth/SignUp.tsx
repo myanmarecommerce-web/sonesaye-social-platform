@@ -3,19 +3,19 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation } from 'wouter';
 import { signUpSchema, SignUpFormData } from '@/shared/auth-validation';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/shared/ui/Button';
 import { Input } from '@/components/shared/ui/Input';
 import { Card } from '@/components/shared/ui/Card';
 import { Spinner } from '@/components/shared/ui/spinner';
-import { useApi } from '@/hooks';
 import { parseApiError } from '@/utils/errorHandler';
 import { announceToScreenReader } from '@/utils/accessibility';
 import { toast } from 'sonner';
 
 export const SignUp: React.FC = () => {
   const [, navigate] = useLocation();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const { signup, isLoading, error: authError, clearError } = useAuth();
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const {
     register,
@@ -29,32 +29,11 @@ export const SignUp: React.FC = () => {
 
   const onSubmit = async (data: SignUpFormData) => {
     try {
-      setIsSubmitting(true);
-      setApiError(null);
+      setLocalError(null);
+      clearError();
 
-      // Call backend sign-up API
-      const response = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstName: data.firstName,
-          lastName: data.lastName,
-          email: data.email,
-          phone: data.phone,
-          password: data.password,
-        }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Sign-up failed');
-      }
-
-      const result = await response.json();
-
-      // Store auth token
-      localStorage.setItem('auth_token', result.token);
-      localStorage.setItem('user', JSON.stringify(result.user));
+      // Call signup through AuthContext
+      await signup(data);
 
       // Announce success to screen readers
       announceToScreenReader('Account created successfully. Redirecting to home page.', 'polite');
@@ -70,13 +49,13 @@ export const SignUp: React.FC = () => {
       }, 1000);
     } catch (error) {
       const apiError = parseApiError(error);
-      setApiError(apiError.message);
+      setLocalError(apiError.message);
       announceToScreenReader(`Sign-up failed: ${apiError.message}`, 'assertive');
       toast.error(apiError.message);
-    } finally {
-      setIsSubmitting(false);
     }
   };
+
+  const displayError = localError || authError;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-light to-background flex items-center justify-center p-4">
@@ -93,13 +72,13 @@ export const SignUp: React.FC = () => {
           </div>
 
           {/* Error Alert */}
-          {apiError && (
+          {displayError && (
             <div
               className="mb-6 p-4 bg-error/10 border border-error rounded-lg"
               role="alert"
               aria-live="polite"
             >
-              <p className="text-error text-sm font-medium">{apiError}</p>
+              <p className="text-error text-sm font-medium">{displayError}</p>
             </div>
           )}
 
@@ -247,12 +226,12 @@ export const SignUp: React.FC = () => {
             {/* Submit Button */}
             <Button
               type="submit"
-              disabled={!isValid || isSubmitting}
-              isLoading={isSubmitting}
+              disabled={!isValid || isLoading}
+              isLoading={isLoading}
               className="w-full mt-6"
-              aria-busy={isSubmitting}
+              aria-busy={isLoading}
             >
-              {isSubmitting ? 'Creating Account...' : 'Create Account'}
+              {isLoading ? 'Creating Account...' : 'Create Account'}
             </Button>
           </form>
 
