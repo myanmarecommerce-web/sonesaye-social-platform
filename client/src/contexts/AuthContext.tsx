@@ -1,69 +1,254 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User } from '../shared/types';
-import { trpc } from '../lib/trpc';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import * as tokenUtils from '@/utils/token';
+import * as authService from '@/services/auth.service';
+import { parseApiError } from '@/utils/errorHandler';
 
-interface AuthContextType {
+export interface User {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  profilePicture?: string;
+  role: 'user' | 'admin' | 'creator';
+}
+
+export interface AuthContextType {
   user: User | null;
-  isLoading: boolean;
   isAuthenticated: boolean;
-  login: (accessToken: string, refreshToken: string) => void;
-  logout: () => void;
-  updateUser: (user: User) => void;
+  isLoading: boolean;
+  error: string | null;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (data: any) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  clearError: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const meQuery = trpc.auth.me.useQuery(undefined, {
-    enabled: !!localStorage.getItem('accessToken'),
-  });
+  /**
+   * Initialize auth state from stored tokens
+   */
+  const initializeAuth = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
 
-  useEffect(() => {
-    if (meQuery.data) {
-      setUser(meQuery.data);
+      // Check if token exists and is valid
+      const token = tokenUtils.getAccessToken();
+      const storedUser = tokenUtils.getUser();
+
+      if (!token) {
+        setUser(null);
+        return;
+      }
+
+      // Check if token is expired
+      if (tokenUtils.isTokenExpired()) {
+        // Try to refresh token
+        const refreshToken = tokenUtils.getRefreshToken();
+        if (refreshToken) {
+          try {
+            const response = await authService.refreshToken(refreshToken);
+            tokenUtils.setAccessToken(response.token);
+            tokenUtils.setRefreshToken(response.refreshToken);
+            tokenUtils.setUser(response.user);
+            setUser(response.user);
+          } catch (err) {
+            // Refresh failed, clear auth
+            tokenUtils.clearAuthData();
+            setUser(null);
+          }
+        } else {
+          // No refresh token, clear auth
+          tokenUtils.clearAuthData();
+          setUser(null);
+        }
+      } else if (storedUser) {
+        // Token is valid and user exists in storage
+        setUser(storedUser);
+      } else {
+        // Token exists but no user in storage, fetch user
+        try {
+          const currentUser = await authService.getCurrentUser();
+          tokenUtils.setUser(currentUser);
+          setUser(currentUser);
+        } catch (err) {
+          // Failed to fetch user, clear auth
+          tokenUtils.clearAuthData();
+          setUser(null);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to initialize auth:', err);
+      tokenUtils.clearAuthData();
+      setUser(null);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(meQuery.isLoading);
-  }, [meQuery.data, meQuery.isLoading]);
+  }, []);
 
-  const login = (accessToken: string, refreshToken: string) => {
-    localStorage.setItem('accessToken', accessToken);
-    localStorage.setItem('refreshToken', refreshToken);
-    meQuery.refetch();
+  /**
+   * Login user
+   */
+  const login = useCallback(async (email: string, password: string) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      const response = await authService.login({ email, password, rememberMe: false });
+
+      // Store tokens and user
+      tokenUtils.setAccessToken(response.token);
+      tokenUtils.setRefreshToken(response.refreshToken);
+      tokenUtils.setUser(response.user);
+
+      setUser(response.user);
+    } catch (err) {
+      const apiError = parseApiError(err);
+      setError(apiError.message);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  /**
+   * Sign up user
+   */
+  const signup = useCallback(async (data: any) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      const response = await authService.signUp(data);
+
+      // Store tokens and user
+      tokenUtils.setAccessToken(response.token);
+      tokenUtils.setRefreshToken(response.refreshToken);
+      tokenUtils.setUser(response.user);
+
+      setUser(response.user);
+    } catch (err) {
+      const apiError = parseApiError(err);
+      setError(apiError.message);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  /**
+   * Logout user
+   */
+  const logout = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      // Call logout API
+      await authService.logout();
+    } catch (err) {
+      console.error('Logout error:', err);
+    } finally {
+      // Clear auth data regardless of API response
+      tokenUtils.clearAuthData();
+      setUser(null);
+      setIsLoading(false);
+    }
+  }, []);
+
+  /**
+   * Refresh user data
+   */
+  const refreshUser = useCallback(async () => {
+    try {
+      setError(null);
+
+      const currentUser = await authService.getCurrentUser();
+      tokenUtils.setUser(currentUser);
+      setUser(currentUser);
+    } catch (err) {
+      const apiError = parseApiError(err);
+      setError(apiError.message);
+      throw err;
+    }
+  }, []);
+
+  /**
+   * Clear error
+   */
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
+  /**
+   * Initialize auth on mount
+   */
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
+  /**
+   * Setup token refresh interval
+   */
+  useEffect(() => {
+    if (!user) return;
+
+    const interval = setInterval(() => {
+      const expiryIn = tokenUtils.getTokenExpiryIn();
+
+      // Refresh token 5 minutes before expiry
+      if (expiryIn < 300) {
+        const refreshToken = tokenUtils.getRefreshToken();
+        if (refreshToken) {
+          authService
+            .refreshToken(refreshToken)
+            .then((response) => {
+              tokenUtils.setAccessToken(response.token);
+              tokenUtils.setRefreshToken(response.refreshToken);
+            })
+            .catch(() => {
+              // Refresh failed, logout user
+              logout();
+            });
+        }
+      }
+    }, 60000); // Check every minute
+
+    return () => clearInterval(interval);
+  }, [user, logout]);
+
+  const value: AuthContextType = {
+    user,
+    isAuthenticated: !!user,
+    isLoading,
+    error,
+    login,
+    signup,
+    logout,
+    refreshUser,
+    clearError,
   };
 
-  const logout = () => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    setUser(null);
-  };
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
 
-  const updateUser = (updatedUser: User) => {
-    setUser(updatedUser);
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoading,
-        isAuthenticated: !!user,
-        login,
-        logout,
-        updateUser,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth() {
+/**
+ * Hook to use auth context
+ */
+export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error('useAuth must be used within AuthProvider');
   }
   return context;
-}
+};
+
+export default AuthProvider;
