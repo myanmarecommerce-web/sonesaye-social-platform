@@ -6,7 +6,16 @@ if (!connectionString) {
 }
 
 export default defineConfig({
-  schema: "./drizzle/schema.ts",
+  schema: [
+    "./drizzle/schema.ts",
+    "./drizzle/schema-feed.ts",
+    "./drizzle/schema-reels.ts",
+    "./drizzle/schema-chat.ts",
+    "./drizzle/schema-marketplace.ts",
+    "./drizzle/schema-groups.ts",
+    "./drizzle/schema-stories.ts",
+    "./drizzle/schema-business.ts",
+  ],
   out: "./drizzle/migrations",
   dialect: "postgresql",
   dbCredentials: {
