@@ -3,7 +3,7 @@
  * Manages verification status and badge display across platform
  */
 
-import { db } from '../db';
+import * as db from '../db';
 import { TRPCError } from '@trpc/server';
 
 // ============================================================================
@@ -226,18 +226,19 @@ export async function getEntityBadges(
   entityIds: Array<{ businessId: string; location: BadgeLocation }>,
 ): Promise<Map<string, BadgeDisplay>> {
   const results = new Map<string, BadgeDisplay>();
-  const businessIds = [...new Set(entityIds.map((e) => e.businessId))];
+  const businessIds = Array.from(new Set(entityIds.map((e) => e.businessId)));
 
   // Get all verification statuses
   const statuses = await getBatchVerificationStatuses(businessIds);
 
   // Build badge displays
   for (const entity of entityIds) {
-    const status = statuses.get(entity.businessId);
+    // Type assertion for entity
+    const typedEntity = entity as { businessId: string; location: BadgeLocation };
+    const status = statuses.get(typedEntity.businessId);
     if (!status) continue;
 
-    const key = `${entity.businessId}:${entity.location}`;
-
+    const key = `${typedEntity.businessId}:${typedEntity.location}`;
     if (!status.isVerified) {
       results.set(key, {
         show: false,

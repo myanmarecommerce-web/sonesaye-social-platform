@@ -451,3 +451,31 @@ export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+// ============================================================================
+// RE-EXPORTS FROM OTHER SCHEMA MODULES
+// ============================================================================
+
+// Feed schema
+export * from './schema-feed';
+
+// Reels schema
+export * from './schema-reels';
+
+// Stories schema
+export * from './schema-stories';
+
+// Chat schema
+export * from './schema-chat';
+
+// Groups schema
+export * from './schema-groups';
+
+// Marketplace schema
+export * from './schema-marketplace';
+
+// Business schema
+export * from './schema-business';
+
+// Notifications schema
+export * from './schema-notifications';
