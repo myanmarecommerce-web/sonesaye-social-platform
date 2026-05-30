@@ -226,9 +226,12 @@
 - [x] Transition Tests (50+ test cases)
 - [x] Transition Documentation (comprehensive guide)
 - [ ] Notification Service (event-driven architecture) - placeholder stubs only
-- [ ] Notification Channels (in-app, email, admin alerts) - TODO comments
-- [ ] Notification Router (tRPC procedures) - not integrated
-- [ ] Notification Tests (40+ test cases) - incomplete
+- [ ] Notification Database Schema (notifications, preferences, delivery attempts)
+- [ ] Notification Channels (in-app, email, admin alerts) - TODO implementation
+- [ ] Notification Router Integration (not connected to main app)
+- [ ] Notification Preferences Persistence (database integration)
+- [ ] Notification Queue Durability (persistent retry processing)
+- [ ] Notification Tests (integration tests with verification workflow)
 - [x] Verified Badge System (7 locations)
 - [x] Badge Service (caching, batch queries)
 - [x] Badge Components (React components for all locations)
