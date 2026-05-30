@@ -225,7 +225,10 @@
 - [x] Event Hooks (notification system ready)
 - [x] Transition Tests (50+ test cases)
 - [x] Transition Documentation (comprehensive guide)
-- [ ] Notification System (status change events)
+- [ ] Notification Service (event-driven architecture) - placeholder stubs only
+- [ ] Notification Channels (in-app, email, admin alerts) - TODO comments
+- [ ] Notification Router (tRPC procedures) - not integrated
+- [ ] Notification Tests (40+ test cases) - incomplete
 - [ ] Admin UI Pages (review queue, detail view)
 - [ ] Business UI Pages (verification submission)
 - [ ] End-to-end testing
