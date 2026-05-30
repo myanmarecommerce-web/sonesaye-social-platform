@@ -208,3 +208,14 @@
 - [ ] Add RBAC to product procedures
 - [ ] Add RBAC to order procedures
 - [ ] Add RBAC to admin procedures
+
+
+## Verification Workflow Implementation (Phase 3)
+- [x] Verification Request Service (create, update, submit, cancel)
+- [x] KYC Document Management Service (upload, validation, storage)
+- [ ] Verification Status Workflow (status transitions)
+- [ ] Admin Review System (review queue, approval, rejection)
+- [ ] tRPC Procedures (verification endpoints)
+- [ ] Notification System (status change events)
+- [ ] Test Coverage (verification workflow tests)
+- [ ] Documentation (verification workflow guide)
