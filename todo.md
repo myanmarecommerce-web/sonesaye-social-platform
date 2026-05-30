@@ -236,3 +236,22 @@
 - [ ] Admin UI Pages (review queue, detail view)
 - [ ] Business UI Pages (verification submission)
 - [ ] End-to-end testing
+
+
+## Super Admin Dashboard Phase (Pending)
+- [ ] User Management Service (search, profile review, suspension, role assignment)
+- [ ] User Activity Logging Service
+- [ ] Verification Management Service (queue integration, approval history)
+- [ ] Content Moderation Service (reported posts, users, listings)
+- [ ] Security Logs Service (login history, permission changes, admin actions)
+- [ ] Platform Analytics Service (user growth, active users, verification stats)
+- [ ] Admin Dashboard tRPC Router (all procedures)
+- [ ] User Management UI Page
+- [ ] Verification Management UI Page
+- [ ] Content Moderation UI Page
+- [ ] Security Logs UI Page
+- [ ] Platform Analytics UI Page
+- [ ] Admin Dashboard Layout Component
+- [ ] Reusable Dashboard Components (tables, charts, filters)
+- [ ] Admin Dashboard Tests
+- [ ] Admin Dashboard Documentation
