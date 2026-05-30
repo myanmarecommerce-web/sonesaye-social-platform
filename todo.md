@@ -229,6 +229,10 @@
 - [ ] Notification Channels (in-app, email, admin alerts) - TODO comments
 - [ ] Notification Router (tRPC procedures) - not integrated
 - [ ] Notification Tests (40+ test cases) - incomplete
+- [x] Verified Badge System (7 locations)
+- [x] Badge Service (caching, batch queries)
+- [x] Badge Components (React components for all locations)
+- [x] Badge Router (tRPC procedures)
 - [ ] Admin UI Pages (review queue, detail view)
 - [ ] Business UI Pages (verification submission)
 - [ ] End-to-end testing
