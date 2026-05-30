@@ -9,7 +9,7 @@ import {
   jsonb,
   index,
   primaryKey,
-  enum as pgEnum,
+  pgEnum,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 

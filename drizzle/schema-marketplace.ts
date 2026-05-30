@@ -42,9 +42,9 @@ export const productCategories = pgTable(
     updatedAt: timestamp('updated_at').defaultNow(),
   },
   (table) => ({
-    parentIdIdx: index('category_parent_id_idx').on(table.parentId),
-    slugIdx: index('category_slug_idx').on(table.slug),
-    activeIdx: index('category_active_idx').on(table.isActive),
+    parentIdIdx: index('marketplace_category_parent_id_idx').on(table.parentId),
+    slugIdx: index('marketplace_category_slug_idx').on(table.slug),
+    activeIdx: index('marketplace_category_active_idx').on(table.isActive),
   })
 );
 

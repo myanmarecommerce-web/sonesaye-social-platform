@@ -9,6 +9,7 @@ import {
   varchar,
   index,
   unique,
+  uniqueIndex,
   decimal,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
@@ -135,9 +136,7 @@ export const groupMembers = pgTable(
     groupIdx: index('member_group_id_idx').on(table.groupId),
     userIdx: index('member_user_id_idx').on(table.userId),
     roleIdx: index('member_role_idx').on(table.role),
-    statusIdx: index('member_status_idx').on(table.status),
-    unique_group_user: unique('unique_group_user').on(table.groupId, table.userId),
-  })
+    statusIdx: index('member_status_idx').on(table.status),  })
 );
 
 /**
@@ -165,9 +164,7 @@ export const groupJoinRequests = pgTable(
   (table) => ({
     groupIdx: index('request_group_id_idx').on(table.groupId),
     userIdx: index('request_user_id_idx').on(table.userId),
-    statusIdx: index('request_status_idx').on(table.status),
-    unique_group_user_request: unique('unique_group_user_request').on(table.groupId, table.userId),
-  })
+    statusIdx: index('request_status_idx').on(table.status),  })
 );
 
 /**
@@ -299,9 +296,7 @@ export const groupPostEngagement = pgTable(
   },
   (table) => ({
     postIdx: index('engagement_post_id_idx').on(table.postId),
-    userIdx: index('engagement_user_id_idx').on(table.userId),
-    unique_post_user: unique('unique_post_user').on(table.postId, table.userId),
-  })
+    userIdx: index('engagement_user_id_idx').on(table.userId),  })
 );
 
 /**
@@ -467,11 +462,12 @@ export const bannedMembers = pgTable(
     bannedAt: timestamp('banned_at').defaultNow(),
     unbanAt: timestamp('unban_at'), // Temporary ban
     
-    unique_group_user_ban: unique('unique_group_user_ban').on(table.groupId, table.userId),
+    // Unique constraint handled in table config
   },
   (table) => ({
     groupIdx: index('ban_group_id_idx').on(table.groupId),
     userIdx: index('ban_user_id_idx').on(table.userId),
+    uniqueGroupUserBan: uniqueIndex('unique_group_user_ban').on(table.groupId, table.userId),
   })
 );
 
@@ -537,10 +533,7 @@ export const groupSubscriptions = pgTable(
     // Dates
     startDate: timestamp('start_date').defaultNow(),
     renewalDate: timestamp('renewal_date'),
-    cancelledAt: timestamp('cancelled_at'),
-    
-    unique_group_user_sub: unique('unique_group_user_sub').on(table.groupId, table.userId),
-  },
+    cancelledAt: timestamp('cancelled_at'),  },
   (table) => ({
     groupIdx: index('subscription_group_id_idx').on(table.groupId),
     userIdx: index('subscription_user_id_idx').on(table.userId),
