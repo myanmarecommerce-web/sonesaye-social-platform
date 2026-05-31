@@ -223,8 +223,8 @@ export async function transitionStatus(
   }
 
   // Get current verification request
-  const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+  const verificationRequest = await database?.query.verificationRequests.findFirst({
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -327,8 +327,8 @@ export async function transitionStatus(
 export async function getTransitionHistory(
   verificationRequestId: string,
 ): Promise<TransitionHistory[]> {
-  return await db.query.verificationTransitionHistory.findMany({
-    where: (vth) => vth.verificationRequestId === verificationRequestId,
+  return await database?.query.verificationTransitionHistory.findMany({
+    where: (vth: any) => vth.verificationRequestId === verificationRequestId,
   });
 }
 
@@ -336,8 +336,8 @@ export async function getTransitionHistory(
  * Get last transition for a verification request
  */
 export async function getLastTransition(verificationRequestId: string): Promise<TransitionHistory | null> {
-  const history = await db.query.verificationTransitionHistory.findMany({
-    where: (vth) => vth.verificationRequestId === verificationRequestId,
+  const history = await database?.query.verificationTransitionHistory.findMany({
+    where: (vth: any) => vth.verificationRequestId === verificationRequestId,
   });
 
   return history.length > 0 ? history[history.length - 1] : null;
@@ -351,8 +351,8 @@ export async function getTimeInCurrentStatus(verificationRequestId: string): Pro
 
   if (!lastTransition) {
     // If no transitions, check creation time
-    const verificationRequest = await db.query.verificationRequests.findFirst({
-      where: (vr) => vr.id === verificationRequestId,
+    const verificationRequest = await database?.query.verificationRequests.findFirst({
+      where: (vr: any) => vr.id === verificationRequestId,
     });
 
     if (!verificationRequest) return 0;
@@ -369,8 +369,8 @@ export async function getTimeInCurrentStatus(verificationRequestId: string): Pro
  * Get total time in verification process
  */
 export async function getTotalVerificationTime(verificationRequestId: string): Promise<number> {
-  const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+  const verificationRequest = await database?.query.verificationRequests.findFirst({
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) return 0;
@@ -465,8 +465,8 @@ export function requiresAdminApproval(fromStatus: VerificationStatus, toStatus: 
  * Get all verification requests in a specific status
  */
 export async function getVerificationsByStatus(status: VerificationStatus): Promise<any[]> {
-  return await db.query.verificationRequests.findMany({
-    where: (vr) => vr.status === status,
+  return await database?.query.verificationRequests.findMany({
+    where: (vr: any) => vr.status === status,
   });
 }
 
@@ -474,7 +474,7 @@ export async function getVerificationsByStatus(status: VerificationStatus): Prom
  * Get verification requests stuck in a status for too long
  */
 export async function getStuckVerifications(statusDurationSeconds: number = 86400 * 30): Promise<any[]> {
-  const allRequests = await db.query.verificationRequests.findMany();
+  const allRequests = await database?.query.verificationRequests.findMany();
   const stuck = [];
 
   for (const request of allRequests) {
@@ -503,8 +503,8 @@ export interface TransitionStats {
  * Get transition statistics
  */
 export async function getTransitionStats(): Promise<TransitionStats> {
-  const allRequests = await db.query.verificationRequests.findMany();
-  const allHistory = await db.query.verificationTransitionHistory.findMany();
+  const allRequests = await database?.query.verificationRequests.findMany();
+  const allHistory = await database?.query.verificationTransitionHistory.findMany();
 
   const transitionsByType: Record<string, number> = {};
   let totalTime = 0;

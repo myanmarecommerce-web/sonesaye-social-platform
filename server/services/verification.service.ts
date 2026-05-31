@@ -57,7 +57,7 @@ export async function createVerificationRequest(
   }
 
   // Verify user owns the business
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp: any) => bp.id === businessId,
   });
 
@@ -76,7 +76,7 @@ export async function createVerificationRequest(
   }
 
   // Check if there's already an active verification request
-  const existingRequest = await db.query.verificationRequests.findFirst({
+  const existingRequest = await database?.query.verificationRequests.findFirst({
     where: (vr: any) => vr.businessId === businessId && vr.status !== 'approved' && vr.status !== 'rejected',
   });
 
@@ -140,7 +140,7 @@ export async function updateVerificationRequest(
     });
   }
 
-  const request = await db.query.verificationRequests.findFirst({
+  const request = await database?.query.verificationRequests.findFirst({
     where: (vr: any) => vr.id === verificationRequestId,
   });
 
@@ -160,7 +160,7 @@ export async function updateVerificationRequest(
   }
 
   // Verify ownership
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp: any) => bp.id === request.businessId,
   });
 
@@ -212,7 +212,7 @@ export async function submitVerificationRequest(
     });
   }
 
-  const request = await db.query.verificationRequests.findFirst({
+  const request = await database?.query.verificationRequests.findFirst({
     where: (vr: any) => vr.id === verificationRequestId,
   });
 
@@ -232,7 +232,7 @@ export async function submitVerificationRequest(
   }
 
   // Verify ownership
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp: any) => bp.id === request.businessId,
   });
 
@@ -244,7 +244,7 @@ export async function submitVerificationRequest(
   }
 
   // Check that at least one document has been uploaded
-  const documents = await db.query.verificationDocuments.findMany({
+  const documents = await database?.query.verificationDocuments.findMany({
     where: (vd) => vd.verificationRequestId === verificationRequestId,
   });
 
@@ -302,7 +302,7 @@ export async function cancelVerificationRequest(
     });
   }
 
-  const request = await db.query.verificationRequests.findFirst({
+  const request = await database?.query.verificationRequests.findFirst({
     where: (vr: any) => vr.id === verificationRequestId,
   });
 
@@ -314,7 +314,7 @@ export async function cancelVerificationRequest(
   }
 
   // Verify ownership
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp: any) => bp.id === request.businessId,
   });
 
@@ -373,7 +373,7 @@ export async function getVerificationRequest(
     });
   }
 
-  const request = await db.query.verificationRequests.findFirst({
+  const request = await database?.query.verificationRequests.findFirst({
     where: (vr: any) => vr.id === verificationRequestId,
   });
 
@@ -385,7 +385,7 @@ export async function getVerificationRequest(
   }
 
   // Check access: owner, admin, or reviewer
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp: any) => bp.id === request.businessId,
   });
 
@@ -420,7 +420,7 @@ export async function getBusinessVerificationRequests(
   }
 
   // Verify ownership
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp: any) => bp.id === businessId,
   });
 
@@ -431,7 +431,7 @@ export async function getBusinessVerificationRequests(
     });
   }
 
-  return await db.query.verificationRequests.findMany({
+  return await database?.query.verificationRequests.findMany({
     where: (vr: any) => vr.businessId === businessId,
     limit,
     offset,
@@ -462,7 +462,7 @@ export async function getPendingVerificationRequests(
     });
   }
 
-  return await db.query.verificationRequests.findMany({
+  return await database?.query.verificationRequests.findMany({
     where: (vr: any) => vr.status === 'submitted' || vr.status === 'pending_review',
     limit,
     offset,

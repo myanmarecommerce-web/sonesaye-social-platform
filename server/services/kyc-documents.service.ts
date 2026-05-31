@@ -105,8 +105,8 @@ export async function uploadKYCDocument(
   }
 
   // Get verification request
-  const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+  const verificationRequest = await database?.query.verificationRequests.findFirst({
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -117,7 +117,7 @@ export async function uploadKYCDocument(
   }
 
   // Verify ownership
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp) => bp.id === verificationRequest.businessId,
   });
 
@@ -135,8 +135,8 @@ export async function uploadKYCDocument(
   const documentHash = calculateDocumentHash(fileBuffer);
 
   // Check for duplicate documents
-  const existingDocument = await db.query.verificationDocuments.findFirst({
-    where: (vd) => vd.documentHash === documentHash && vd.verificationRequestId === verificationRequestId,
+  const existingDocument = await database?.query.verificationDocuments.findFirst({
+    where: (vd: any) => vd.documentHash === documentHash && vd.verificationRequestId === verificationRequestId,
   });
 
   if (existingDocument) {
@@ -245,8 +245,8 @@ export async function getDocument(ctx: Context, documentId: string): Promise<KYC
     });
   }
 
-  const document = await db.query.verificationDocuments.findFirst({
-    where: (vd) => vd.id === documentId,
+  const document = await database?.query.verificationDocuments.findFirst({
+    where: (vd: any) => vd.id === documentId,
   });
 
   if (!document) {
@@ -257,7 +257,7 @@ export async function getDocument(ctx: Context, documentId: string): Promise<KYC
   }
 
   // Verify access
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp) => bp.id === document.businessId,
   });
 
@@ -285,8 +285,8 @@ export async function getVerificationDocuments(
     });
   }
 
-  const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+  const verificationRequest = await database?.query.verificationRequests.findFirst({
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -297,7 +297,7 @@ export async function getVerificationDocuments(
   }
 
   // Verify access
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp) => bp.id === verificationRequest.businessId,
   });
 
@@ -308,8 +308,8 @@ export async function getVerificationDocuments(
     });
   }
 
-  return await db.query.verificationDocuments.findMany({
-    where: (vd) => vd.verificationRequestId === verificationRequestId,
+  return await database?.query.verificationDocuments.findMany({
+    where: (vd: any) => vd.verificationRequestId === verificationRequestId,
   });
 }
 
@@ -351,8 +351,8 @@ export async function deleteDocument(ctx: Context, documentId: string): Promise<
     });
   }
 
-  const document = await db.query.verificationDocuments.findFirst({
-    where: (vd) => vd.id === documentId,
+  const document = await database?.query.verificationDocuments.findFirst({
+    where: (vd: any) => vd.id === documentId,
   });
 
   if (!document) {
@@ -363,7 +363,7 @@ export async function deleteDocument(ctx: Context, documentId: string): Promise<
   }
 
   // Verify ownership
-  const business = await db.query.businessProfiles.findFirst({
+  const business = await database?.query.businessProfiles.findFirst({
     where: (bp) => bp.id === document.businessId,
   });
 
@@ -375,8 +375,8 @@ export async function deleteDocument(ctx: Context, documentId: string): Promise<
   }
 
   // Can only delete documents in draft verification requests
-  const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === document.verificationRequestId,
+  const verificationRequest = await database?.query.verificationRequests.findFirst({
+    where: (vr: any) => vr.id === document.verificationRequestId,
   });
 
   if (verificationRequest && verificationRequest.status !== 'draft') {
@@ -428,8 +428,8 @@ export async function verifyDocument(
     });
   }
 
-  const document = await db.query.verificationDocuments.findFirst({
-    where: (vd) => vd.id === documentId,
+  const document = await database?.query.verificationDocuments.findFirst({
+    where: (vd: any) => vd.id === documentId,
   });
 
   if (!document) {
@@ -485,8 +485,8 @@ export async function rejectDocument(
     });
   }
 
-  const document = await db.query.verificationDocuments.findFirst({
-    where: (vd) => vd.id === documentId,
+  const document = await database?.query.verificationDocuments.findFirst({
+    where: (vd: any) => vd.id === documentId,
   });
 
   if (!document) {
@@ -538,8 +538,8 @@ export async function hasAllRequiredDocuments(
   requestType: string,
 ): Promise<boolean> {
   const requiredDocuments = getRequiredDocuments(requestType);
-  const uploadedDocuments = await db.query.verificationDocuments.findMany({
-    where: (vd) => vd.verificationRequestId === verificationRequestId,
+  const uploadedDocuments = await database?.query.verificationDocuments.findMany({
+    where: (vd: any) => vd.verificationRequestId === verificationRequestId,
   });
 
   const uploadedTypes = uploadedDocuments.map((d) => d.documentType);
@@ -551,8 +551,8 @@ export async function hasAllRequiredDocuments(
  * Check if all documents are verified
  */
 export async function areAllDocumentsVerified(verificationRequestId: string): Promise<boolean> {
-  const documents = await db.query.verificationDocuments.findMany({
-    where: (vd) => vd.verificationRequestId === verificationRequestId,
+  const documents = await database?.query.verificationDocuments.findMany({
+    where: (vd: any) => vd.verificationRequestId === verificationRequestId,
   });
 
   return documents.length > 0 && documents.every((d) => d.isVerified);
