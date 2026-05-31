@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'wouter';
-import { useAuth } from '@/contexts/AuthContext';
-import { Spinner } from '@/components/shared/ui/spinner';
+import { useAuth } from '@/_core/hooks/useAuth';
+import { Spinner } from '@/components/ui/spinner';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;

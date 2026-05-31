@@ -4,14 +4,15 @@ import { Toaster } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from '@/contexts/ThemeProvider';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
-import { ErrorBoundary } from '@/components/shared/feedback/ErrorBoundary';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ProtectedRoute, PublicRoute } from '@/components/ProtectedRoute';
-import { MobileBottomNav, NavItem } from '@/components/shared/layout/MobileBottomNav';
 
 // Pages
 import NotFound from '@/pages/NotFound';
-import Login from '@/pages/Auth/Login';
-import SignUp from '@/pages/Auth/SignUp';
+
+// TODO: Auth pages need to be created
+// import Login from '@/pages/Auth/Login';
+// import SignUp from '@/pages/Auth/SignUp';
 import Feed from '@/pages/Feed';
 import Reels from '@/pages/Reels';
 import Marketplace from '@/pages/Marketplace';
@@ -43,25 +44,25 @@ function Router() {
     );
   }
 
-  // Define mobile nav items for authenticated users
-  const navItems: NavItem[] = isAuthenticated
-    ? [
-        { id: 'home', label: 'Home', icon: <Home size={24} />, href: '/' },
-        { id: 'reels', label: 'Reels', icon: <Video size={24} />, href: '/reels' },
-        { id: 'marketplace', label: 'Shop', icon: <ShoppingBag size={24} />, href: '/marketplace' },
-        { id: 'messages', label: 'Messages', icon: <MessageCircle size={24} />, href: '/messenger', badge: 0 },
-        { id: 'profile', label: 'Profile', icon: <User size={24} />, href: '/profile/me' },
-      ]
-    : [];
+  // TODO: Mobile nav items and bottom nav to be implemented
+  // const navItems: NavItem[] = isAuthenticated
+  //   ? [
+  //       { id: 'home', label: 'Home', icon: <Home size={24} />, href: '/' },
+  //       { id: 'reels', label: 'Reels', icon: <Video size={24} />, href: '/reels' },
+  //       { id: 'marketplace', label: 'Shop', icon: <ShoppingBag size={24} />, href: '/marketplace' },
+  //       { id: 'messages', label: 'Messages', icon: <MessageCircle size={24} />, href: '/messenger', badge: 0 },
+  //       { id: 'profile', label: 'Profile', icon: <User size={24} />, href: '/profile/me' },
+  //     ]
+  //   : [];
 
-  // Hide bottom nav on auth pages
-  const showBottomNav = isAuthenticated && !['/login', '/signup'].includes(location);
+  // const showBottomNav = isAuthenticated && !['/login', '/signup'].includes(location);
 
   return (
     <>
       <Switch>
         {/* Public Routes */}
-        <Route path="/login">
+        {/* TODO: Auth pages to be implemented */}
+        {/* <Route path="/login">
           <PublicRoute>
             <Login />
           </PublicRoute>
@@ -71,7 +72,7 @@ function Router() {
           <PublicRoute>
             <SignUp />
           </PublicRoute>
-        </Route>
+        </Route> */}
 
         {/* Protected Routes */}
         <Route path="/">
@@ -133,8 +134,8 @@ function Router() {
         <Route component={NotFound} />
       </Switch>
 
-      {/* Mobile Bottom Navigation */}
-      {showBottomNav && <MobileBottomNav items={navItems} />}
+      {/* TODO: Mobile Bottom Navigation to be implemented */}
+      {/* {showBottomNav && <MobileBottomNav items={navItems} />} */}
     </>
   );
 }

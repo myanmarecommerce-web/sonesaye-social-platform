@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import * as tokenUtils from '@/utils/token';
-import * as authService from '@/services/auth.service';
-import { parseApiError } from '@/utils/errorHandler';
+// import * as tokenUtils from '@/utils/token';
+// import * as authService from '@/services/auth.service';
+// import { parseApiError } from '@/utils/errorHandler';
+import { trpc } from '@/lib/trpc';
 
 export interface User {
   id: string;
@@ -26,6 +27,8 @@ export interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// TODO: Implement auth service using tRPC instead of external service
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
