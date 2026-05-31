@@ -245,12 +245,13 @@ export const chatRouter = router({
           .where(eq(conversationMembers.userId, userId));
 
         if (search) {
-          query = query.where(
-            or(
-              // Search in group chat names
-              // Search in direct message participant names
-            ),
-          );
+          // TODO: Implement search filtering
+          // query = query.andWhere(
+          //   or(
+          //     // Search in group chat names
+          //     // Search in direct message participant names
+          //   ),
+          // );
         }
 
         const items = await query

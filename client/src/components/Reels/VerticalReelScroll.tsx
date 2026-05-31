@@ -23,7 +23,7 @@ export const VerticalReelScroll: React.FC<VerticalReelScrollProps> = ({
   const [touchEnd, setTouchEnd] = useState(0);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const reelRefs = useRef<(HTMLDivElement | null)>[]>([]);
+  const reelRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Fetch reels
   const reelsQuery = trpc.reels.listReels.useQuery(

@@ -189,11 +189,11 @@ export const reelsRouter = router({
           .where(and(eq(reels.isPublished, true), eq(reels.isDeleted, false)));
 
         if (input.userId) {
-          query = query.where(eq(reels.userId, input.userId));
+          query = query.andWhere(eq(reels.userId, input.userId));
         }
 
         if (input.search) {
-          query = query.where(
+          query = query.andWhere(
             or(
               like(reels.title, `%${input.search}%`),
               like(reels.description, `%${input.search}%`),
