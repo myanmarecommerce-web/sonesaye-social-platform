@@ -224,7 +224,7 @@ export async function transitionStatus(
 
   // Get current verification request
   const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -328,7 +328,7 @@ export async function getTransitionHistory(
   verificationRequestId: string,
 ): Promise<TransitionHistory[]> {
   return await db.query.verificationTransitionHistory.findMany({
-    where: (vth) => vth.verificationRequestId === verificationRequestId,
+    where: (vth: any) => vth.verificationRequestId === verificationRequestId,
   });
 }
 
@@ -337,7 +337,7 @@ export async function getTransitionHistory(
  */
 export async function getLastTransition(verificationRequestId: string): Promise<TransitionHistory | null> {
   const history = await db.query.verificationTransitionHistory.findMany({
-    where: (vth) => vth.verificationRequestId === verificationRequestId,
+    where: (vth: any) => vth.verificationRequestId === verificationRequestId,
   });
 
   return history.length > 0 ? history[history.length - 1] : null;
@@ -352,7 +352,7 @@ export async function getTimeInCurrentStatus(verificationRequestId: string): Pro
   if (!lastTransition) {
     // If no transitions, check creation time
     const verificationRequest = await db.query.verificationRequests.findFirst({
-      where: (vr) => vr.id === verificationRequestId,
+      where: (vr: any) => vr.id === verificationRequestId,
     });
 
     if (!verificationRequest) return 0;
@@ -370,7 +370,7 @@ export async function getTimeInCurrentStatus(verificationRequestId: string): Pro
  */
 export async function getTotalVerificationTime(verificationRequestId: string): Promise<number> {
   const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) return 0;
@@ -466,7 +466,7 @@ export function requiresAdminApproval(fromStatus: VerificationStatus, toStatus: 
  */
 export async function getVerificationsByStatus(status: VerificationStatus): Promise<any[]> {
   return await db.query.verificationRequests.findMany({
-    where: (vr) => vr.status === status,
+    where: (vr: any) => vr.status === status,
   });
 }
 

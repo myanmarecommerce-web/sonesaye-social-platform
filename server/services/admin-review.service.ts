@@ -86,7 +86,7 @@ export async function getReviewQueue(
 
   // Get pending verification requests
   const requests = await db.query.verificationRequests.findMany({
-    where: (vr) => {
+    where: (vr: any) => {
       const statuses = ['submitted', 'pending_review'];
       return statuses.includes(vr.status);
     },
@@ -99,11 +99,11 @@ export async function getReviewQueue(
 
   for (const request of requests) {
     const business = await db.query.businessProfiles.findFirst({
-      where: (bp) => bp.id === request.businessId,
+      where: (bp: any) => bp.id === request.businessId,
     });
 
     const documents = await db.query.verificationDocuments.findMany({
-      where: (vd) => vd.verificationRequestId === request.id,
+      where: (vd: any) => vd.verificationRequestId === request.id,
     });
 
     const now = new Date();
@@ -159,7 +159,7 @@ export async function getVerificationDetail(
 
   // Get verification request
   const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -171,7 +171,7 @@ export async function getVerificationDetail(
 
   // Get business profile
   const business = await db.query.businessProfiles.findFirst({
-    where: (bp) => bp.id === verificationRequest.businessId,
+    where: (bp: any) => bp.id === verificationRequest.businessId,
   });
 
   if (!business) {
@@ -183,17 +183,17 @@ export async function getVerificationDetail(
 
   // Get documents
   const documents = await db.query.verificationDocuments.findMany({
-    where: (vd) => vd.verificationRequestId === verificationRequestId,
+    where: (vd: any) => vd.verificationRequestId === verificationRequestId,
   });
 
   // Get reviews
   const reviews = await db.query.verificationReviews.findMany({
-    where: (vr) => vr.verificationRequestId === verificationRequestId,
+    where: (vr: any) => vr.verificationRequestId === verificationRequestId,
   });
 
   // Get audit logs
   const auditLogs = await db.query.businessAuditLogs.findMany({
-    where: (al) => al.entityId === verificationRequestId,
+    where: (al: any) => al.entityId === verificationRequestId,
   });
 
   return {
@@ -234,7 +234,7 @@ export async function approveVerification(
 
   // Get verification request
   const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -254,7 +254,7 @@ export async function approveVerification(
 
   // Check all documents are verified
   const documents = await db.query.verificationDocuments.findMany({
-    where: (vd) => vd.verificationRequestId === verificationRequestId,
+    where: (vd: any) => vd.verificationRequestId === verificationRequestId,
   });
 
   const allVerified = documents.length > 0 && documents.every((d) => d.isVerified);
@@ -345,7 +345,7 @@ export async function rejectVerification(
 
   // Get verification request
   const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -435,7 +435,7 @@ export async function requestAdditionalDocuments(
 
   // Get verification request
   const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -513,7 +513,7 @@ export async function suspendVerification(
 
   // Get verification request
   const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -584,7 +584,7 @@ export async function getReviewHistory(
 
   // Get verification request
   const verificationRequest = await db.query.verificationRequests.findFirst({
-    where: (vr) => vr.id === verificationRequestId,
+    where: (vr: any) => vr.id === verificationRequestId,
   });
 
   if (!verificationRequest) {
@@ -596,7 +596,7 @@ export async function getReviewHistory(
 
   // Check access
   const business = await db.query.businessProfiles.findFirst({
-    where: (bp) => bp.id === verificationRequest.businessId,
+    where: (bp: any) => bp.id === verificationRequest.businessId,
   });
 
   const isOwner = business && business.userId === ctx.user.id;
@@ -610,7 +610,7 @@ export async function getReviewHistory(
   }
 
   return await db.query.verificationReviews.findMany({
-    where: (vr) => vr.verificationRequestId === verificationRequestId,
+    where: (vr: any) => vr.verificationRequestId === verificationRequestId,
   });
 }
 
@@ -665,7 +665,7 @@ export async function getVerificationStats(ctx: Context): Promise<{
   const pendingByCategory: Record<string, number> = {};
   for (const request of pending) {
     const business = await db.query.businessProfiles.findFirst({
-      where: (bp) => bp.id === request.businessId,
+      where: (bp: any) => bp.id === request.businessId,
     });
     const category = business?.category || 'Unknown';
     pendingByCategory[category] = (pendingByCategory[category] || 0) + 1;
