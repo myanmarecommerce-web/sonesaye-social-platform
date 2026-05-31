@@ -14,9 +14,11 @@ import {
   uniqueIndex,
   varchar,
   enum as pgEnum,
+  pgEnum as pgEnumType,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
-import { users, businesses } from './schema';
+import { users } from './schema';
+import { businessProfiles } from './schema-business';
 
 // ============================================================================
 // ENUMS

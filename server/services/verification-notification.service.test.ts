@@ -167,7 +167,7 @@ describe('Notification Preferences', () => {
 
   it('should have all event types in preferences', () => {
     const prefs = getDefaultPreferences('user_123');
-    const eventTypes = new Set(prefs.map((p) => p.eventType));
+    const eventTypes = new Set(prefs.map((p: any) => p.eventType));
 
     expect(eventTypes.has('verification_submitted')).toBe(true);
     expect(eventTypes.has('verification_under_review')).toBe(true);
@@ -179,7 +179,7 @@ describe('Notification Preferences', () => {
 
   it('should have all channels in preferences', () => {
     const prefs = getDefaultPreferences('user_123');
-    const channels = new Set(prefs.map((p) => p.channel));
+    const channels = new Set(prefs.map((p: any) => p.channel));
 
     expect(channels.has('in_app')).toBe(true);
     expect(channels.has('email')).toBe(true);

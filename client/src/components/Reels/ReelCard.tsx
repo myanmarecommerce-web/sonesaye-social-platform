@@ -73,7 +73,7 @@ const ReelCard: React.FC<ReelCardProps> = ({ reel, isActive }) => {
       {
         onSuccess: (data) => {
           setIsLiked(data.liked);
-          setLikeCount((prev) => (data.liked ? prev + 1 : prev - 1));
+          setLikeCount((prev: number) => (data.liked ? prev + 1 : prev - 1));
           if (data.liked) {
             toast.success('Liked!');
           }

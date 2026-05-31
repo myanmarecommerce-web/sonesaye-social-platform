@@ -35,7 +35,7 @@ export async function onVerificationSubmitted(businessId: string, userId: string
       await createAdminAlert(
         '', // Will be set by notification creation
         'info',
-        admins.map((a) => a.id),
+        admins.map((a: any) => a.id),
         'New Verification Submission',
         `Business ${businessId} has submitted verification for review.`,
         `/admin/verification/${businessId}`,
@@ -164,7 +164,7 @@ export async function onVerificationSuspended(
       await createAdminAlert(
         '', // Will be set by notification creation
         'critical',
-        admins.map((a) => a.id),
+        admins.map((a: any) => a.id),
         'Verification Suspended',
         `Business ${businessId} verification has been suspended. Reason: ${reason}`,
         `/admin/verification/${businessId}`,

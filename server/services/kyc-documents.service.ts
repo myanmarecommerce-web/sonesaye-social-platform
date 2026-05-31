@@ -542,7 +542,7 @@ export async function hasAllRequiredDocuments(
     where: (vd: any) => vd.verificationRequestId === verificationRequestId,
   });
 
-  const uploadedTypes = uploadedDocuments.map((d) => d.documentType);
+  const uploadedTypes = uploadedDocuments.map((d: any) => d.documentType);
 
   return requiredDocuments.every((type) => uploadedTypes.includes(type));
 }

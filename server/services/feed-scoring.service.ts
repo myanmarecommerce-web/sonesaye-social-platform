@@ -270,7 +270,7 @@ export async function generateFollowingFeed(
 
     // Score and rank posts
     const scoredPosts = recentPosts
-      .map((post) => {
+      .map((post: any) => {
         const feedPost: FeedPost = {
           ...post,
           engagementScore: Number(post.engagementScore) || 0,
@@ -319,7 +319,7 @@ export async function generateForYouFeed(
       .where(eq(engagements.userId, userId))
       .limit(100);
 
-    const engagedPostIds = new Set(userEngagements.map((e) => e.postId));
+    const engagedPostIds = new Set(userEngagements.map((e: any) => e.postId));
 
     // Get user preferences
     const userPrefs = await db
@@ -365,7 +365,7 @@ export async function generateForYouFeed(
 
     // Score and rank posts
     const scoredPosts = candidatePosts
-      .map((post) => {
+      .map((post: any) => {
         const feedPost: FeedPost = {
           ...post,
           engagementScore: Number(post.engagementScore) || 0,
@@ -432,7 +432,7 @@ export async function generateTrendingFeed(
       .limit(limit + offset);
 
     // Get full post details
-    const postIds = trendingPostIds.map((t) => t.postId);
+    const postIds = trendingPostIds.map((t: any) => t.postId);
     const trendingPostsList = postIds.length > 0 
       ? await db
           .select()
@@ -528,7 +528,7 @@ export async function getCachedFeedItems(
     if (cachedItems.length === 0) return null;
 
     // Get full post details
-    const postIds = cachedItems.map((item) => item.postId);
+    const postIds = cachedItems.map((item: any) => item.postId);
     const postsList = await db
       .select()
       .from(posts)
@@ -570,7 +570,7 @@ export async function updateTrendingPosts(): Promise<void> {
 
     // Calculate trending scores
     const trendingScores = recentPosts
-      .map((post) => {
+      .map((post: any) => {
         const feedPost: FeedPost = {
           ...post,
           engagementScore: Number(post.engagementScore) || 0,

@@ -446,7 +446,7 @@ export function isRecoverableStatus(status: VerificationStatus): boolean {
  * Get all possible next statuses from current status
  */
 export function getPossibleNextStatuses(currentStatus: VerificationStatus): VerificationStatus[] {
-  return getValidTransitions(currentStatus).map((rule) => rule.to);
+  return getValidTransitions(currentStatus).map((rule: any) => rule.to);
 }
 
 /**

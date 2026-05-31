@@ -226,7 +226,7 @@ export async function getEntityBadges(
   entityIds: Array<{ businessId: string; location: BadgeLocation }>,
 ): Promise<Map<string, BadgeDisplay>> {
   const results = new Map<string, BadgeDisplay>();
-  const businessIds = Array.from(new Set(entityIds.map((e) => e.businessId)));
+  const businessIds = Array.from(new Set(entityIds.map((e: any) => e.businessId)));
 
   // Get all verification statuses
   const statuses = await getBatchVerificationStatuses(businessIds);
