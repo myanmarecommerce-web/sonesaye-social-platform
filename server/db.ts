@@ -1,11 +1,8 @@
 import { eq, desc, and, or, gte, lte, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { users } from "../drizzle/schema";
+import { InsertUser, users, posts, postReactions, stories, reels, liveStreams, groups, groupMembers, products, messages, savedItems, groupChats, groupChatMembers, groupPosts, postShares } from "../drizzle/schema";
 import { ENV } from './_core/env';
-
-// Re-export commonly used types
-export type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 let _pool: Pool | null = null;
@@ -45,49 +42,31 @@ export async function closeDb() {
   }
 }
 
-// Export db instance for use in services
-export { getDb, closeDb, getUserByOpenId, upsertUser };
-
-export async function getUserByOpenId(openId: string) {
-  const database = await getDb();
-  if (!database) return null;
-  
-  try {
-    const user = await database?.query.users.findFirst({
-      where: (users, { eq }) => eq(users.openId, openId),
-    });
-    return user || null;
-  } catch (error) {
-    console.error("[Database] Failed to get user by openId:", error);
-    return null;
-  }
-}
-
-export async function upsertUser(user: any): Promise<void> {
-  if (!(user as any).openId) {
+export async function upsertUser(user: InsertUser): Promise<void> {
+  if (!user.openId) {
     throw new Error("User openId is required for upsert");
   }
 
-  const database = await getDb();
-  if (!database) {
+  const db = await getDb();
+  if (!db) {
     console.warn("[Database] Cannot upsert user: database not available");
     return;
   }
 
   try {
-    const values: any = {
-      openId: (user as any).openId,
+    const values: InsertUser = {
+      openId: user.openId,
     };
     const updateSet: Record<string, unknown> = {};
 
-    const textFields = ["name", "email", "loginMethod", "bio", "profilePicture", "coverPhoto"];
-    type TextField = typeof textFields[number];
+    const textFields = ["name", "email", "loginMethod", "bio", "profilePicture", "coverPhoto"] as const;
+    type TextField = (typeof textFields)[number];
 
-    const assignNullable = (field: any) => {
-      const value = (user as any)[field];
+    const assignNullable = (field: TextField) => {
+      const value = user[field];
       if (value === undefined) return;
       const normalized = value ?? null;
-      (values as any)[field] = normalized;
+      values[field] = normalized;
       updateSet[field] = normalized;
     };
 
@@ -98,7 +77,7 @@ export async function upsertUser(user: any): Promise<void> {
       return;
     }
 
-    console.log("[Database] Upserting user", (user as any).openId, "with fields:", Object.keys(updateSet));
+    console.log("[Database] Upserting user", user.openId, "with fields:", Object.keys(updateSet));
   } catch (error) {
     console.error("[Database] Failed to upsert user:", error);
     throw error;
