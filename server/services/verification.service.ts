@@ -4,11 +4,11 @@
  * Integrates with RBAC and audit logging
  */
 
-import { db } from '../db';
+import { getDb, getUserByOpenId } from '../db';
 import { businessProfiles, verificationRequests, verificationDocuments } from '../../drizzle/schema-business';
 import { PERMISSIONS, ROLES } from '../rbac/permissions';
 import { logVerificationAction, logAuditEvent } from '../rbac/audit';
-import { Context } from '../_core/context';
+import type { TrpcContext } from '../_core/context';
 import { TRPCError } from '@trpc/server';
 
 // ============================================================================
@@ -16,6 +16,9 @@ import { TRPCError } from '@trpc/server';
 // ============================================================================
 
 export type VerificationStatus = 'draft' | 'submitted' | 'pending_review' | 'approved' | 'rejected' | 'suspended';
+
+// Re-export for convenience
+export type Context = TrpcContext;
 
 export interface VerificationRequest {
   id: string;
