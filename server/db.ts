@@ -1,7 +1,14 @@
 import { eq, desc, and, or, gte, lte, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { InsertUser, users, posts, postReactions, stories, reels, liveStreams, groups, groupMembers, products, messages, savedItems, groupChats, groupChatMembers, groupPosts, postShares } from "../drizzle/schema";
+import { users } from "../drizzle/schema";
+import { posts, postReactions } from "../drizzle/schema-feed";
+import { stories } from "../drizzle/schema-stories";
+import { reels } from "../drizzle/schema-reels";
+import { groups, groupMembers } from "../drizzle/schema-groups";
+import { groupChats, groupChatMembers, groupPosts } from "../drizzle/schema-chat";
+import { products } from "../drizzle/schema-marketplace";
+// TODO: Add proper type exports for InsertUser, messages, savedItems, liveStreams, postShares
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;

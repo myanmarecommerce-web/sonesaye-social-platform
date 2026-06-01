@@ -10,7 +10,7 @@ import { TRPCError } from "@trpc/server";
 import { feedRouter } from "./routers/feed.router";
 import { reelsRouter } from "./routers/reels.router";
 import { chatRouter } from "./routers/chat.router";
-// import { marketplaceRouter } from "./routers/marketplace.router"; // TODO: marketplace router not yet implemented
+import { marketplaceRouter } from "./routers/marketplace.router";
 import { adminReviewRouter } from "./routers/admin-review.router";
 import { notificationsRouter } from "./routers/notifications.router";
 import { verifiedBadgeRouter } from "./routers/verified-badge.router";
@@ -158,8 +158,8 @@ export const appRouter = router({
   // Chat - use dedicated router
   chat: chatRouter,
 
-  // Marketplace - use dedicated router (TODO: not yet implemented)
-  // marketplace: marketplaceRouter,
+  // Marketplace - use dedicated router
+  marketplace: marketplaceRouter,
 
   // Admin Review - use dedicated router
   adminReview: adminReviewRouter,
