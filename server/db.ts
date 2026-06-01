@@ -5,8 +5,9 @@ import { users } from "../drizzle/schema";
 import { posts, postReactions } from "../drizzle/schema-feed";
 import { stories } from "../drizzle/schema-stories";
 import { reels } from "../drizzle/schema-reels";
-import { groups, groupMembers } from "../drizzle/schema-groups";
-import { groupChats, groupChatMembers, groupPosts } from "../drizzle/schema-chat";
+import { groups, groupMembers, groupChats, groupChatMembers, groupPosts } from "../drizzle/schema-groups";
+// Chat tables from schema-chat
+// import { conversations, conversationMembers, messages } from "../drizzle/schema-chat";
 import { products } from "../drizzle/schema-marketplace";
 // TODO: Add proper type exports for InsertUser, messages, savedItems, liveStreams, postShares
 import { ENV } from './_core/env';
