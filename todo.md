@@ -295,6 +295,15 @@
 - [ ] Admin Dashboard Documentation
 
 
+## Build Recovery Phase
+- [x] Created server/rbac/audit.ts compatibility module (logAuditEvent, logVerificationAction, auditLog)
+- [x] Created server/rbac/permissions.ts compatibility module (re-exports from shared/business-types)
+- [x] Added db export alias (any-typed proxy for services using db.query pattern)
+- [x] Added Context type export to server/_core/context.ts
+- [x] Fixed schema-notifications.ts businesses import (businessProfiles alias)
+- [x] Production Build: PASS (Frontend + Backend)
+- [x] TypeScript errors reduced: 79 → 67
+
 ## Stabilization Gaps (Post-Phase 2)
 - [ ] Replace placeholder DB helper functions in server/db.ts with real table-backed implementations for reactions and messaging
 - [ ] Reconcile getUserByOpenId with actual auth/user schema (verify OpenID lookup semantics)

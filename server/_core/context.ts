@@ -8,6 +8,15 @@ export type TrpcContext = {
   user: User | null;
 };
 
+/**
+ * Context type alias for services that import { Context }
+ * Extends TrpcContext with additional fields used by services
+ */
+export type Context = TrpcContext & {
+  ipAddress?: string;
+  userAgent?: string;
+};
+
 export async function createContext(
   opts: CreateExpressContextOptions
 ): Promise<TrpcContext> {

@@ -28,6 +28,20 @@ type InsertUser = {
 let _db: ReturnType<typeof drizzle> | null = null;
 let _pool: InstanceType<typeof Pool> | null = null;
 
+/**
+ * Synchronous db reference for services that import { db } from './db'
+ * This is a lazy proxy that initializes on first property access.
+ * Uses 'any' type to support db.query.* patterns used by services.
+ */
+export const db: any = new Proxy({} as any, {
+  get(target, prop, receiver) {
+    if (!_db) {
+      throw new Error('Database not initialized. Call getDb() first or ensure server has started.');
+    }
+    return Reflect.get(_db, prop, receiver);
+  }
+});
+
 // Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
