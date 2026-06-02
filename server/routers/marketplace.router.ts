@@ -467,7 +467,7 @@ export const marketplaceRouter = router({
         await db
           .update(products)
           .set({
-            averageRating: allReviews[0].avgRating,
+            averageRating: String(allReviews[0].avgRating),
             reviewCount: allReviews[0].count,
           })
           .where(eq(products.id, input.productId));

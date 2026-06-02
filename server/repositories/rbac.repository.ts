@@ -5,6 +5,7 @@
  */
 
 import type { RoleType, PermissionType } from "../../shared/business-types";
+import { ROLES, UserRole } from "../../shared/business-types";
 
 /**
  * User Role Assignment
@@ -90,17 +91,18 @@ export function createPermissionCheckContext(
  * Defines which roles can perform actions on which other roles
  */
 export const ROLE_HIERARCHY: Record<RoleType, RoleType[]> = {
-  user: [],
-  business_owner: ["user"],
-  admin: ["user", "business_owner"],
-  super_admin: ["user", "business_owner", "admin"],
+  [UserRole.USER]: [],
+  [UserRole.BUSINESS_OWNER]: [UserRole.USER],
+  [UserRole.ADMIN]: [UserRole.USER, UserRole.BUSINESS_OWNER],
+  [UserRole.SUPER_ADMIN]: [UserRole.USER, UserRole.BUSINESS_OWNER, UserRole.ADMIN],
 };
 
 /**
  * Check if a role can manage another role
  */
 export function canManageRole(managerRole: RoleType, targetRole: RoleType): boolean {
-  return ROLE_HIERARCHY[managerRole]?.includes(targetRole) ?? false;
+  const hierarchy = ROLE_HIERARCHY[managerRole] as RoleType[] | undefined;
+  return hierarchy?.includes(targetRole) ?? false;
 }
 
 /**

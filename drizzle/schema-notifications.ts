@@ -18,6 +18,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './schema';
+import { businesses } from './schema-marketplace';
 import { businessProfiles } from './schema-business';
 
 // ============================================================================
