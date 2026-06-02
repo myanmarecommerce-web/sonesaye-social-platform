@@ -46,7 +46,7 @@ export const InfiniteFeed: React.FC<InfiniteFeedProps> = ({
 
   const trackViewMutation = trpc.feed.trackPostView.useMutation();
 
-  const { isVisible } = useIntersectionObserver(loadMoreRef, {
+  const { isVisible } = useIntersectionObserver(loadMoreRef as React.RefObject<HTMLElement>, {
     threshold: 0.1,
   });
 

@@ -304,7 +304,7 @@ export const reelHashtags = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     hashtag: varchar('hashtag', { length: 255 }).notNull().unique(),
     usageCount: integer('usage_count').default(0),
-    trendingScore: numeric('trending_score').default(0),
+    trendingScore: numeric('trending_score').default('0'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },

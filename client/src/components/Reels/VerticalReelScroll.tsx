@@ -38,7 +38,7 @@ export const VerticalReelScroll: React.FC<VerticalReelScrollProps> = ({
 
   // Load more when reaching near bottom
   const { isVisible: shouldLoadMore } = useIntersectionObserver(
-    scrollContainerRef,
+    scrollContainerRef as React.RefObject<HTMLElement>,
     { threshold: 0.8 },
   );
 
