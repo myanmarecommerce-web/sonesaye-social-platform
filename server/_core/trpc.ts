@@ -43,3 +43,9 @@ export const adminProcedure = t.procedure.use(
     });
   }),
 );
+
+// RBAC-aware procedure types
+export const rbacProtectedProcedure = t.procedure.use(requireUser);
+
+// Re-export for convenience
+export { t };
