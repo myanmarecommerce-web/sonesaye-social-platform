@@ -2,10 +2,10 @@ import { eq, desc, and, or, gte, lte, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { users } from "../drizzle/schema";
-import { posts, postReactions } from "../drizzle/schema-feed";
+import { posts } from "../drizzle/schema-feed";
 import { stories } from "../drizzle/schema-stories";
 import { reels } from "../drizzle/schema-reels";
-import { groups, groupMembers, groupChats, groupChatMembers, groupPosts } from "../drizzle/schema-groups";
+import { groups, groupMembers, groupPosts } from "../drizzle/schema-groups";
 // Chat tables from schema-chat
 // import { conversations, conversationMembers, messages } from "../drizzle/schema-chat";
 import { products } from "../drizzle/schema-marketplace";

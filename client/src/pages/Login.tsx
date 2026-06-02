@@ -6,16 +6,16 @@ import { Loader2 } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function Login() {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const [, navigate] = useLocation();
 
   useEffect(() => {
-    if (isAuthenticated && !loading) {
+    if (isAuthenticated && !isLoading) {
       navigate("/");
     }
-  }, [isAuthenticated, loading, navigate]);
+  }, [isAuthenticated, isLoading, navigate]);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-white" />

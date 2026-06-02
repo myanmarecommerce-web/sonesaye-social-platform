@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export default function ReelsEnhanced() {
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
