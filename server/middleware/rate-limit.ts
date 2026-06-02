@@ -1,5 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
 
+// Augment Express Request to include user property
+declare global {
+  namespace Express {
+    interface Request {
+      user?: { id: string; [key: string]: any };
+    }
+  }
+}
+
 /**
  * Rate limit configuration
  */
@@ -56,7 +65,7 @@ class RateLimitStore {
   // Cleanup old entries every 5 minutes
   cleanup() {
     const now = Date.now();
-    for (const [key, entry] of this.store.entries()) {
+    for (const [key, entry] of Array.from(this.store.entries())) {
       if (now > entry.resetTime) {
         this.store.delete(key);
       }

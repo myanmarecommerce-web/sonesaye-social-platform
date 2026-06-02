@@ -12,5 +12,5 @@ export { useMediaQuery, useIsMobile, useIsTablet, useIsDesktop } from './useMedi
 // Re-export existing hooks
 export { useAuth } from '../_core/hooks/useAuth';
 export { useComposition } from './useComposition';
-export { useMobile } from './useMobile';
+export { useIsMobile as useMobile } from './useMobile';
 export { usePersistFn } from './usePersistFn';
