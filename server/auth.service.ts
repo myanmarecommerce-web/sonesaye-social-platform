@@ -30,13 +30,13 @@ export async function hashPassword(password: string): Promise<{
   salt: string;
 }> {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = await hash(password, {
+  const passwordHash = await hash(password, {
     type: 2, // Argon2id
     memoryCost: 2 ** 16, // 64MB
     timeCost: 3,
     parallelism: 1,
   });
-  return { hash, salt };
+  return { hash: passwordHash, salt };
 }
 
 export async function verifyPassword(
@@ -575,7 +575,7 @@ export async function recordFailedLoginAttempt(
   identifier: string, // email or phone
 ): Promise<void> {
   const user = await db.query.users.findFirst({
-    where: (u) =>
+    where: (u: any) =>
       identifier.includes('@')
         ? eq(u.email, identifier)
         : eq(u.phone, identifier),

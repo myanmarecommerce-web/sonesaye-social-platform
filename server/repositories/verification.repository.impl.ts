@@ -7,18 +7,28 @@
 import { getDb } from "../db";
 import type {
   IVerificationRepository,
-  VerificationRequest,
-  VerificationDocument,
-  VerificationStatusHistory,
+  CreateVerificationRequest,
+  CreateVerificationDocument,
 } from "./verification.repository";
-import type { VerificationStatus } from "../../shared/business-types";
+import type { VerificationStatus, VerificationRequest, VerificationDocument } from "../../shared/business-types";
 import { VERIFICATION_STATUSES } from "../../shared/business-types";
+
+// Local type for status history tracking
+interface VerificationStatusHistory {
+  id: string;
+  verificationId: string;
+  fromStatus: string;
+  toStatus: string;
+  changedBy: string;
+  reason?: string;
+  createdAt: Date;
+}
 
 /**
  * Verification Repository Implementation
  * Uses getDb() pattern for database access
  */
-export class VerificationRepository implements IVerificationRepository {
+export class VerificationRepository {
   /**
    * Create a new verification request
    */
@@ -43,13 +53,9 @@ export class VerificationRepository implements IVerificationRepository {
     return {
       id: `ver_${Date.now()}`,
       businessId,
-      businessOwnerId,
+      userId: businessOwnerId,
       status: VERIFICATION_STATUSES.DRAFT,
-      businessName: verificationData.businessName,
-      businessType: verificationData.businessType,
-      registrationNumber: verificationData.registrationNumber,
-      taxId: verificationData.taxId,
-      businessAddress: verificationData.businessAddress,
+      requestType: verificationData.businessType,
       submittedAt: null,
       reviewedAt: null,
       reviewedBy: null,
@@ -106,17 +112,13 @@ export class VerificationRepository implements IVerificationRepository {
     return {
       id: verificationId,
       businessId: "business_1",
-      businessOwnerId: "owner_1",
+      userId: "owner_1",
       status: newStatus,
-      businessName: "Business",
-      businessType: "retail",
-      registrationNumber: "REG123",
-      taxId: "TAX123",
-      businessAddress: "123 Main St",
+      requestType: "retail",
       submittedAt: new Date(),
       reviewedAt: newStatus !== VERIFICATION_STATUSES.DRAFT ? new Date() : null,
-      reviewedBy,
-      rejectionReason,
+      reviewedBy: reviewedBy ?? null,
+      rejectionReason: rejectionReason ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -198,10 +200,10 @@ export class VerificationRepository implements IVerificationRepository {
     // For now, return mock data
     return {
       id: `doc_${Date.now()}`,
-      verificationId,
+      verificationRequestId: verificationId,
       documentType,
       documentUrl,
-      fileName,
+      status: "pending" as const,
       uploadedAt: new Date(),
       verifiedAt: null,
       verifiedBy: null,
@@ -238,10 +240,10 @@ export class VerificationRepository implements IVerificationRepository {
     // For now, return mock data
     return {
       id: documentId,
-      verificationId: "ver_1",
+      verificationRequestId: "ver_1",
       documentType: "business_license",
       documentUrl: "https://example.com/doc.pdf",
-      fileName: "license.pdf",
+      status: "verified" as const,
       uploadedAt: new Date(),
       verifiedAt: new Date(),
       verifiedBy,
@@ -288,7 +290,7 @@ export class VerificationRepository implements IVerificationRepository {
       toStatus,
       changedBy,
       reason,
-      changedAt: new Date(),
+      createdAt: new Date(),
     };
   }
 

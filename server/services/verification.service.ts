@@ -242,7 +242,7 @@ export async function submitVerificationRequest(
 
   // Check that at least one document has been uploaded
   const documents = await db.query.verificationDocuments.findMany({
-    where: (vd) => vd.verificationRequestId === verificationRequestId,
+    where: (vd: any) => vd.verificationRequestId === verificationRequestId,
   });
 
   if (documents.length === 0) {

@@ -1,24 +1,23 @@
-import Redis from 'redis';
+import { createClient, type RedisClientType } from 'redis';
 import { FeedPost, FEED_CONSTANTS } from './feed-scoring.service';
 
 // ============================================================================
 // REDIS CLIENT
 // ============================================================================
 
-let redisClient: Redis | null = null;
+let redisClient: RedisClientType | null = null;
 
 export function getRedisClient(): any {
   if (!redisClient) {
     const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-    redisClient = new Redis(redisUrl, {
+    redisClient = createClient({
+      url: redisUrl,
       socket: {
-      reconnectStrategy: (retries: number) => {
-        const delay = Math.min(retries * 50, 2000);
-        return delay;
+        reconnectStrategy: (retries: number) => {
+          const delay = Math.min(retries * 50, 2000);
+          return delay;
+        },
       },
-    },
-      maxRetriesPerRequest: null,
-      enableReadyCheck: false,
     });
 
     redisClient.on('error', (err: any) => {
@@ -28,6 +27,8 @@ export function getRedisClient(): any {
     redisClient.on('ready', () => {
       console.log('✅ Redis connected');
     });
+
+    redisClient.connect().catch(console.error);
   }
 
   return redisClient;

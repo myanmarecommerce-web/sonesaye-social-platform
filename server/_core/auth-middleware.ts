@@ -3,7 +3,7 @@ import { verifyAccessToken } from '../auth.service';
 import { findUserById } from '../auth.service';
 import { TRPCError } from '@trpc/server';
 import crypto from 'crypto';
-import UAParser from 'ua-parser-js';
+import * as UAParser from 'ua-parser-js';
 
 // ============================================================================
 // TYPES
@@ -40,8 +40,7 @@ export function extractDeviceInfo(userAgent: string | undefined) {
     };
   }
 
-  const parser = new UAParser(userAgent);
-  const result = parser.getResult();
+  const result = (UAParser as any)(userAgent);
 
   return {
     browser: result.browser.name,

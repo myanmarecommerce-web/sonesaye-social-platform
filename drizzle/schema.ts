@@ -10,13 +10,13 @@ import {
   jsonb,
   pgEnum,
 } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { relations, InferSelectModel } from 'drizzle-orm';
 
 // ============================================================================
 // ENUMS
 // ============================================================================
 
-export const userRoleEnum = pgEnum('user_role', ['user', 'admin', 'moderator']);
+export const userRoleEnum = pgEnum('user_role', ['user', 'business_owner', 'admin', 'super_admin', 'moderator']);
 export const authProviderEnum = pgEnum('auth_provider', [
   'email',
   'phone',
@@ -97,9 +97,11 @@ export const users = pgTable(
 );
 
 // ============================================================================
+// User type derived from users table
+export type User = InferSelectModel<typeof users>;
+
 // AUTH PROVIDERS TABLE
 // ============================================================================
-
 export const authProviders = pgTable(
   'auth_providers',
   {

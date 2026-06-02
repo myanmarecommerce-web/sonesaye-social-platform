@@ -606,7 +606,7 @@ export async function getNotificationStats(): Promise<NotificationStats> {
     .groupBy(notifications.eventType);
 
   const byEventType: Record<string, number> = {};
-  byEventTypeResult.forEach((row) => {
+  byEventTypeResult.forEach((row: any) => {
     byEventType[row.eventType] = row.count;
   });
 
@@ -621,7 +621,7 @@ export async function getNotificationStats(): Promise<NotificationStats> {
     .groupBy(notifications.channel);
 
   const byChannel: Record<string, number> = {};
-  byChannelResult.forEach((row) => {
+  byChannelResult.forEach((row: any) => {
     byChannel[row.channel] = row.count;
   });
 

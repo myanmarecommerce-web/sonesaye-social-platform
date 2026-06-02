@@ -205,11 +205,11 @@ export const marketplaceRouter = router({
       ];
 
       if (input.minPrice !== undefined) {
-        whereConditions.push(gte(products.basePrice, input.minPrice));
+        whereConditions.push(gte(products.basePrice, String(input.minPrice)));
       }
 
       if (input.maxPrice !== undefined) {
-        whereConditions.push(lte(products.basePrice, input.maxPrice));
+        whereConditions.push(lte(products.basePrice, String(input.maxPrice)));
       }
 
       // Determine sort order

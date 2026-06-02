@@ -86,12 +86,14 @@ export const reelsRouter = router({
           id: reelId,
           userId: ctx.user.id,
           title: input.title,
-          description: input.description,
+          description: input.description || '',
+          videoUrl: '',
+          duration: 0,
           tags: input.tags || [],
           hashtags: input.hashtags || [],
           visibility: input.visibility,
           status: 'processing',
-        });
+        } as any);
 
         // Add hashtags
         if (input.hashtags && input.hashtags.length > 0) {
@@ -182,26 +184,23 @@ export const reelsRouter = router({
       const db = await getDb();
       if (!db) throw new Error('Database connection failed');
 
-      try {
-        let query = db
-          .select()
-          .from(reels)
-          .where(and(eq(reels.isPublished, true), eq(reels.isDeleted, false)));
-
+            try {
+        const conditions: any[] = [eq(reels.isPublished, true), eq(reels.isDeleted, false)];
         if (input.userId) {
-          query = query.andWhere(eq(reels.userId, input.userId));
+          conditions.push(eq(reels.userId, input.userId));
         }
-
         if (input.search) {
-          query = query.andWhere(
+          conditions.push(
             or(
               like(reels.title, `%${input.search}%`),
               like(reels.description, `%${input.search}%`),
             ),
           );
         }
-
-        const items = await query
+        const items = await db
+          .select()
+          .from(reels)
+          .where(and(...conditions))
           .orderBy(desc(reels.createdAt))
           .limit(input.limit)
           .offset(input.offset);
@@ -411,7 +410,7 @@ export const reelsRouter = router({
           completionRate: input.completionRate,
           quality: input.quality,
           deviceType: input.deviceType,
-        });
+        } as any);
 
         // Increment view count
         const reel = await db

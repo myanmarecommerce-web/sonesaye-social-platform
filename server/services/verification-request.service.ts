@@ -242,7 +242,7 @@ export class VerificationRequestService {
     }
 
     // Check access: owner or admin
-    const isOwner = verification.businessOwnerId === ctx.user.id;
+    const isOwner = verification.userId === ctx.user.id;
     const isAdmin = await this.permissionService.checkPermission(
       ctx,
       PERMISSIONS.APPROVE_VERIFICATION

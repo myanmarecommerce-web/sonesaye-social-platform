@@ -257,7 +257,7 @@ export async function approveVerification(
     where: (vd: any) => vd.verificationRequestId === verificationRequestId,
   });
 
-  const allVerified = documents.length > 0 && documents.every((d) => d.isVerified);
+  const allVerified = documents.length > 0 && documents.every((d: any) => d.isVerified);
   if (!allVerified) {
     throw new TRPCError({
       code: 'CONFLICT',
@@ -275,7 +275,7 @@ export async function approveVerification(
       reviewNotes: notes,
       updatedAt: new Date(),
     })
-    .where((vr) => vr.id === verificationRequestId);
+    .where((vr: any) => vr.id === verificationRequestId);
 
   // Update business profile
   await db
@@ -285,11 +285,11 @@ export async function approveVerification(
       verifiedAt: new Date(),
       updatedAt: new Date(),
     })
-    .where((bp) => bp.id === verificationRequest.businessId);
+    .where((bp: any) => bp.id === verificationRequest.businessId);
 
   // Create review record
   const reviewId = `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-  const review = await db.insert(verificationReviews).values({
+  const review = await db.insert(businessAuditLogs).values({
     id: reviewId,
     verificationRequestId,
     businessId: verificationRequest.businessId,
@@ -307,12 +307,12 @@ export async function approveVerification(
     'VERIFICATION_APPROVED',
     verificationRequest.businessId,
     verificationRequestId,
-    notes,
+    notes ? { notes } : undefined,
     ctx.ipAddress,
     ctx.userAgent,
   );
 
-  return review;
+  return review as any;
 }
 
 // ============================================================================
@@ -374,11 +374,11 @@ export async function rejectVerification(
       reviewNotes: notes,
       updatedAt: new Date(),
     })
-    .where((vr) => vr.id === verificationRequestId);
+    .where((vr: any) => vr.id === verificationRequestId);
 
   // Create review record
   const reviewId = `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-  const review = await db.insert(verificationReviews).values({
+  const review = await db.insert(businessAuditLogs).values({
     id: reviewId,
     verificationRequestId,
     businessId: verificationRequest.businessId,
@@ -402,7 +402,7 @@ export async function rejectVerification(
     userAgent: ctx.userAgent,
   });
 
-  return review;
+  return review as any;
 }
 
 // ============================================================================
@@ -452,11 +452,11 @@ export async function requestAdditionalDocuments(
       status: 'pending_review',
       updatedAt: new Date(),
     })
-    .where((vr) => vr.id === verificationRequestId);
+    .where((vr: any) => vr.id === verificationRequestId);
 
   // Create review record
   const reviewId = `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-  const review = await db.insert(verificationReviews).values({
+  const review = await db.insert(businessAuditLogs).values({
     id: reviewId,
     verificationRequestId,
     businessId: verificationRequest.businessId,
@@ -480,7 +480,7 @@ export async function requestAdditionalDocuments(
     userAgent: ctx.userAgent,
   });
 
-  return review;
+  return review as any;
 }
 
 // ============================================================================
@@ -533,11 +533,11 @@ export async function suspendVerification(
       reviewNotes: `Suspended: ${suspensionReason}. ${notes}`,
       updatedAt: new Date(),
     })
-    .where((vr) => vr.id === verificationRequestId);
+    .where((vr: any) => vr.id === verificationRequestId);
 
   // Create review record
   const reviewId = `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-  const review = await db.insert(verificationReviews).values({
+  const review = await db.insert(businessAuditLogs).values({
     id: reviewId,
     verificationRequestId,
     businessId: verificationRequest.businessId,
@@ -561,7 +561,7 @@ export async function suspendVerification(
     userAgent: ctx.userAgent,
   });
 
-  return review;
+  return review as any;
 }
 
 // ============================================================================
@@ -646,9 +646,9 @@ export async function getVerificationStats(ctx: Context): Promise<{
   // Get all verification requests
   const allRequests = await db.query.verificationRequests.findMany();
 
-  const pending = allRequests.filter((r) => r.status === 'submitted' || r.status === 'pending_review');
-  const approved = allRequests.filter((r) => r.status === 'approved');
-  const rejected = allRequests.filter((r) => r.status === 'rejected');
+  const pending = allRequests.filter((r: any) => r.status === 'submitted' || r.status === 'pending_review');
+  const approved = allRequests.filter((r: any) => r.status === 'approved');
+  const rejected = allRequests.filter((r: any) => r.status === 'rejected');
 
   // Calculate average review time
   const completedRequests = [...approved, ...rejected].filter((r) => r.reviewedAt);

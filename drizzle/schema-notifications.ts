@@ -13,8 +13,7 @@ import {
   index,
   uniqueIndex,
   varchar,
-  enum as pgEnum,
-  pgEnum as pgEnumType,
+  pgEnum,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './schema';

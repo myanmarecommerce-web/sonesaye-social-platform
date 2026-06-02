@@ -5,7 +5,7 @@
  */
 
 import type { EnhancedContext } from "../_core/context-enhanced";
-import { PERMISSIONS } from "../../shared/business-types";
+import { PERMISSIONS, AUDIT_ACTIONS } from "../../shared/business-types";
 import { getVerificationRepository } from "../repositories/verification.repository.impl";
 import { getPermissionService } from "./permission.service";
 import { getOwnershipService } from "./ownership.service";
@@ -78,7 +78,7 @@ export class KYCDocumentService {
     // Log audit event
     await this.auditService.logEvent(
       ctx,
-      "document_uploaded",
+      AUDIT_ACTIONS.DOCUMENT_UPLOADED,
       "kyc_document",
       document.id,
       {
@@ -107,7 +107,7 @@ export class KYCDocumentService {
     }
 
     // Check access: owner or admin
-    const isOwner = verification.businessOwnerId === ctx.user.id;
+    const isOwner = verification.userId === ctx.user.id;
     const isAdmin = await this.permissionService.checkPermission(
       ctx,
       PERMISSIONS.APPROVE_VERIFICATION
@@ -142,11 +142,11 @@ export class KYCDocumentService {
     // Log audit event
     await this.auditService.logEvent(
       ctx,
-      "document_verified",
+      AUDIT_ACTIONS.DOCUMENT_VERIFIED,
       "kyc_document",
       documentId,
       {
-        verificationId: document.verificationId,
+        verificationId: document.verificationRequestId,
         documentType: document.documentType,
       }
     );

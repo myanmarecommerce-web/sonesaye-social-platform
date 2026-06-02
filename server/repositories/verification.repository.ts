@@ -4,10 +4,11 @@
  * Implementations will handle persistence to database
  */
 
-import type {
-  VerificationRequest,
-  VerificationDocument,
-  VerificationStatusType,
+import {
+  type VerificationRequest,
+  type VerificationDocument,
+  type VerificationStatusType,
+  VerificationStatus,
 } from "../../shared/business-types";
 
 /**
@@ -77,30 +78,30 @@ export interface VerificationStatusTransition {
  */
 export const VALID_STATUS_TRANSITIONS: VerificationStatusTransition[] = [
   // Draft -> Submitted
-  { from: "draft", to: "submitted", allowedRoles: ["business_owner", "admin"] },
+  { from: VerificationStatus.DRAFT, to: VerificationStatus.SUBMITTED, allowedRoles: ["business_owner", "admin"] },
 
   // Submitted -> Pending Review
-  { from: "submitted", to: "pending_review", allowedRoles: ["admin"] },
+  { from: VerificationStatus.SUBMITTED, to: VerificationStatus.PENDING_REVIEW, allowedRoles: ["admin"] },
 
   // Pending Review -> Approved
-  { from: "pending_review", to: "approved", allowedRoles: ["admin"] },
+  { from: VerificationStatus.PENDING_REVIEW, to: VerificationStatus.APPROVED, allowedRoles: ["admin"] },
 
   // Pending Review -> Rejected
   {
-    from: "pending_review",
-    to: "rejected",
+    from: VerificationStatus.PENDING_REVIEW,
+    to: VerificationStatus.REJECTED,
     allowedRoles: ["admin"],
     requiresReason: true,
   },
 
   // Rejected -> Draft (resubmit)
-  { from: "rejected", to: "draft", allowedRoles: ["business_owner"] },
+  { from: VerificationStatus.REJECTED, to: VerificationStatus.DRAFT, allowedRoles: ["business_owner"] },
 
   // Approved -> Suspended
-  { from: "approved", to: "suspended", allowedRoles: ["admin"], requiresReason: true },
+  { from: VerificationStatus.APPROVED, to: VerificationStatus.SUSPENDED, allowedRoles: ["admin"], requiresReason: true },
 
   // Suspended -> Approved (reinstate)
-  { from: "suspended", to: "approved", allowedRoles: ["admin"] },
+  { from: VerificationStatus.SUSPENDED, to: VerificationStatus.APPROVED, allowedRoles: ["admin"] },
 ];
 
 /**

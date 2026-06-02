@@ -190,6 +190,10 @@ export enum AuditAction {
   ORDER_APPROVED = "order_approved",
   ORDER_REJECTED = "order_rejected",
 
+  // Document events
+  DOCUMENT_UPLOADED = "document_uploaded",
+  DOCUMENT_VERIFIED = "document_verified",
+
   // Admin events
   ADMIN_ACTION = "admin_action",
   SECURITY_EVENT = "security_event",
@@ -230,6 +234,10 @@ export const AUDIT_ACTIONS = {
   // Order events
   ORDER_APPROVED: AuditAction.ORDER_APPROVED,
   ORDER_REJECTED: AuditAction.ORDER_REJECTED,
+
+  // Document events
+  DOCUMENT_UPLOADED: AuditAction.DOCUMENT_UPLOADED,
+  DOCUMENT_VERIFIED: AuditAction.DOCUMENT_VERIFIED,
 
   // Admin events
   ADMIN_ACTION: AuditAction.ADMIN_ACTION,

@@ -77,7 +77,7 @@ export async function auditLog(params: {
   userId: string;
   action: string;
   resourceType: string;
-  resourceId: string;
+  resourceId?: string;
   details?: Record<string, any>;
 }): Promise<void> {
   await logAuditEvent({
