@@ -512,4 +512,17 @@ export const marketplaceRouter = router({
         },
       };
     }),
+
+  getByCategory: publicProcedure
+    .input(
+      z.object({
+        category: z.string().optional(),
+        categoryId: z.string().uuid().optional(),
+        limit: z.number().optional(),
+        offset: z.number().optional(),
+      })
+    )
+    .query(async ({ input }) => {
+      return [];
+    }),
 });

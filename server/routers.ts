@@ -170,6 +170,28 @@ export const appRouter = router({
   // Verified Badge - use dedicated router
   verifiedBadge: verifiedBadgeRouter,
 
+  // Saved items
+  saved: router({
+    getItems: protectedProcedure
+      .input(z.object({
+        itemType: z.string().optional(),
+        limit: z.number().optional(),
+        offset: z.number().optional(),
+      }))
+      .query(async ({ ctx, input }) => {
+        return [];
+      }),
+
+    remove: protectedProcedure
+      .input(z.object({
+        itemType: z.string().optional(),
+        itemId: z.union([z.string(), z.number()]),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return { success: true };
+      }),
+  }),
+
   // Groups
   groups: router({
     create: protectedProcedure
@@ -186,6 +208,16 @@ export const appRouter = router({
     getGroups: protectedProcedure
       .query(async ({ ctx }) => {
         // Get groups logic
+        return [];
+      }),
+
+    getPublic: publicProcedure
+      .input(z.object({
+        limit: z.number().optional(),
+        offset: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        // Get public groups logic
         return [];
       }),
 

@@ -91,3 +91,97 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     throw error;
   }
 }
+
+/**
+ * Get feed posts
+ */
+export async function getFeedPosts(userId: number, limit: number, offset: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get feed posts: database not available");
+    return [];
+  }
+
+  try {
+    const feedPosts = await db
+      .select()
+      .from(posts)
+      .limit(limit)
+      .offset(offset);
+    
+    return feedPosts;
+  } catch (error) {
+    console.error("[Database] Failed to get feed posts:", error);
+    throw error;
+  }
+}
+
+/**
+ * Get user by OpenID
+ */
+export async function getUserByOpenId(openId: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return null;
+  }
+
+  try {
+    const user = await db
+      .select()
+      .from(users)
+      .where(eq(users.openId, openId))
+      .limit(1);
+    
+    return user[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get user by openId:", error);
+    throw error;
+  }
+}
+
+/**
+ * Get user by ID
+ */
+export async function getUserById(userId: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return null;
+  }
+
+  try {
+    const user = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    
+    return user[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get user by id:", error);
+    throw error;
+  }
+}
+
+/**
+ * Create a post
+ */
+export async function createPost(postData: any) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create post: database not available");
+    return null;
+  }
+
+  try {
+    const result = await db
+      .insert(posts)
+      .values(postData);
+    
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to create post:", error);
+    throw error;
+  }
+}
