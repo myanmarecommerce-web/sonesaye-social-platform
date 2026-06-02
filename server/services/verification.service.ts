@@ -174,7 +174,7 @@ export async function updateVerificationRequest(
       metadata: JSON.stringify(metadata),
       updatedAt: new Date(),
     })
-    .where((vr) => vr.id === verificationRequestId);
+    .where((vr: any) => vr.id === verificationRequestId);
 
   // Log the action
   await logAuditEvent({
@@ -264,7 +264,7 @@ export async function submitVerificationRequest(
       expiresAt,
       updatedAt: now,
     })
-    .where((vr) => vr.id === verificationRequestId);
+    .where((vr: any) => vr.id === verificationRequestId);
 
   // Log the action
   await logVerificationAction(
@@ -337,7 +337,7 @@ export async function cancelVerificationRequest(
       rejectionReason: reason,
       updatedAt: new Date(),
     })
-    .where((vr) => vr.id === verificationRequestId);
+    .where((vr: any) => vr.id === verificationRequestId);
 
   // Log the action
   await logAuditEvent({
