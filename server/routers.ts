@@ -14,6 +14,8 @@ import { marketplaceRouter } from "./routers/marketplace.router";
 import { adminReviewRouter } from "./routers/admin-review.router";
 import { notificationsRouter } from "./routers/notifications.router";
 import { verifiedBadgeRouter } from "./routers/verified-badge.router";
+import { userVerificationRouter } from "./routers/user-verification.router";
+import { documentUploadRouter } from "./routers/document-upload.router";
 
 export const appRouter = router({
   system: systemRouter,
@@ -169,6 +171,12 @@ export const appRouter = router({
 
   // Verified Badge - use dedicated router
   verifiedBadge: verifiedBadgeRouter,
+
+  // User Verification - use dedicated router
+  userVerification: userVerificationRouter,
+
+  // Document Upload - use dedicated router
+  documentUpload: documentUploadRouter,
 
   // Saved items
   saved: router({

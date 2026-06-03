@@ -59,31 +59,63 @@ export function VerificationForm() {
     },
   });
 
-  // Mock mutation - replace with actual tRPC call
-  const submitMutation = {
-    mutate: async (data: VerificationFormData) => {
-      try {
-        // TODO: Call actual verification submission endpoint
-        console.log('Submitting verification form:', data);
-        navigate('/verification');
-      } catch (error) {
-        setSubmitError(error instanceof Error ? error.message : 'Failed to submit verification');
-      }
+  // Use tRPC mutation for submission
+  const submitMutation = trpc.userVerification.submitRequest.useMutation({
+    onSuccess: () => {
+      setSavedDraft(true);
+      setTimeout(() => navigate('/verification'), 1500);
     },
-    isPending: false,
-  };
+    onError: (error) => {
+      setSubmitError(error.message || 'Failed to submit verification');
+    },
+  });
 
   const onSubmit = async (data: VerificationFormData) => {
     setSubmitError(null);
-    submitMutation.mutate(data);
+    submitMutation.mutate({
+      businessName: data.businessName,
+      businessCategory: data.businessCategory,
+      businessDescription: data.businessDescription,
+      businessAddress: data.businessAddress,
+      businessPhone: data.businessPhone,
+      businessEmail: data.businessEmail,
+      businessWebsite: data.businessWebsite,
+      ownerName: data.ownerName,
+      ownerEmail: data.ownerEmail,
+      ownerPhone: data.ownerPhone,
+      registrationNumber: data.businessRegistrationNumber,
+      taxId: data.taxId,
+      documents: [],
+    });
   };
+
+  // Use tRPC mutation for draft save
+  const draftMutation = trpc.userVerification.updateDraft.useMutation({
+    onSuccess: () => {
+      setSavedDraft(true);
+      setTimeout(() => setSavedDraft(false), 3000);
+    },
+    onError: (error) => {
+      setSubmitError(error.message || 'Failed to save draft');
+    },
+  });
 
   const onSaveDraft = async () => {
     const data = form.getValues();
-    // Save to localStorage or backend
-    localStorage.setItem('verificationFormDraft', JSON.stringify(data));
-    setSavedDraft(true);
-    setTimeout(() => setSavedDraft(false), 3000);
+    draftMutation.mutate({
+      businessName: data.businessName,
+      businessCategory: data.businessCategory,
+      businessDescription: data.businessDescription,
+      businessAddress: data.businessAddress,
+      businessPhone: data.businessPhone,
+      businessEmail: data.businessEmail,
+      businessWebsite: data.businessWebsite,
+      ownerName: data.ownerName,
+      ownerEmail: data.ownerEmail,
+      ownerPhone: data.ownerPhone,
+      registrationNumber: data.businessRegistrationNumber,
+      taxId: data.taxId,
+    });
   };
 
   return (
@@ -326,9 +358,9 @@ export function VerificationForm() {
 
         {/* Action Buttons */}
         <div className="flex gap-3 justify-end">
-          <Button variant="outline" onClick={onSaveDraft} disabled={submitMutation.isPending}>
+          <Button variant="outline" onClick={onSaveDraft} disabled={submitMutation.isPending || draftMutation.isPending}>
             <Save className="w-4 h-4 mr-2" />
-            Save Draft
+            {draftMutation.isPending ? 'Saving...' : 'Save Draft'}
           </Button>
           <Button onClick={form.handleSubmit(onSubmit)} disabled={submitMutation.isPending}>
             {submitMutation.isPending ? (

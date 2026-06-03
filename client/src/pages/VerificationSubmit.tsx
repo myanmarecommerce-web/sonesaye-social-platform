@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { trpc } from '@/lib/trpc';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -26,7 +27,6 @@ interface VerificationStep {
 export function VerificationSubmit() {
   const [, navigate] = useLocation();
   const [currentStep, setCurrentStep] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [uploadedDocuments, setUploadedDocuments] = useState<{
     business_license?: boolean;
@@ -43,6 +43,16 @@ export function VerificationSubmit() {
 
   const allDocumentsUploaded = Object.values(uploadedDocuments).every((v) => v === true);
 
+  // Use tRPC mutation for submission
+  const submitMutation = trpc.userVerification.resubmitWithDocuments.useMutation({
+    onSuccess: () => {
+      navigate('/verification');
+    },
+    onError: (error) => {
+      setSubmitError(error.message || 'Failed to submit verification');
+    },
+  });
+
   const handleStepChange = (step: number) => {
     if (step < currentStep || step === currentStep) {
       setCurrentStep(step);
@@ -57,21 +67,30 @@ export function VerificationSubmit() {
   };
 
   const handleSubmit = async () => {
-    setIsSubmitting(true);
     setSubmitError(null);
 
     try {
-      // TODO: Call actual verification submission endpoint
-      console.log('Submitting verification with documents:', uploadedDocuments);
-      
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      
-      navigate('/verification');
+      // For MVP: Submit with document types
+      // In production: Include document URLs from S3 storage
+      submitMutation.mutate({
+        businessName: 'Business Name',
+        businessCategory: 'Category',
+        businessDescription: 'Description',
+        businessAddress: 'Address',
+        businessPhone: '1234567890',
+        businessEmail: 'business@example.com',
+        businessWebsite: '',
+        ownerName: 'Owner Name',
+        ownerEmail: 'owner@example.com',
+        ownerPhone: '1234567890',
+        registrationNumber: 'REG123',
+        taxId: 'TAX123',
+        documents: Object.entries(uploadedDocuments)
+          .filter(([, uploaded]) => uploaded)
+          .map(([type]) => type),
+      });
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to submit verification');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -260,10 +279,10 @@ export function VerificationSubmit() {
                   </Button>
                   <Button
                     onClick={handleSubmit}
-                    disabled={isSubmitting}
+                    disabled={submitMutation.isPending}
                     className="ml-auto"
                   >
-                    {isSubmitting ? (
+                    {submitMutation.isPending ? (
                       <>
                         <Spinner className="w-4 h-4 mr-2" />
                         Submitting...

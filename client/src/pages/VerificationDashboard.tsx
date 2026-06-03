@@ -30,24 +30,21 @@ export function VerificationDashboard() {
   const [statusInfo, setStatusInfo] = useState<VerificationStatusInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch verification status
-  const { data: verificationData, isLoading: isVerificationLoading } = trpc.auth.me.useQuery() as any;
+  // Fetch verification status from tRPC
+  const { data: statusData, isLoading: isStatusLoading, error: statusError } = trpc.userVerification.getStatus.useQuery();
 
   useEffect(() => {
-    if (verificationData) {
-      // Extract verification status from user data
-      const userData = verificationData as any;
-      const status = userData.verificationStatus || 'pending';
+    if (statusData) {
       setStatusInfo({
-        status: status as VerificationStatus,
-        submittedAt: userData.verificationSubmittedAt,
-        approvedAt: userData.verificationApprovedAt,
-        rejectionReason: userData.verificationRejectionReason,
-        additionalDocumentsNeeded: userData.additionalDocumentsNeeded,
+        status: statusData.status as VerificationStatus,
+        submittedAt: statusData.submittedAt ? new Date(statusData.submittedAt) : undefined,
+        approvedAt: statusData.approvedAt ? new Date(statusData.approvedAt) : undefined,
+        rejectionReason: statusData.rejectionReason,
+        additionalDocumentsNeeded: statusData.additionalDocumentsNeeded,
       });
-      setIsLoading(false);
     }
-  }, [verificationData]);
+    setIsLoading(false);
+  }, [statusData]);
 
   const getStatusColor = (status: VerificationStatus) => {
     switch (status) {
@@ -119,7 +116,7 @@ export function VerificationDashboard() {
     }
   };
 
-  if (isLoading || isVerificationLoading) {
+  if (isLoading || isStatusLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Spinner className="w-8 h-8" />

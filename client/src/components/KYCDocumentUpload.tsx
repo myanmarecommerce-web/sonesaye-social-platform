@@ -4,6 +4,7 @@
  */
 
 import { useState, useRef } from 'react';
+import { trpc } from '@/lib/trpc';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -21,6 +22,9 @@ interface DocumentFile {
   uploadProgress: number;
   status: 'pending' | 'uploading' | 'completed' | 'error';
   error?: string;
+  storageKey?: string;
+  storageUrl?: string;
+  uploadedAt?: string;
 }
 
 interface KYCDocumentUploadProps {
@@ -148,9 +152,32 @@ export function KYCDocumentUpload({
     handleFiles(e.target.files);
   };
 
-  const handleRemoveDocument = (id: string) => {
-    setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+  // Use tRPC mutation for document removal
+  const removeMutation = trpc.documentUpload.removeDocument.useMutation();
+
+  const handleRemoveDocument = async (id: string) => {
+    const doc = documents.find((d) => d.id === id);
+    if (!doc) return;
+
+    try {
+      // If document has storage key, remove from server
+      if (doc.storageKey) {
+        await removeMutation.mutateAsync({
+          documentType,
+          storageKey: doc.storageKey,
+        });
+      }
+
+      // Remove from local state
+      setDocuments((prev) => prev.filter((d) => d.id !== id));
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : 'Failed to remove document';
+      setError(errorMsg);
+    }
   };
+
+  // Use tRPC mutation for document upload
+  const uploadMutation = trpc.documentUpload.uploadDocument.useMutation();
 
   const handleUpload = async (id: string) => {
     const doc = documents.find((d) => d.id === id);
@@ -162,20 +189,65 @@ export function KYCDocumentUpload({
     );
 
     try {
-      // Simulate upload progress
-      for (let i = 0; i <= 100; i += 10) {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        setDocuments((prev) =>
-          prev.map((d) => (d.id === id ? { ...d, uploadProgress: i } : d))
-        );
-      }
+      // Read file as base64
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const base64Data = (e.target?.result as string).split(',')[1] || '';
 
-      // Mark as completed
-      setDocuments((prev) =>
-        prev.map((d) => (d.id === id ? { ...d, status: 'completed' as const, uploadProgress: 100 } : d))
-      );
+          // Simulate progress while uploading
+          const progressInterval = setInterval(() => {
+            setDocuments((prev) =>
+              prev.map((d) => {
+                if (d.id === id && d.uploadProgress < 90) {
+                  return { ...d, uploadProgress: d.uploadProgress + Math.random() * 20 };
+                }
+                return d;
+              })
+            );
+          }, 200);
 
-      onUploadComplete?.(doc);
+          // Upload via tRPC
+          const result = await uploadMutation.mutateAsync({
+            documentType,
+            fileName: doc.name,
+            mimeType: doc.type,
+            fileSize: doc.size,
+            fileData: base64Data,
+          });
+
+          clearInterval(progressInterval);
+
+          // Mark as completed with storage metadata
+          setDocuments((prev) =>
+            prev.map((d) =>
+              d.id === id
+                ? {
+                    ...d,
+                    status: 'completed' as const,
+                    uploadProgress: 100,
+                    storageKey: result.document.storageKey,
+                    storageUrl: result.document.storageUrl,
+                    uploadedAt: result.document.uploadedAt,
+                  }
+                : d
+            )
+          );
+
+          onUploadComplete?.({
+            ...doc,
+            storageKey: result.document.storageKey,
+            storageUrl: result.document.storageUrl,
+            uploadedAt: result.document.uploadedAt,
+          });
+        } catch (err) {
+          const errorMsg = err instanceof Error ? err.message : 'Upload failed';
+          setDocuments((prev) =>
+            prev.map((d) => (d.id === id ? { ...d, status: 'error' as const, error: errorMsg } : d))
+          );
+        }
+      };
+      reader.readAsDataURL(doc.file);
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Upload failed';
       setDocuments((prev) =>
@@ -286,7 +358,7 @@ export function KYCDocumentUpload({
                         size="sm"
                         variant="ghost"
                         onClick={() => handleRemoveDocument(doc.id)}
-                        disabled={doc.status === 'uploading'}
+                        disabled={doc.status === 'uploading' || removeMutation.isPending}
                       >
                         <X className="w-4 h-4" />
                       </Button>
@@ -307,15 +379,29 @@ export function KYCDocumentUpload({
                   <p className="text-xs text-red-600">{doc.error}</p>
                 )}
 
+                {/* Retry Button for Errors */}
+                {doc.status === 'error' && (
+                  <Button
+                    size="sm"
+                    onClick={() => handleUpload(doc.id)}
+                    disabled={uploadMutation.isPending}
+                    className="w-full"
+                  >
+                    <Upload className="w-3 h-3 mr-1" />
+                    Retry Upload
+                  </Button>
+                )}
+
                 {/* Upload Button */}
                 {doc.status === 'pending' && (
                   <Button
                     size="sm"
                     onClick={() => handleUpload(doc.id)}
+                    disabled={uploadMutation.isPending}
                     className="w-full"
                   >
                     <Upload className="w-3 h-3 mr-1" />
-                    Upload
+                    {uploadMutation.isPending ? 'Uploading...' : 'Upload'}
                   </Button>
                 )}
               </div>

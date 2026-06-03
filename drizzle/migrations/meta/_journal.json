@@ -15,6 +15,13 @@
       "when": 1780099359412,
       "tag": "20260530000239_flowery_moon_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1780456126962,
+      "tag": "20260603030846_last_mockingbird",
+      "breakpoints": true
     }
   ]
 }

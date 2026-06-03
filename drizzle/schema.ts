@@ -481,3 +481,6 @@ export * from './schema-business';
 
 // Notifications schema
 export * from './schema-notifications';
+
+// Verification documents schema
+export * from './schema-verification-documents';
