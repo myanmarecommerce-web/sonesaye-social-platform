@@ -10,6 +10,7 @@ import { PERMISSIONS, ROLES } from '../rbac/permissions';
 import { logVerificationAction, logAuditEvent } from '../rbac/audit';
 import { Context } from '../_core/context';
 import { TRPCError } from '@trpc/server';
+import { createNotification } from './notification-service';
 
 // ============================================================================
 // VERIFICATION STATUS TYPES
@@ -276,6 +277,25 @@ export async function submitVerificationRequest(
     ctx.ipAddress,
     ctx.userAgent,
   );
+
+  // Send notification to business owner
+  try {
+    await createNotification({
+      businessId: request.businessId,
+      userId: ctx.user.id,
+      eventType: 'verification_submitted',
+      channel: 'in_app',
+      title: 'Verification Submitted',
+      message: 'Your business verification request has been submitted for review.',
+      metadata: {
+        verificationRequestId,
+        submittedAt: now.toISOString(),
+        expiresAt: expiresAt.toISOString(),
+      },
+    });
+  } catch (error) {
+    console.error('Failed to send submission notification:', error);
+  }
 
   return submittedRequest;
 }

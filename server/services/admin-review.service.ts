@@ -15,6 +15,7 @@ import { logVerificationAction, logAuditEvent } from '../rbac/audit';
 import { Context } from '../_core/context';
 import { TRPCError } from '@trpc/server';
 import { ROLES } from '../rbac/permissions';
+import { createNotification } from './notification-service';
 
 // ============================================================================
 // REVIEW TYPES
@@ -312,6 +313,32 @@ export async function approveVerification(
     ctx.userAgent,
   );
 
+  // Send notification to business owner
+  try {
+    const verificationUser = await db.query.users.findFirst({
+      where: (u: any) => u.id === verificationRequest.userId,
+    });
+
+    if (verificationUser) {
+      await createNotification({
+        businessId: verificationRequest.businessId,
+        userId: verificationRequest.userId,
+        eventType: 'verification_approved',
+        channel: 'in_app',
+        title: 'Verification Approved',
+        message: 'Congratulations! Your business has been verified and approved.',
+        metadata: {
+          verificationRequestId,
+          approvedBy: ctx.user.id,
+          approvedAt: new Date().toISOString(),
+        },
+      });
+    }
+  } catch (error) {
+    console.error('Failed to send approval notification:', error);
+    // Don't fail the approval if notification fails
+  }
+
   return review as any;
 }
 
@@ -402,6 +429,26 @@ export async function rejectVerification(
     userAgent: ctx.userAgent,
   });
 
+  // Send notification to business owner
+  try {
+    await createNotification({
+      businessId: verificationRequest.businessId,
+      userId: verificationRequest.userId,
+      eventType: 'verification_rejected',
+      channel: 'in_app',
+      title: 'Verification Rejected',
+      message: 'Your business verification was not approved. Please review the feedback and resubmit.',
+      metadata: {
+        verificationRequestId,
+        rejectionReason,
+        rejectedBy: ctx.user.id,
+        rejectedAt: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
+    console.error('Failed to send rejection notification:', error);
+  }
+
   return review as any;
 }
 
@@ -479,6 +526,27 @@ export async function requestAdditionalDocuments(
     ipAddress: ctx.ipAddress,
     userAgent: ctx.userAgent,
   });
+
+  // Send notification to business owner
+  try {
+    await createNotification({
+      businessId: verificationRequest.businessId,
+      userId: verificationRequest.userId,
+      eventType: 'additional_documents_requested',
+      channel: 'in_app',
+      title: 'Additional Documents Required',
+      message: 'We need additional documents to complete your verification. Please upload them.',
+      metadata: {
+        verificationRequestId,
+        requestedDocuments,
+        requestedBy: ctx.user.id,
+        requestedAt: new Date().toISOString(),
+        notes,
+      },
+    });
+  } catch (error) {
+    console.error('Failed to send document request notification:', error);
+  }
 
   return review as any;
 }
