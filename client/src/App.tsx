@@ -24,6 +24,9 @@ import Saved from '@/pages/Saved';
 import AdsManager from '@/pages/AdsManager';
 import { NotificationsPage } from '@/pages/Notifications';
 import { NotificationSettingsPage } from '@/pages/NotificationSettings';
+import { VerificationDashboard } from '@/pages/VerificationDashboard';
+import { VerificationForm } from '@/pages/VerificationForm';
+import { VerificationSubmit } from '@/pages/VerificationSubmit';
 
 // Icons (using lucide-react or similar)
 import { Home, MessageCircle, ShoppingBag, Video, User } from 'lucide-react';
@@ -140,6 +143,30 @@ function Router() {
         <Route path="/notification-settings">
           <ProtectedRoute>
             <NotificationSettingsPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/verification">
+          <ProtectedRoute>
+            <VerificationDashboard />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/verification/start">
+          <ProtectedRoute>
+            <VerificationSubmit />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/verification/form">
+          <ProtectedRoute>
+            <VerificationForm />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/verification/resubmit">
+          <ProtectedRoute>
+            <VerificationSubmit />
           </ProtectedRoute>
         </Route>
 

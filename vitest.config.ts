@@ -36,14 +36,11 @@ export default defineConfig({
     exclude: ['node_modules', 'dist', '.idea', '.git', '.cache'],
     
     // Test reporters
-    reporters: ['verbose', 'html'],
+    reporters: ['verbose'],
     
     // Timeout
     testTimeout: 10000,
     hookTimeout: 10000,
-    
-    // Globals
-    globals: true,
     
     // Snapshot
     snapshotFormat: {

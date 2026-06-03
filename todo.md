@@ -160,3 +160,15 @@
 - [ ] Real-time notification updates (WebSocket)
 - [ ] Notification retry mechanism
 - [ ] Notification analytics dashboard
+
+
+## Verification UI Foundation - Checkpoint: UI Scaffold Complete
+- [x] VerificationDashboard.tsx - UI scaffold
+- [x] VerificationForm.tsx - UI scaffold
+- [x] KYCDocumentUpload.tsx - UI scaffold
+- [x] VerificationSubmit.tsx - multi-step workflow UI
+- [x] Routes added to App.tsx
+- [ ] Backend: tRPC procedures (pending)
+- [ ] Backend: Storage integration (pending)
+- [ ] Backend: Draft persistence (pending)
+- [ ] Backend: Real tests (pending)
