@@ -338,7 +338,7 @@
 ## Remaining Gaps
 - [ ] Database migration execution (schema created but not yet applied to live DB)
 - [ ] Draft persistence to database (currently uses component state)
-- [ ] Admin dashboard for document review
+- [ ] Admin dashboard UI (not started per requirements)
 - [ ] Email notifications on document status changes
 - [ ] Document expiry cleanup job
 - [ ] S3 cleanup job for soft-deleted documents
@@ -346,3 +346,54 @@
 - [ ] Document verification workflow UI for admins
 - [ ] Business profile integration (currently uses placeholder businessId)
 - [ ] Verification request history UI component
+- [ ] Push notifications (not started per requirements)
+- [ ] Monetization features (not started per requirements)
+- [ ] ERP integration (not started per requirements)
+- [ ] Marketplace features (not started per requirements)
+
+
+## Admin Review Backend - Complete ✅
+- [x] Admin review repository layer (20 operations)
+  - [x] getVerificationQueue - list submitted requests with filters
+  - [x] getVerificationDetails - full request data with documents and history
+  - [x] getReviewStats - pending/approved/rejected/suspended counts
+  - [x] getAverageReviewTime - average time from submission to review
+  - [x] getReviewerStats - stats by reviewer
+  - [x] validateAdminPermission - check admin/super_admin role
+  - [x] validateStatusTransition - verify valid status changes
+  - [x] logReviewAction - audit log review actions
+  - [x] approveVerification - approve and mark documents verified
+  - [x] rejectVerification - reject with reason
+  - [x] requestAdditionalDocuments - request specific documents
+  - [x] suspendVerification - suspend for investigation
+- [x] Admin review router (7 tRPC procedures)
+  - [x] getQueue - retrieve verification queue with filtering/sorting/pagination
+  - [x] getDetails - fetch full verification request details
+  - [x] approve - approve request and mark documents verified
+  - [x] reject - reject with reason
+  - [x] requestDocuments - request specific documents
+  - [x] suspend - suspend for investigation
+  - [x] getStats - statistics on review queue
+  - [x] getReviewerStats - personal reviewer statistics
+- [x] Review actions service
+  - [x] Approve workflow (status update, document marking, audit log)
+  - [x] Reject workflow (status update, reason storage, audit log)
+  - [x] Request additional documents workflow
+  - [x] Suspend workflow (status update, reason, audit log)
+  - [x] Status transition validation
+  - [x] Reviewer permission checks
+- [x] Audit logging for review actions
+  - [x] Log reviewer ID and timestamp
+  - [x] Log action type and reason
+  - [x] Log previous and new status
+  - [x] Log documents affected
+  - [x] Preserve complete audit trail
+- [x] Comprehensive tests (29 tests, all passing)
+  - [x] Queue retrieval tests
+  - [x] Filtering tests (by status)
+  - [x] Pagination and sorting tests
+  - [x] Review action tests (approve/reject/suspend)
+  - [x] Permission validation tests
+  - [x] Status transition validation tests
+  - [x] Audit logging tests
+  - [x] Statistics calculation tests
