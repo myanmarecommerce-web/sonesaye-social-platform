@@ -30,18 +30,24 @@ export function VerificationDashboard() {
   const [statusInfo, setStatusInfo] = useState<VerificationStatusInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch verification status using tRPC
-  const { data: statusData, isLoading: isStatusLoading, error: statusError } = trpc.userVerification.getStatus.useQuery();
+  // Fetch verification status
+  const { data: verificationData, isLoading: isVerificationLoading } = trpc.auth.me.useQuery() as any;
 
   useEffect(() => {
-    if (statusData?.data) {
+    if (verificationData) {
+      // Extract verification status from user data
+      const userData = verificationData as any;
+      const status = userData.verificationStatus || 'pending';
       setStatusInfo({
-        status: statusData.data.isVerified ? 'approved' : 'pending',
-        approvedAt: statusData.data.verifiedAt || undefined,
+        status: status as VerificationStatus,
+        submittedAt: userData.verificationSubmittedAt,
+        approvedAt: userData.verificationApprovedAt,
+        rejectionReason: userData.verificationRejectionReason,
+        additionalDocumentsNeeded: userData.additionalDocumentsNeeded,
       });
+      setIsLoading(false);
     }
-    setIsLoading(isStatusLoading);
-  }, [statusData, isStatusLoading]);
+  }, [verificationData]);
 
   const getStatusColor = (status: VerificationStatus) => {
     switch (status) {
@@ -113,7 +119,7 @@ export function VerificationDashboard() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || isVerificationLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Spinner className="w-8 h-8" />

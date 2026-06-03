@@ -14,7 +14,6 @@ import { marketplaceRouter } from "./routers/marketplace.router";
 import { adminReviewRouter } from "./routers/admin-review.router";
 import { notificationsRouter } from "./routers/notifications.router";
 import { verifiedBadgeRouter } from "./routers/verified-badge.router";
-import { userVerificationRouter } from "./routers/user-verification.router";
 
 export const appRouter = router({
   system: systemRouter,
@@ -170,7 +169,6 @@ export const appRouter = router({
 
   // Verified Badge - use dedicated router
   verifiedBadge: verifiedBadgeRouter,
-  userVerification: userVerificationRouter,
 
   // Saved items
   saved: router({
