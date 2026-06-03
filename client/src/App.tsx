@@ -27,6 +27,8 @@ import { NotificationSettingsPage } from '@/pages/NotificationSettings';
 import { VerificationDashboard } from '@/pages/VerificationDashboard';
 import { VerificationForm } from '@/pages/VerificationForm';
 import { VerificationSubmit } from '@/pages/VerificationSubmit';
+import { AdminVerificationQueue } from '@/pages/AdminVerificationQueue';
+import { AdminVerificationDetail } from '@/pages/AdminVerificationDetail';
 
 // Icons (using lucide-react or similar)
 import { Home, MessageCircle, ShoppingBag, Video, User } from 'lucide-react';
@@ -167,6 +169,19 @@ function Router() {
         <Route path="/verification/resubmit">
           <ProtectedRoute>
             <VerificationSubmit />
+          </ProtectedRoute>
+        </Route>
+
+        {/* Admin Routes */}
+        <Route path="/admin/verifications">
+          <ProtectedRoute>
+            <AdminVerificationQueue />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/admin/verifications/:id">
+          <ProtectedRoute>
+            <AdminVerificationDetail />
           </ProtectedRoute>
         </Route>
 
