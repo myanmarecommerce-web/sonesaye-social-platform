@@ -6,12 +6,14 @@ import { useAuth } from '../../_core/hooks/useAuth';
 interface Message {
   id: string;
   senderId: string;
-  content: string;
-  type: 'text' | 'image' | 'video' | 'voice' | 'file';
-  mediaUrl?: string;
+  content: string | null;
+  type: 'text' | 'image' | 'video' | 'voice' | 'file' | 'system';
+  mediaUrl?: string | null;
+  mediaType?: string | null;
   createdAt: Date;
-  isEdited?: boolean;
-  editedAt?: Date;
+  updatedAt?: Date;
+  isEdited?: boolean | null;
+  editedAt?: Date | null;
 }
 
 interface MessageBubbleProps {
@@ -80,7 +82,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message, onDelete, onEdit
           <div className="flex gap-2 mt-2 opacity-0 hover:opacity-100 transition-opacity">
             {onEdit && (
               <button
-                onClick={() => onEdit(message.id, message.content)}
+                onClick={() => onEdit(message.id, message.content || '')}
                 className="p-1 hover:bg-blue-600 rounded transition-colors"
                 title="Edit"
               >

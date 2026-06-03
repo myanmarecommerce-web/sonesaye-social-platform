@@ -31,7 +31,7 @@ export default function ReelsEnhanced() {
   const [liked, setLiked] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const { data: reelsData, isLoading } = trpc.reels.getFeed.useQuery(
+  const { data: reelsData, isLoading } = trpc.reels.listReels.useQuery(
     { limit: 20, offset: 0 },
     { enabled: isAuthenticated }
   );
@@ -64,10 +64,10 @@ export default function ReelsEnhanced() {
     return null;
   }
 
-  const currentReel = reelsData?.[currentIndex];
+  const currentReel = reelsData?.items?.[currentIndex];
 
   const handleNext = () => {
-    if (reelsData && currentIndex < reelsData.length - 1) {
+    if (reelsData?.items && currentIndex < reelsData.items.length - 1) {
       setCurrentIndex(currentIndex + 1);
       setLiked(false);
     }
@@ -211,7 +211,7 @@ export default function ReelsEnhanced() {
                 </Button>
               )}
 
-              {currentIndex < (reelsData?.length || 0) - 1 && (
+              {currentIndex < (reelsData?.items?.length || 0) - 1 && (
                 <Button
                   variant="ghost"
                   className="absolute top-1/2 right-4 transform -translate-y-1/2 text-white hover:bg-white/20 z-10"
@@ -223,7 +223,7 @@ export default function ReelsEnhanced() {
 
               {/* Counter */}
               <div className="absolute top-4 left-4 text-white text-sm bg-black/50 px-3 py-1 rounded-full z-10 font-semibold">
-                {currentIndex + 1} / {reelsData?.length || 0}
+                {currentIndex + 1} / {reelsData?.items?.length || 0}
               </div>
 
               {/* Progress Bar */}
@@ -231,7 +231,7 @@ export default function ReelsEnhanced() {
                 <div
                   className="h-full bg-accent transition-all duration-300"
                   style={{
-                    width: `${((currentIndex + 1) / (reelsData?.length || 1)) * 100}%`,
+                    width: `${((currentIndex + 1) / (reelsData?.items?.length || 1)) * 100}%`,
                   }}
                 ></div>
               </div>

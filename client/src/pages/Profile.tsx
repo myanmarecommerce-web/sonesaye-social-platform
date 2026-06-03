@@ -13,9 +13,9 @@ export default function Profile() {
   const { user, isAuthenticated } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
-    name: user?.name || "",
+    name: user?.displayName || "",
     bio: user?.bio || "",
-    profilePicture: user?.profilePicture || "",
+    profilePicture: user?.avatar || "",
   });
 
   const handleSave = () => {
@@ -40,7 +40,7 @@ export default function Profile() {
             {/* Cover Photo */}
             <div className="relative h-48 bg-gradient-to-r from-primary to-accent rounded-lg overflow-hidden mb-4">
                 <img
-                  src={user.coverPhoto || "https://via.placeholder.com/1200x300"}
+                  src="https://via.placeholder.com/1200x300"
                   alt="Cover"
                   className="w-full h-full object-cover"
                   onError={(e) => {
@@ -54,8 +54,8 @@ export default function Profile() {
               {/* Profile Picture */}
               <div className="relative -mt-16 z-10">
                 <img
-                  src={user.profilePicture || "https://via.placeholder.com/150"}
-                  alt={user.name || "User"}
+                  src={user.avatar || "https://via.placeholder.com/150"}
+                  alt={user.displayName || "User"}
                   className="h-32 w-32 rounded-full object-cover border-4 border-white shadow-lg"
                 />
               </div>
@@ -63,12 +63,12 @@ export default function Profile() {
               {/* Info & Actions */}
               <div className="flex-1 flex items-end justify-between pb-4">
                 <div>
-                  <h1 className="text-3xl font-bold text-primary">{user.name || "User"}</h1>
+                  <h1 className="text-3xl font-bold text-primary">{user.displayName || user.username || "User"}</h1>
                   <p className="text-muted-foreground">@{(user.email || "user").split("@")[0]}</p>
                 </div>
 
                 <div className="flex gap-2">
-                  {user.isCreator && (
+                  {false && (
                     <Button className="bg-accent text-primary hover:opacity-90">
                       <Zap className="h-4 w-4 mr-2" />
                       Creator Mode

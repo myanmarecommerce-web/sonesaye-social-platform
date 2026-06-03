@@ -3,12 +3,18 @@ import { trpc } from '@/lib/trpc';
 
 export interface User {
   id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  profilePicture?: string;
-  role: 'user' | 'admin' | 'creator';
+  email: string | null;
+  phone: string | null;
+  username: string;
+  displayName: string | null;
+  avatar: string | null;
+  bio: string | null;
+  role: 'admin' | 'user';
+  isVerified?: boolean;
+  isEmailVerified?: boolean;
+  isPhoneVerified?: boolean;
+  isActive?: boolean;
+  isBanned?: boolean;
 }
 
 export interface AuthContextType {

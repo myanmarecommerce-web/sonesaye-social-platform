@@ -13,7 +13,7 @@ const ConversationScreen: React.FC<ConversationScreenProps> = ({ conversationId 
   const [messageContent, setMessageContent] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout>();
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Fetch messages
   const messagesQuery = trpc.chat.getMessages.useQuery(

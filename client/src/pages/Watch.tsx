@@ -12,10 +12,11 @@ export default function Watch() {
   const { isAuthenticated } = useAuth();
   const [selectedVideo, setSelectedVideo] = useState<any>(null);
 
-  const { data: videos, isLoading } = trpc.reels.getFeed.useQuery(
+  const { data: videosData, isLoading } = trpc.reels.listReels.useQuery(
     { limit: 20, offset: 0 },
     { enabled: isAuthenticated }
   );
+  const videos = videosData?.items;
 
   return (
     <div className="min-h-screen bg-secondary">
@@ -43,7 +44,7 @@ export default function Watch() {
                   <div className="flex justify-center py-12">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   </div>
-                ) : videos && videos.length > 0 ? (
+                ) : videos?.length ? (
                   <div className="space-y-4">
                     {videos.map((video: any) => (
                       <Card

@@ -51,8 +51,8 @@ export default function SocialHeader() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="rounded-full p-0">
                     <Avatar
-                      name={user?.name || "User"}
-                      src={user?.profilePicture}
+                      name={user?.displayName || user?.username || "User"}
+                      src={user?.avatar}
                       size="sm"
                     />
                   </Button>

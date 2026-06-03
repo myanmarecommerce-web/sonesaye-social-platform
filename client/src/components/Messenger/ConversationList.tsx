@@ -5,12 +5,12 @@ import { Spinner } from '../ui/spinner';
 interface Conversation {
   id: string;
   type: 'direct' | 'group';
-  name?: string;
-  avatarUrl?: string;
-  lastMessageContent?: string;
-  lastMessageAt?: Date;
-  memberCount?: number;
-  messageCount?: number;
+  name?: string | null;
+  avatarUrl?: string | null;
+  lastMessageContent?: string | null;
+  lastMessageAt?: Date | null;
+  memberCount?: number | null;
+  messageCount?: number | null;
 }
 
 interface ConversationListProps {
