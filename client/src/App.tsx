@@ -22,6 +22,8 @@ import Groups from '@/pages/Groups';
 import Watch from '@/pages/Watch';
 import Saved from '@/pages/Saved';
 import AdsManager from '@/pages/AdsManager';
+import { NotificationsPage } from '@/pages/Notifications';
+import { NotificationSettingsPage } from '@/pages/NotificationSettings';
 
 // Icons (using lucide-react or similar)
 import { Home, MessageCircle, ShoppingBag, Video, User } from 'lucide-react';
@@ -126,6 +128,18 @@ function Router() {
         <Route path="/saved">
           <ProtectedRoute>
             <Saved />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/notifications">
+          <ProtectedRoute>
+            <NotificationsPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/notification-settings">
+          <ProtectedRoute>
+            <NotificationSettingsPage />
           </ProtectedRoute>
         </Route>
 
