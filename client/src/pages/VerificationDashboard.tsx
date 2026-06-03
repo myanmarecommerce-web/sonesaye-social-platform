@@ -37,10 +37,10 @@ export function VerificationDashboard() {
     if (statusData) {
       setStatusInfo({
         status: statusData.status as VerificationStatus,
-        submittedAt: statusData.submittedAt ? new Date(statusData.submittedAt) : undefined,
-        approvedAt: statusData.approvedAt ? new Date(statusData.approvedAt) : undefined,
-        rejectionReason: statusData.rejectionReason,
-        additionalDocumentsNeeded: statusData.additionalDocumentsNeeded,
+        submittedAt: statusData.lastSubmitted ? new Date(statusData.lastSubmitted) : undefined,
+        approvedAt: undefined,
+        rejectionReason: undefined,
+        additionalDocumentsNeeded: statusData.missingDocuments || [],
       });
     }
     setIsLoading(false);

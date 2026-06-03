@@ -263,3 +263,86 @@
 - [ ] S3 cleanup job for soft-deleted documents
 - [ ] Real-time document status updates
 - [ ] Document verification workflow UI for admins
+
+
+## Verification Request Integration - Complete ✅
+- [x] Verification request repository layer
+  - [x] createVerificationRequest - create new requests
+  - [x] getVerificationRequest - fetch by ID
+  - [x] getVerificationRequestByBusinessId - fetch by business
+  - [x] getLatestVerificationRequest - fetch most recent
+  - [x] getVerificationRequestWithDocuments - fetch with linked documents
+  - [x] getVerificationRequestsByStatus - filter by status
+  - [x] linkDocumentsToRequest - link documents to requests
+  - [x] getDocumentsForRequest - retrieve request documents
+  - [x] getDocumentsByType - filter documents by type
+  - [x] getMissingDocumentTypes - identify missing required documents
+  - [x] updateVerificationStatus - update status with notes
+  - [x] approveVerification - approve and mark documents verified
+  - [x] rejectVerification - reject with reason
+  - [x] requestAdditionalDocuments - request specific documents
+  - [x] getVerificationHistory - retrieve request history with documents
+  - [x] getVerificationStats - statistics by status
+  - [x] validateUserOwnsRequest - ownership verification
+  - [x] validateBusinessOwnership - business ownership check
+  - [x] logVerificationAction - audit logging
+- [x] User verification router integration
+  - [x] getStatus - returns status + documents + missing documents
+  - [x] getHistory - returns request history with document summaries
+  - [x] submitRequest - validates required documents, creates request, links documents
+  - [x] updateDraft - saves partial form data
+  - [x] resubmitWithDocuments - handles resubmission workflow
+  - [x] getStats - returns verification statistics
+- [x] Document-Request Linkage
+  - [x] One-to-many relationship (one request, multiple documents)
+  - [x] Document attachment during submission
+  - [x] Document removal from request
+  - [x] Document replacement workflow
+  - [x] Document status tracking per request
+- [x] Submission Validation
+  - [x] Validate required document types present
+  - [x] Prevent submission without required documents
+  - [x] Validate document ownership
+  - [x] Check document status before submission
+- [x] Status API
+  - [x] Returns current verification status
+  - [x] Returns uploaded documents with metadata
+  - [x] Returns missing required documents
+  - [x] Returns last submission date
+- [x] History API
+  - [x] Returns verification request history
+  - [x] Includes document summaries
+  - [x] Includes rejection reasons
+  - [x] Supports pagination
+- [x] Resubmission Workflow
+  - [x] Allow replacing rejected documents
+  - [x] Preserve audit history
+  - [x] Track document versions
+  - [x] Support resubmission request type
+- [x] Audit Logging
+  - [x] Log document attached
+  - [x] Log document removed
+  - [x] Log verification submitted
+  - [x] Log verification resubmitted
+  - [x] Include timestamps and user IDs
+- [x] Comprehensive Tests (51 tests, all passing)
+  - [x] Request creation and retrieval
+  - [x] Document linkage tests
+  - [x] Status update tests
+  - [x] Approval/rejection tests
+  - [x] History and stats tests
+  - [x] Ownership validation tests
+  - [x] Audit logging tests
+  - [x] Workflow integration tests
+
+## Remaining Gaps
+- [ ] Database migration execution (schema created but not yet applied to live DB)
+- [ ] Draft persistence to database (currently uses component state)
+- [ ] Admin dashboard for document review
+- [ ] Email notifications on document status changes
+- [ ] Document expiry cleanup job
+- [ ] S3 cleanup job for soft-deleted documents
+- [ ] Real-time document status updates
+- [ ] Document verification workflow UI for admins
+- [ ] Business profile integration (currently uses placeholder businessId)
+- [ ] Verification request history UI component

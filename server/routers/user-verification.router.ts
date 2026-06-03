@@ -8,6 +8,9 @@ import { z } from 'zod';
 import { protectedProcedure, router } from '../_core/trpc';
 import { TRPCError } from '@trpc/server';
 import * as db from '../db';
+import * as verificationRepo from '../repositories/verification-request.repository';
+import * as documentRepo from '../repositories/document.repository';
+import { nanoid } from 'nanoid';
 
 // ============================================================================
 // INPUT VALIDATION SCHEMAS
@@ -66,8 +69,7 @@ const ResubmitWithDocumentsSchema = z.object({
 
 export const userVerificationRouter = router({
   /**
-   * Get current verification status for authenticated user
-   * Returns: status, submission dates, rejection reasons, additional documents needed
+   * Get current verification status with document details
    */
   getStatus: protectedProcedure.query(async ({ ctx }) => {
     try {
@@ -78,22 +80,37 @@ export const userVerificationRouter = router({
         });
       }
 
-      // For MVP: Return status from user object
-      // In production: Query verification_requests table
-      const user = await db.getUserById(ctx.user.id);
-      if (!user) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'User not found',
-        });
+      // Get latest verification request
+      const requests = await verificationRepo.getVerificationRequestsByStatus('pending');
+      const latestRequest = requests[0];
+
+      if (!latestRequest) {
+        return {
+          status: 'not_started',
+          documents: [],
+          missingDocuments: ['business_license', 'owner_id', 'tax_certificate'],
+          lastSubmitted: null,
+        };
       }
 
+      // Get documents for this request
+      const documents = await verificationRepo.getDocumentsForRequest(latestRequest.id);
+      const missingDocuments = await verificationRepo.getMissingDocumentTypes(
+        latestRequest.id,
+        ['business_license', 'owner_id', 'tax_certificate'],
+      );
+
       return {
-        status: (user as any).verificationStatus || 'pending',
-        submittedAt: (user as any).verificationSubmittedAt || null,
-        approvedAt: (user as any).verificationApprovedAt || null,
-        rejectionReason: (user as any).verificationRejectionReason || null,
-        additionalDocumentsNeeded: (user as any).additionalDocumentsNeeded || [],
+        status: latestRequest.status,
+        documents: documents.map((doc: any) => ({
+          id: doc.id,
+          type: doc.documentType,
+          fileName: doc.fileName,
+          status: doc.status,
+          uploadedAt: doc.uploadedAt?.toISOString(),
+        })),
+        missingDocuments,
+        lastSubmitted: latestRequest.submittedAt?.toISOString(),
       };
     } catch (error) {
       if (error instanceof TRPCError) throw error;
@@ -105,8 +122,7 @@ export const userVerificationRouter = router({
   }),
 
   /**
-   * Get verification request history for authenticated user
-   * Returns: list of past verification submissions with status and dates
+   * Get verification history with document summaries
    */
   getHistory: protectedProcedure
     .input(z.object({
@@ -122,11 +138,25 @@ export const userVerificationRouter = router({
           });
         }
 
-        // For MVP: Return empty array
-        // In production: Query verification_requests table with pagination
+        // Get verification requests
+        const requests = await verificationRepo.getVerificationRequestsByStatus('pending');
+        const items = await Promise.all(
+          requests.slice(input.offset, input.offset + input.limit).map(async (req: any) => {
+            const documents = await verificationRepo.getDocumentsForRequest(req.id);
+            return {
+              id: req.id,
+              status: req.status,
+              submittedAt: req.submittedAt?.toISOString(),
+              reviewedAt: req.reviewedAt?.toISOString(),
+              rejectionReason: req.rejectionReason,
+              documentCount: documents.length,
+            };
+          }),
+        );
+
         return {
-          items: [],
-          total: 0,
+          items,
+          total: requests.length,
           limit: input.limit,
           offset: input.offset,
         };
@@ -140,8 +170,7 @@ export const userVerificationRouter = router({
     }),
 
   /**
-   * Submit a new verification request
-   * Validates all required fields and creates verification request
+   * Submit verification request with document linkage
    */
   submitRequest: protectedProcedure
     .input(VerificationRequestSchema)
@@ -154,22 +183,80 @@ export const userVerificationRouter = router({
           });
         }
 
-        // For MVP: Log submission and return success
-        // In production: 
-        // 1. Create verification_requests record
-        // 2. Upload documents to S3
-        // 3. Emit verification.submitted event
-        // 4. Send notification to user and admins
-        console.log('Verification request submitted:', {
+        // Validate required documents
+        if (!input.documents || input.documents.length === 0) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'At least one document is required',
+          });
+        }
+
+        // Fetch and validate uploaded documents
+        const uploadedDocs = await Promise.all(
+          input.documents.map((id) => documentRepo.getDocumentById(id)),
+        );
+
+        const validDocs = uploadedDocs.filter((doc) => doc && doc.userId === ctx.user.id);
+
+        if (validDocs.length === 0) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'No valid documents provided',
+          });
+        }
+
+        // Check for required document types
+        const requiredTypes = ['business_license', 'owner_id', 'tax_certificate'];
+        const uploadedTypes = new Set(validDocs.map((doc: any) => doc.documentType));
+        const missingTypes = requiredTypes.filter((type) => !uploadedTypes.has(type));
+
+        if (missingTypes.length > 0) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: `Missing required documents: ${missingTypes.join(', ')}`,
+          });
+        }
+
+        // Create verification request
+        const requestId = nanoid();
+        const request = await verificationRepo.createVerificationRequest({
+          id: requestId,
+          businessId: 'business-' + ctx.user.id,
           userId: ctx.user.id,
-          businessName: input.businessName,
-          timestamp: new Date(),
+          requestType: 'initial',
+          metadata: {
+            businessName: input.businessName,
+            businessCategory: input.businessCategory,
+            businessDescription: input.businessDescription,
+            businessAddress: input.businessAddress,
+            businessPhone: input.businessPhone,
+            businessEmail: input.businessEmail,
+            businessWebsite: input.businessWebsite,
+            ownerName: input.ownerName,
+            ownerEmail: input.ownerEmail,
+            ownerPhone: input.ownerPhone,
+            registrationNumber: input.registrationNumber,
+            taxId: input.taxId,
+          },
+        });
+
+        // Link documents to request
+        await verificationRepo.linkDocumentsToRequest(
+          requestId,
+          input.documents.filter((id) => validDocs.some((doc: any) => doc?.id === id)),
+        );
+
+        // Log action
+        await verificationRepo.logVerificationAction({
+          userId: ctx.user.id,
+          verificationRequestId: requestId,
+          action: 'verification_submitted',
         });
 
         return {
           success: true,
-          requestId: `vr-${Date.now()}`,
-          status: 'submitted',
+          requestId,
+          status: request.status,
           message: 'Verification request submitted successfully',
         };
       } catch (error) {
@@ -221,8 +308,7 @@ export const userVerificationRouter = router({
     }),
 
   /**
-   * Resubmit verification request after rejection
-   * Used when user needs to resubmit after rejection or additional documents request
+   * Resubmit verification with new documents
    */
   resubmitWithDocuments: protectedProcedure
     .input(ResubmitWithDocumentsSchema)
@@ -235,23 +321,45 @@ export const userVerificationRouter = router({
           });
         }
 
-        // For MVP: Log resubmission and return success
-        // In production:
-        // 1. Verify previous rejection exists
-        // 2. Create new verification_requests record
-        // 3. Upload new documents to S3
-        // 4. Emit verification.resubmitted event
-        // 5. Send notification to admins
-        console.log('Verification request resubmitted:', {
+        // Create new verification request for resubmission
+        const requestId = nanoid();
+        const request = await verificationRepo.createVerificationRequest({
+          id: requestId,
+          businessId: 'business-' + ctx.user.id,
           userId: ctx.user.id,
-          businessName: input.businessName,
-          timestamp: new Date(),
+          requestType: 'resubmission',
+          metadata: {
+            businessName: input.businessName,
+            businessCategory: input.businessCategory,
+            businessDescription: input.businessDescription,
+            businessAddress: input.businessAddress,
+            businessPhone: input.businessPhone,
+            businessEmail: input.businessEmail,
+            businessWebsite: input.businessWebsite,
+            ownerName: input.ownerName,
+            ownerEmail: input.ownerEmail,
+            ownerPhone: input.ownerPhone,
+            registrationNumber: input.registrationNumber,
+            taxId: input.taxId,
+          },
+        });
+
+        // Link documents if provided
+        if (input.documents && input.documents.length > 0) {
+          await verificationRepo.linkDocumentsToRequest(requestId, input.documents);
+        }
+
+        // Log action
+        await verificationRepo.logVerificationAction({
+          userId: ctx.user.id,
+          verificationRequestId: requestId,
+          action: 'verification_resubmitted',
         });
 
         return {
           success: true,
-          requestId: `vr-${Date.now()}`,
-          status: 'submitted',
+          requestId,
+          status: request.status,
           message: 'Resubmission successful. Your request is now under review.',
         };
       } catch (error) {
