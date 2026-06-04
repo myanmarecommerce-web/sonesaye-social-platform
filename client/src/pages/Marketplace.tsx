@@ -9,8 +9,64 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search, ShoppingBag, Heart } from "lucide-react";
 import { Loader2 } from "lucide-react";
+import { useVerifiedBadge } from "@/hooks/useVerifiedBadge";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 const CATEGORIES = ["Electronics", "Fashion", "Home", "Sports", "Books", "Other"];
+
+function ProductCard({ product }: { product: any }) {
+  const { shouldShowBadge } = useVerifiedBadge({
+    userId: product.sellerId || '',
+    accountType: 'business',
+    enabled: !!product.sellerId,
+  });
+
+  return (
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-border">
+      {/* Product Image */}
+      <ImagePlaceholder
+        alt={product.title}
+        type="product"
+        index={product.id}
+        className="w-full h-48"
+      />
+
+      {/* Product Info */}
+      <div className="p-4">
+        <h3 className="font-semibold text-foreground truncate">{product.title}</h3>
+        <p className="text-sm text-muted-foreground mb-2 line-clamp-2">{product.description}</p>
+
+        {/* Seller Info */}
+        {product.sellerName && (
+          <div className="flex items-center gap-1 mb-2 text-xs text-muted-foreground">
+            <span>{product.sellerName}</span>
+            {shouldShowBadge && <VerifiedBadge size="sm" />}
+          </div>
+        )}
+
+        {/* Price */}
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-lg font-bold text-accent">
+            ${parseFloat(product.price).toFixed(2)}
+          </span>
+          <span className="text-xs bg-secondary text-foreground px-2 py-1 rounded">
+            {product.category}
+          </span>
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2">
+          <Button className="flex-1 bg-primary text-primary-foreground hover:opacity-90 text-sm">
+            View
+          </Button>
+          <Button variant="outline" size="icon" className="border-border">
+            <Heart className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
 
 export default function Marketplace() {
   const { isAuthenticated } = useAuth();
@@ -78,41 +134,7 @@ export default function Marketplace() {
             ) : products && products.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {products.map((product: any) => (
-                  <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-border">
-                    {/* Product Image */}
-                    <ImagePlaceholder
-                      alt={product.title}
-                      type="product"
-                      index={product.id}
-                      className="w-full h-48"
-                    />
-
-                    {/* Product Info */}
-                    <div className="p-4">
-                      <h3 className="font-semibold text-foreground truncate">{product.title}</h3>
-                      <p className="text-sm text-muted-foreground mb-2 line-clamp-2">{product.description}</p>
-
-                      {/* Price */}
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-lg font-bold text-accent">
-                          ${parseFloat(product.price).toFixed(2)}
-                        </span>
-                        <span className="text-xs bg-secondary text-foreground px-2 py-1 rounded">
-                          {product.category}
-                        </span>
-                      </div>
-
-                      {/* Actions */}
-                      <div className="flex gap-2">
-                        <Button className="flex-1 bg-primary text-primary-foreground hover:opacity-90 text-sm">
-                          View
-                        </Button>
-                        <Button variant="outline" size="icon" className="border-border">
-                          <Heart className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </Card>
+                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
             ) : (

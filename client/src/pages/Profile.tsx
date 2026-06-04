@@ -8,10 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Edit2, Save, X, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { useVerifiedBadge } from "@/hooks/useVerifiedBadge";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 export default function Profile() {
   const { user, isAuthenticated } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
+  const { shouldShowBadge } = useVerifiedBadge({
+    userId: user?.id || '',
+    accountType: 'user',
+    enabled: !!user?.id,
+  });
   const [formData, setFormData] = useState({
     name: user?.displayName || "",
     bio: user?.bio || "",
@@ -63,7 +70,10 @@ export default function Profile() {
               {/* Info & Actions */}
               <div className="flex-1 flex items-end justify-between pb-4">
                 <div>
-                  <h1 className="text-3xl font-bold text-primary">{user.displayName || user.username || "User"}</h1>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-3xl font-bold text-primary">{user.displayName || user.username || "User"}</h1>
+                    {shouldShowBadge && <VerifiedBadge size="md" />}
+                  </div>
                   <p className="text-muted-foreground">@{(user.email || "user").split("@")[0]}</p>
                 </div>
 

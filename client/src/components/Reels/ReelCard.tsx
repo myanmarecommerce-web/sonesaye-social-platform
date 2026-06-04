@@ -1,7 +1,9 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import { Heart, MessageCircle, Share2, Bookmark, Volume2, VolumeX } from 'lucide-react';
 import { trpc } from '../../lib/trpc';
 import { toast } from 'sonner';
+import { useVerifiedBadge } from '../../hooks/useVerifiedBadge';
+import { VerifiedBadge } from '../VerifiedBadge';
 
 interface ReelCardProps {
   reel: any;
@@ -17,6 +19,12 @@ const ReelCard: React.FC<ReelCardProps> = ({ reel, isActive }) => {
   const [likeCount, setLikeCount] = useState(reel.likeCount || 0);
   const [lastTapTime, setLastTapTime] = useState(0);
   const [showLikeAnimation, setShowLikeAnimation] = useState(false);
+  
+  const { shouldShowBadge } = useVerifiedBadge({
+    userId: reel.userId || '',
+    accountType: 'user',
+    enabled: !!reel.userId,
+  });
 
   const likeReelMutation = trpc.reels.likeReel.useMutation();
   const saveReelMutation = trpc.reels.saveReel.useMutation();
@@ -216,7 +224,10 @@ const ReelCard: React.FC<ReelCardProps> = ({ reel, isActive }) => {
         <div className="flex items-center gap-3 mb-3">
           <div className="w-10 h-10 bg-white/30 rounded-full" />
           <div className="flex-1">
-            <p className="text-white font-semibold text-sm">@username</p>
+            <div className="flex items-center gap-1">
+              <p className="text-white font-semibold text-sm">@username</p>
+              {shouldShowBadge && <VerifiedBadge size="sm" />}
+            </div>
             <p className="text-white/70 text-xs">{reel.title}</p>
           </div>
           <button className="px-4 py-1 bg-red-500 text-white rounded-full text-sm font-semibold hover:bg-red-600 transition-colors">

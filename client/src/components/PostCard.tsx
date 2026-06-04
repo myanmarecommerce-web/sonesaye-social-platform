@@ -17,6 +17,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useVerifiedBadge } from "@/hooks/useVerifiedBadge";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 interface PostCardProps {
   id: number;
@@ -46,6 +48,11 @@ export default function PostCard({
   onShare,
 }: PostCardProps) {
   const [isLiked, setIsLiked] = useState(false);
+  const { shouldShowBadge } = useVerifiedBadge({
+    userId: String(author.id),
+    accountType: 'user',
+    enabled: !!author.id,
+  });
 
   const reactionCounts = reactions.reduce((acc: any, r: any) => {
     acc[r.reactionType] = (acc[r.reactionType] || 0) + 1;
@@ -65,7 +72,10 @@ export default function PostCard({
             size="md"
           />
           <div>
-            <h3 className="font-semibold text-foreground">{author.name}</h3>
+            <div className="flex items-center gap-1">
+              <h3 className="font-semibold text-foreground">{author.name}</h3>
+              {shouldShowBadge && <VerifiedBadge size="sm" />}
+            </div>
             <p className="text-xs text-muted-foreground">
               {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
             </p>
