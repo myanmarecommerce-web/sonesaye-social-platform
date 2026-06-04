@@ -16,6 +16,7 @@ import { notificationsRouter } from "./routers/notifications.router";
 import { verifiedBadgeRouter } from "./routers/verified-badge.router";
 import { userVerificationRouter } from "./routers/user-verification.router";
 import { documentUploadRouter } from "./routers/document-upload.router";
+import { verificationStatusRouter } from "./routers/verification-status.router";
 
 export const appRouter = router({
   system: systemRouter,
@@ -177,6 +178,9 @@ export const appRouter = router({
 
   // Document Upload - use dedicated router
   documentUpload: documentUploadRouter,
+
+  // Verification Status - use dedicated router
+  verificationStatus: verificationStatusRouter,
 
   // Saved items
   saved: router({

@@ -462,3 +462,54 @@
   - [x] Add /admin/verifications/:id route
   - [x] Protect routes with admin check
   - [x] Redirect non-admin users to access denied page
+
+
+## Verified Badge Integration - In Progress
+
+- [x] Badge visibility service (badge-visibility.service.ts)
+  - [x] Check verification status (approved only)
+  - [x] Check account suspension status
+  - [x] Support user and business accounts
+  - [x] Batch verification lookup
+  - [x] Caching layer with TTL
+
+- [x] Badge components (existing VerifiedBadge.tsx)
+  - [x] VerifiedBadge component (user badge)
+  - [x] BusinessVerifiedBadge component
+  - [x] VerificationTooltip component
+  - [x] Size variants (small, medium, large)
+  - [x] Styling and animations
+
+- [ ] UI integration
+  - [ ] User profile verified badge
+  - [ ] Business profile verified badge
+  - [ ] Feed posts verified badge
+  - [ ] Comments verified badge
+  - [ ] Reels verified badge
+  - [ ] Marketplace listings verified badge
+  - [ ] Live streaming header verified badge
+  - [ ] Messenger conversation header verified badge
+
+- [x] Caching implementation
+  - [x] Batch verification lookup service
+  - [x] In-memory cache with TTL
+  - [x] Cache invalidation on verification status change
+  - [x] Avoid N+1 queries
+
+- [x] Backend verification status router (verification-status.router.ts)
+  - [x] getStatus procedure
+  - [x] getStatusBatch procedure
+  - [x] shouldShowBadge procedure
+  - [x] shouldShowBadgeBatch procedure
+
+- [x] React hooks (useVerifiedBadge.ts)
+  - [x] useVerifiedBadge hook
+  - [x] useVerifiedBadgeBatch hook
+  - [x] useVerifiedBadgeWithCache hook
+
+- [x] Tests (verification-status.router.test.ts)
+  - [x] Badge visibility tests
+  - [x] Suspended account tests
+  - [x] Batch lookup tests
+  - [ ] Cache tests (pending)
+  - [ ] Component tests (pending)
