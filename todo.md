@@ -514,3 +514,56 @@
   - [x] Cache tests (badge-visibility.service.test.ts)
   - [x] Component tests (VerifiedBadge.test.tsx)
   - [x] Integration tests (badge-integration.test.ts)
+
+
+## Messenger Backend Service Layer - In Progress
+
+### Phase 1: Repository Layer Implementation
+- [ ] ConversationRepository (create, retrieve, update, list)
+- [ ] MessageRepository (create, retrieve, update, delete, search)
+- [ ] PresenceRepository (create, update, retrieve)
+- [ ] ReadReceiptRepository (create, retrieve, mark as read)
+- [ ] MessageReactionRepository (add, remove, list reactions)
+- [ ] Write repository tests (50+ tests)
+
+### Phase 2: Service Layer Implementation
+- [ ] ConversationService (create, retrieve, list, archive)
+- [ ] MessageService (send, retrieve, edit, delete, search)
+- [ ] PresenceService (update status, get online users, typing indicators)
+- [ ] ReadReceiptService (mark messages as read, get unread count)
+- [ ] TypingIndicatorService (start, stop, broadcast typing)
+- [ ] Write service tests (60+ tests)
+
+### Phase 3: tRPC Router Implementation
+- [ ] conversation.router (list, get, create, update, archive)
+- [ ] message.router (send, get, edit, delete, search, react)
+- [ ] presence.router (get status, get online users, update status)
+- [ ] readReceipt.router (mark as read, get unread count)
+- [ ] Write router tests (40+ tests)
+
+### Phase 4: Notification Integration
+- [ ] Integrate with notification system for new messages
+- [ ] Integrate for mentions (@username)
+- [ ] Integrate for group invitations
+- [ ] Integrate for read receipts
+- [ ] Create notification events
+- [ ] Write notification integration tests (30+ tests)
+
+### Phase 5: Comprehensive Testing
+- [ ] Repository layer tests (50+ tests)
+- [ ] Service layer tests (60+ tests)
+- [ ] Router tests (40+ tests)
+- [ ] Notification integration tests (30+ tests)
+- [ ] End-to-end workflow tests (20+ tests)
+- [ ] Performance tests
+- [ ] Security tests
+
+### Phase 6: Documentation and Validation
+- [ ] Create architecture diagram
+- [ ] Document API endpoints
+- [ ] Document database schema usage
+- [ ] Create deployment guide
+- [ ] Create troubleshooting guide
+- [ ] Verify TypeScript 0 errors
+- [ ] Verify dev server running
+- [ ] Create final checkpoint
