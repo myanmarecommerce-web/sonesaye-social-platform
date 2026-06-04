@@ -17,6 +17,7 @@ import { verifiedBadgeRouter } from "./routers/verified-badge.router";
 import { userVerificationRouter } from "./routers/user-verification.router";
 import { documentUploadRouter } from "./routers/document-upload.router";
 import { verificationStatusRouter } from "./routers/verification-status.router";
+import { presenceRouter } from "./routers/presence.router";
 
 export const appRouter = router({
   system: systemRouter,
@@ -181,6 +182,7 @@ export const appRouter = router({
 
   // Verification Status - use dedicated router
   verificationStatus: verificationStatusRouter,
+  presence: presenceRouter,
 
   // Saved items
   saved: router({
