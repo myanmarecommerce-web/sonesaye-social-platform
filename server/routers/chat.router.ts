@@ -15,6 +15,8 @@ import {
 import { eq, and, or, desc, gt, lt } from 'drizzle-orm';
 import { MessageNotificationService } from '../services/message-notification.service';
 import { getUserById } from '../db';
+import { broadcastMessageCreated } from '../socket/handlers/message.handler';
+import { getSocketServer, isSocketServerInitialized } from '../socket/index';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -385,6 +387,22 @@ export const chatRouter = router({
           .from(conversations)
           .where(eq(conversations.id, conversationId))
           .limit(1);
+
+        // Broadcast message via Socket.IO
+        try {
+          if (isSocketServerInitialized()) {
+            const io = getSocketServer();
+            broadcastMessageCreated(io, conversationId, {
+              messageId: message[0].id,
+              senderId: userId,
+              content,
+              timestamp: new Date(),
+            });
+          }
+        } catch (broadcastError) {
+          // Log broadcast error but don't fail message creation
+          console.error('Broadcast error:', broadcastError);
+        }
 
         // Trigger notifications asynchronously (don't block message creation)
         if (conversation.length > 0) {
