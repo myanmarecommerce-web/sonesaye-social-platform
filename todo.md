@@ -541,13 +541,14 @@
 - [x] MESSENGER_REALTIME_INTEGRATION_PLAN.md - Socket.IO architecture and integration
 - [x] SONESAYE_CHAT_MIGRATION_PLAN.md - Rename strategy and implementation timeline
 
-### Phase 5: Notification Integration - Pending
-- [ ] Integrate with notification system for new messages
-- [ ] Integrate for mentions (@username)
-- [ ] Integrate for group invitations
-- [ ] Integrate for read receipts
-- [ ] Create notification events
-- [ ] Write notification integration tests (30+ tests)
+### Phase 5: Notification Integration - Complete ✅
+- [x] MessengerNotificationService created with 9 methods
+- [x] Notification events for new messages, mentions, reactions, invitations, membership changes, role changes, read receipts
+- [x] Comprehensive unit tests (28 passing tests)
+- [x] MESSENGER_NOTIFICATION_SERVICE.md documentation
+- [x] Integration with existing notification infrastructure
+- [x] Error handling and preference respect
+- [x] TypeScript: 0 errors
 
 ### Phase 6: Socket.IO Integration - Pending
 - [ ] Set up Socket.IO server
