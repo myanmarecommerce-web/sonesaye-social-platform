@@ -13,6 +13,8 @@ import {
   chatNotifications,
 } from '../../drizzle/schema-chat';
 import { eq, and, or, desc, gt, lt } from 'drizzle-orm';
+import { MessageNotificationService } from '../services/message-notification.service';
+import { getUserById } from '../db';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -377,6 +379,65 @@ export const chatRouter = router({
           })
           .where(eq(conversations.id, conversationId));
 
+        // Get conversation type
+        const conversation = await db
+          .select()
+          .from(conversations)
+          .where(eq(conversations.id, conversationId))
+          .limit(1);
+
+        // Trigger notifications asynchronously (don't block message creation)
+        if (conversation.length > 0) {
+          const notificationService = new MessageNotificationService();
+          notificationService.setUserFetcher(getUserById);
+          const businessId = 'default'; // TODO: Get from user context when available
+
+          // Detect mentions in content
+          const mentionRegex = /@([a-zA-Z0-9_.-]+)/g;
+          const mentions = content.match(mentionRegex) || [];
+          const mentionedUsernames = mentions.map((m) => m.substring(1));
+
+          try {
+            if (conversation[0].type === 'direct') {
+              // Notify recipient of direct message
+              await notificationService.notifyDirectMessage(
+                message[0].id,
+                conversationId,
+                userId,
+                businessId,
+              );
+            } else if (conversation[0].type === 'group') {
+              // Notify group members
+              await notificationService.notifyGroupMessage(
+                message[0].id,
+                conversationId,
+                userId,
+                businessId,
+              );
+            }
+
+            // Notify mentioned users
+            if (mentionedUsernames.length > 0) {
+              // TODO: Resolve usernames to user IDs
+              // For now, we'll skip mention notifications until username resolution is implemented
+            }
+
+            // Notify if replying to a message
+            if (replyToMessageId) {
+              await notificationService.notifyReply(
+                message[0].id,
+                replyToMessageId,
+                conversationId,
+                userId,
+                businessId,
+              );
+            }
+          } catch (notificationError) {
+            // Log notification error but don't fail message creation
+            console.error('Notification error:', notificationError);
+          }
+        }
+
         return {
           messageId: message[0].id,
           success: true,
@@ -526,6 +587,17 @@ export const chatRouter = router({
           .set({ memberCount: members.length })
           .where(eq(conversations.id, conversationId));
 
+        // Trigger notification asynchronously
+        try {
+          const notificationService = new MessageNotificationService();
+          notificationService.setUserFetcher(getUserById);
+          const businessId = 'default'; // TODO: Get from user context when available
+
+          await notificationService.notifyUserAdded(conversationId, userId, ctx.user.id, businessId);
+        } catch (notificationError) {
+          console.error('Notification error:', notificationError);
+        }
+
         return { success: true };
       } catch (error) {
         console.error('Error adding member:', error);
@@ -583,6 +655,17 @@ export const chatRouter = router({
           .update(conversations)
           .set({ memberCount: members.length })
           .where(eq(conversations.id, conversationId));
+
+        // Trigger notification asynchronously
+        try {
+          const notificationService = new MessageNotificationService();
+          notificationService.setUserFetcher(getUserById);
+          const businessId = 'default'; // TODO: Get from user context when available
+
+          await notificationService.notifyUserRemoved(conversationId, userId, ctx.user.id, businessId);
+        } catch (notificationError) {
+          console.error('Notification error:', notificationError);
+        }
 
         return { success: true };
       } catch (error) {
