@@ -543,12 +543,14 @@
 
 ### Phase 5: Notification Integration - Complete ✅
 - [x] MessengerNotificationService created with 9 methods
-- [x] Notification events for new messages, mentions, reactions, invitations, membership changes, role changes, read receipts
-- [x] Comprehensive unit tests (28 passing tests)
+- [x] MessageNotificationService created with 10 methods
+- [x] Comprehensive unit tests (41 passing tests)
+- [x] MESSAGE_NOTIFICATION_SERVICE.md documentation
 - [x] MESSENGER_NOTIFICATION_SERVICE.md documentation
 - [x] Integration with existing notification infrastructure
 - [x] Error handling and preference respect
 - [x] TypeScript: 0 errors
+- [x] Dev server: running
 
 ### Phase 6: Socket.IO Integration - Pending
 - [ ] Set up Socket.IO server
