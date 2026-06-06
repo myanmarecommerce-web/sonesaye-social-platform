@@ -16,6 +16,7 @@ import { eq, and, or, desc, gt, lt } from 'drizzle-orm';
 import { MessageNotificationService } from '../services/message-notification.service';
 import { getUserById } from '../db';
 import { broadcastMessageCreated } from '../socket/handlers/message.handler';
+import { broadcastReadReceipt } from '../socket/handlers/read-receipt.handler';
 import { getSocketServer, isSocketServerInitialized } from '../socket/index';
 
 // ============================================================================
@@ -68,6 +69,20 @@ const removeMemberSchema = z.object({
 const blockUserSchema = z.object({
   userId: z.string().uuid(),
   reason: z.string().optional(),
+});
+
+const markMessageReadSchema = z.object({
+  conversationId: z.string().uuid(),
+  messageId: z.string().uuid(),
+});
+
+const markMessagesReadSchema = z.object({
+  conversationId: z.string().uuid(),
+  messageIds: z.array(z.string().uuid()).min(1),
+});
+
+const getUnreadCountSchema = z.object({
+  conversationId: z.string().uuid(),
 });
 
 // ============================================================================
