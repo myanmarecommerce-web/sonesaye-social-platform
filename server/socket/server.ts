@@ -63,9 +63,14 @@ export async function initializeSocketServer(
  * Setup Socket.IO namespaces
  */
 function setupNamespaces(io: SocketIOServer): void {
-  // Messenger namespace (default)
+  // Messenger namespace (legacy - deprecated)
   io.of('/messenger').on('connection', (socket) => {
-    console.log(`[Socket.IO] User ${socket.data.userId} connected to /messenger`);
+    console.log(`[Socket.IO] User ${socket.data.userId} connected to /messenger (legacy)`);
+  });
+
+  // Sonesaye Chat namespace (new - primary)
+  io.of('/sonesaye-chat').on('connection', (socket) => {
+    console.log(`[Socket.IO] User ${socket.data.userId} connected to /sonesaye-chat`);
   });
 
   // Presence namespace

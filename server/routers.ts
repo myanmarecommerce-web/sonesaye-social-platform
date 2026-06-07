@@ -276,8 +276,8 @@ export const appRouter = router({
       }),
   }),
 
-  // Notifications (legacy - can be deprecated)
-  messenger: router({
+  // Sonesaye Chat (new - primary)
+  sonesaye: router({
     sendMessage: protectedProcedure
       .input(z.object({
         userId: z.string(),
@@ -308,6 +308,38 @@ export const appRouter = router({
         return messages;
       }),
   }),
-});
+
+  // Messenger (legacy - backward compatibility alias)
+  messenger: router({
+    sendMessage: protectedProcedure
+      .input(z.object({
+        userId: z.string(),
+        message: z.string(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const result = await db.sendDirectMessage(ctx.user.id, input.userId, input.message);
+        return { success: true, messageId: (result as any)[0]?.insertId || 1 };
+      }),
+
+    getDirectMessages: protectedProcedure
+      .input(z.object({
+        userId: z.string(),
+        limit: z.number().default(50),
+      }))
+      .query(async ({ input, ctx }) => {
+        const messages = await db.getDirectMessages(ctx.user.id, input.userId, input.limit);
+        return messages;
+      }),
+
+    getGroupChatMessages: protectedProcedure
+      .input(z.object({
+        groupChatId: z.string(),
+        limit: z.number().default(50),
+      }))
+      .query(async ({ input }) => {
+        const messages = await db.getGroupChatMessages(input.groupChatId, input.limit);
+        return messages;
+      }),
+  }),});
 
 export type AppRouter = typeof appRouter;

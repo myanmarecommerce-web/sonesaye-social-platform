@@ -1028,3 +1028,17 @@ export class MessengerNotificationService {
 
 // Export singleton instance
 export const messengerNotificationService = new MessengerNotificationService();
+
+// ============================================================================
+// SONESAYE CHAT ALIASES (Backward Compatibility)
+// ============================================================================
+
+/**
+ * @deprecated Use SonesayeChatNotificationService instead
+ */
+export const SonesayeChatNotificationService = MessengerNotificationService;
+
+/**
+ * @deprecated Use sonesayeChatNotificationService instead
+ */
+export const sonesayeChatNotificationService = messengerNotificationService;
