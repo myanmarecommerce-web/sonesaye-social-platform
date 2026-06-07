@@ -25,6 +25,11 @@ interface Message {
   isSent: boolean;
 }
 
+/**
+ * @deprecated Use SonesayeChat page instead
+ */
+export const MessengerPage = Messenger;
+
 export default function Messenger() {
   const { user, isAuthenticated } = useAuth();
   const [selectedConversation, setSelectedConversation] = useState<number | null>(null);
@@ -102,7 +107,7 @@ export default function Messenger() {
             <div className="w-full md:w-80 bg-white rounded-lg border border-border flex flex-col">
               {/* Header */}
               <div className="p-4 border-b border-border">
-                <h2 className="text-xl font-bold text-primary mb-3">Messages</h2>
+                <h2 className="text-xl font-bold text-primary mb-3">Sonesaye Chat</h2>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input

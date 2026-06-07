@@ -19,6 +19,11 @@ interface NavItem {
   badge?: string;
 }
 
+/**
+ * @deprecated Use SonesayeChatSidebar instead
+ */
+export const MessengerSidebar = SocialSidebar;
+
 export default function SocialSidebar() {
   const navItems: NavItem[] = [
     { label: "Home", icon: <Home className="h-5 w-5" />, href: "/" },
@@ -27,7 +32,7 @@ export default function SocialSidebar() {
     { label: "Reels", icon: <Tv className="h-5 w-5" />, href: "/reels" },
     { label: "Live", icon: <Zap className="h-5 w-5" />, href: "/live" },
     { label: "Marketplace", icon: <ShoppingBag className="h-5 w-5" />, href: "/marketplace" },
-    { label: "Messenger", icon: <MessageCircle className="h-5 w-5" />, href: "/messenger" },
+    { label: "Sonesaye Chat", icon: <MessageCircle className="h-5 w-5" />, href: "/sonesaye-chat" },
     { label: "Saved", icon: <Bookmark className="h-5 w-5" />, href: "/saved" },
     { label: "Settings", icon: <Settings className="h-5 w-5" />, href: "/settings" },
   ];

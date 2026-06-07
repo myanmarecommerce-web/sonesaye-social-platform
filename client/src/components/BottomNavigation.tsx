@@ -13,6 +13,11 @@ interface NavItem {
   href: string;
 }
 
+/**
+ * @deprecated Use SonesayeChatBottomNavigation instead
+ */
+export const MessengerBottomNavigation = BottomNavigation;
+
 export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
 
@@ -20,7 +25,7 @@ export default function BottomNavigation() {
     { label: "Feed", icon: <Home className="h-6 w-6" />, href: "/" },
     { label: "Marketplace", icon: <ShoppingBag className="h-6 w-6" />, href: "/marketplace" },
     { label: "Reels", icon: <Tv className="h-6 w-6" />, href: "/reels" },
-    { label: "Messenger", icon: <MessageCircle className="h-6 w-6" />, href: "/messenger" },
+    { label: "Sonesaye", icon: <MessageCircle className="h-6 w-6" />, href: "/sonesaye-chat" },
   ];
 
   return (

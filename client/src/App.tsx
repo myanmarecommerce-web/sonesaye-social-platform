@@ -118,6 +118,14 @@ function Router() {
           </ProtectedRoute>
         </Route>
 
+        {/* Sonesaye Chat (new - primary) */}
+        <Route path="/sonesaye-chat">
+          <ProtectedRoute>
+            <Messenger />
+          </ProtectedRoute>
+        </Route>
+
+        {/* Messenger (legacy - backward compatibility redirect) */}
         <Route path="/messenger">
           <ProtectedRoute>
             <Messenger />

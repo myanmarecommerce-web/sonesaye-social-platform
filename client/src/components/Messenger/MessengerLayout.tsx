@@ -5,11 +5,16 @@ import ConversationList from './ConversationList';
 import ConversationScreen from './ConversationScreen';
 import { toast } from 'sonner';
 
-interface MessengerLayoutProps {
+interface SonesayeChatLayoutProps {
   initialConversationId?: string;
 }
 
-const MessengerLayout: React.FC<MessengerLayoutProps> = ({ initialConversationId }) => {
+/**
+ * @deprecated Use SonesayeChatLayout instead
+ */
+export type MessengerLayoutProps = SonesayeChatLayoutProps;
+
+const SonesayeChatLayout: React.FC<SonesayeChatLayoutProps> = ({ initialConversationId }) => {
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(
     initialConversationId || null,
   );
@@ -42,7 +47,7 @@ const MessengerLayout: React.FC<MessengerLayoutProps> = ({ initialConversationId
         {/* Header */}
         <div className="p-4 border-b border-gray-200">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-gray-900">Messenger</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Sonesaye Chat</h1>
             <div className="flex gap-2">
               <button
                 onClick={() => setShowNewChat(true)}
@@ -115,4 +120,9 @@ const MessengerLayout: React.FC<MessengerLayoutProps> = ({ initialConversationId
   );
 };
 
-export default MessengerLayout;
+/**
+ * @deprecated Use SonesayeChatLayout instead
+ */
+export const MessengerLayout = SonesayeChatLayout;
+
+export default SonesayeChatLayout;
