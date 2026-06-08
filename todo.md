@@ -950,6 +950,13 @@
 - [x] AI Router created (chat, search, summarize, recommend, help endpoints)
 - [x] Router registration in main appRouter
 - [x] Fixed syntax errors in routers.ts
+- [x] Comprehensive test suite (40+ tests, all passing)
+- [x] SearchResultAggregator service
+- [x] RankingService (multi-factor ranking)
+- [x] SummarizationEngine (summaries + highlights)
+- [x] RecommendationEngine (related content)
+- [x] SourceAttributionService (source tracking)
+- [x] Comprehensive test suite (50+ tests, all passing)
 - [ ] Usage Analytics middleware
 - [ ] Integration tests
 - [ ] Internal beta testing
