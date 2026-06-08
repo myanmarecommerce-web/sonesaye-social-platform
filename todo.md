@@ -1049,8 +1049,14 @@
 - [x] Category-based user lookup
 - [x] User profile export
 - [x] Comprehensive test suite (12 tests, all passing)
-- [ ] InterestSignalCollector (real-time + batch processing)
-- [ ] PersonalizationEngine (feed/search/recommendation ranking)
+- [x] InterestSignalCollector (300+ lines, real-time + batch processing)
+- [x] PersonalizationEngine (300+ lines, feed/search/recommendation ranking)
+- [x] Event tracking from 16 event types (feed, marketplace, groups, pages, videos, ask_sonesaye)
+- [x] Personalization score calculation (0-100)
+- [x] Multi-factor ranking (interest, engagement, recency, popularity, relationship)
+- [x] Weight adjustment and factor importance
+- [x] Diversity penalty and ranking blending
+- [x] Comprehensive test suite (22 tests, all passing)
 - [ ] RecommendationProfileService (multi-domain recommendations)
 - [ ] SearchPersonalizationLayer (personalized search ranking)
 - [ ] PrivacyControls (user control over personalization)
