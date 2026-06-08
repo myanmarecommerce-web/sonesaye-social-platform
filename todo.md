@@ -947,7 +947,9 @@
 - [x] Search Service created (unified search interface)
 - [x] Feature Flags service created (admin/tester access control)
 - [x] AI Access Control service created (audit logging)
-- [ ] AI Router endpoints (search, summarize, recommend, help)
+- [x] AI Router created (chat, search, summarize, recommend, help endpoints)
+- [x] Router registration in main appRouter
+- [x] Fixed syntax errors in routers.ts
 - [ ] Usage Analytics middleware
 - [ ] Integration tests
 - [ ] Internal beta testing

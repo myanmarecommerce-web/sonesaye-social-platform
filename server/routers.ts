@@ -1,5 +1,4 @@
-import { COOKIE_NAME } from "./_core/cookies";
-import { getSessionCookieOptions } from "./_core/cookies";
+import { COOKIE_NAME, getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
@@ -10,6 +9,7 @@ import { TRPCError } from "@trpc/server";
 import { feedRouter } from "./routers/feed.router";
 import { reelsRouter } from "./routers/reels.router";
 import { chatRouter } from "./routers/chat.router";
+import { aiRouter } from "./routers/ai.router";
 import { marketplaceRouter } from "./routers/marketplace.router";
 import { adminReviewRouter } from "./routers/admin-review.router";
 import { notificationsRouter } from "./routers/notifications.router";
@@ -20,7 +20,6 @@ import { verificationStatusRouter } from "./routers/verification-status.router";
 import { presenceRouter } from "./routers/presence.router";
 
 export const appRouter = router({
-  system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -31,6 +30,9 @@ export const appRouter = router({
       } as const;
     }),
   }),
+  chat: chatRouter,
+  ai: aiRouter,
+
 
   // User Profile
   user: router({
@@ -158,9 +160,6 @@ export const appRouter = router({
 
   // Feed - use dedicated router
   feed: feedRouter,
-
-  // Chat - use dedicated router
-  chat: chatRouter,
 
   // Marketplace - use dedicated router
   marketplace: marketplaceRouter,
