@@ -1040,5 +1040,19 @@
 - [x] Analytics dashboard with top creators, categories, trending content
 - [x] Search trends, category trends, creator insights
 - [x] Time-based analytics and engagement rate calculation
+- [x] UserInterestGraphService (400+ lines, weighted interest tracking)
+- [x] Interest signal collection (7 sources: feed, marketplace, search, pages, groups, videos, arts_culture)
+- [x] Interest decay algorithm (5% per day)
+- [x] Engagement score calculation
+- [x] Interest trend analysis
+- [x] Similar user discovery
+- [x] Category-based user lookup
+- [x] User profile export
+- [x] Comprehensive test suite (12 tests, all passing)
+- [ ] InterestSignalCollector (real-time + batch processing)
+- [ ] PersonalizationEngine (feed/search/recommendation ranking)
+- [ ] RecommendationProfileService (multi-domain recommendations)
+- [ ] SearchPersonalizationLayer (personalized search ranking)
+- [ ] PrivacyControls (user control over personalization)
 - [ ] Integration with main routers
-- [ ] Phase 12C planning
+- [ ] Phase 12D planning
