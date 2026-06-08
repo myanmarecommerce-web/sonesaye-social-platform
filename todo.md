@@ -1064,11 +1064,18 @@
 - [x] Diversity filtering (category and author)
 - [x] Feed statistics and analysis
 - [x] Comprehensive test suite (16 tests, all passing)
-- [ ] MarketplaceRecommendationEngine (product/shop recommendations)
+- [x] MarketplaceRecommendationEngine (300+ lines, product/shop/category recommendations)
+- [x] PrivacyControls (300+ lines, user control over personalization)
+- [x] Signal recording and affinity tracking
+- [x] Cold-start recommendations for marketplace
+- [x] Interest export, reset, and history tracking
+- [x] Privacy settings management (personalization, data collection, export)
+- [x] Privacy summary and statistics
+- [x] Comprehensive test suite (20 tests, all passing)
 - [ ] CreatorRecommendationEngine (artist/creator discovery)
 - [ ] GroupPageRecommendationEngine (community recommendations)
 - [ ] SearchPersonalizationLayer (personalized search ranking)
-- [ ] PrivacyControls (user control over personalization)
-- [ ] Analytics Integration (CTR, acceptance rate tracking)
+- [ ] RecommendationAnalytics (CTR, acceptance rate tracking)
+- [ ] Router Integration (API connections)
 - [ ] Integration with main routers
 - [ ] Phase 12D planning
