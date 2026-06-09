@@ -20,6 +20,7 @@ import { verificationStatusRouter } from "./routers/verification-status.router";
 import { presenceRouter } from "./routers/presence.router";
 import { knowledgeRouter } from "./routers/knowledge.router";
 import { mlRankingRouter } from "./routers/ml-ranking.router";
+import { aiSystemRouter } from "./routers/ai-system.router";
 
 export const appRouter = router({
   auth: router({
@@ -34,6 +35,7 @@ export const appRouter = router({
   }),
   chat: chatRouter,
   ai: aiRouter,
+  aiSystem: aiSystemRouter,
   knowledge: knowledgeRouter,
   ml: mlRankingRouter,
 
