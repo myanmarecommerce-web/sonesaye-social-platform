@@ -18,6 +18,7 @@ import { userVerificationRouter } from "./routers/user-verification.router";
 import { documentUploadRouter } from "./routers/document-upload.router";
 import { verificationStatusRouter } from "./routers/verification-status.router";
 import { presenceRouter } from "./routers/presence.router";
+import { knowledgeRouter } from "./routers/knowledge.router";
 
 export const appRouter = router({
   auth: router({
@@ -32,6 +33,7 @@ export const appRouter = router({
   }),
   chat: chatRouter,
   ai: aiRouter,
+  knowledge: knowledgeRouter,
 
 
   // User Profile
