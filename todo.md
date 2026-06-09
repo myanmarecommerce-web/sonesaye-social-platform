@@ -1400,3 +1400,232 @@
 - Backward compatibility: 100% maintained ✅
 - Breaking changes: 0 ✅
 - Production ready: Yes ✅
+
+
+## Phase 13B: AI Actions & Task Execution Framework
+
+### Overview
+Upgrade SYSTEM_AI from conversational assistant to action-capable platform assistant with full permission validation, safety checks, and audit logging.
+
+### Step 1: Action Registry & Planning Services - PENDING
+- [ ] Create AIActionRegistryService (400+ lines)
+  - [ ] registerAction() - Register executable actions
+  - [ ] getAction() - Get action by ID
+  - [ ] validateAction() - Validate action definition
+  - [ ] listActions() - List all registered actions
+  - [ ] getActionsByCategory() - Get actions by category
+  - [ ] getActionMetadata() - Get action metadata
+  - [ ] updateActionStatus() - Update action status
+  - [ ] getActionStats() - Get action statistics
+- [ ] Create AIActionPlannerService (400+ lines)
+  - [ ] buildPlan() - Build action plan from request
+  - [ ] optimizePlan() - Optimize action plan
+  - [ ] validatePlan() - Validate action plan
+  - [ ] getPlanSteps() - Get plan steps
+  - [ ] estimatePlanDuration() - Estimate plan duration
+  - [ ] getPlanDependencies() - Get plan dependencies
+  - [ ] analyzePlanRisks() - Analyze plan risks
+  - [ ] getPlanHistory() - Get plan history
+- [ ] Design action registry schema
+- [ ] Design action plan schema
+
+### Step 2: Execution Engine & Permission Guard - PENDING
+- [ ] Create AIExecutionEngineService (400+ lines)
+  - [ ] executeAction() - Execute single action
+  - [ ] executePlan() - Execute action plan
+  - [ ] rollbackExecution() - Rollback action execution
+  - [ ] monitorExecution() - Monitor execution progress
+  - [ ] getExecutionStatus() - Get execution status
+  - [ ] pauseExecution() - Pause execution
+  - [ ] resumeExecution() - Resume execution
+  - [ ] getExecutionHistory() - Get execution history
+- [ ] Create AIPermissionGuardService (400+ lines)
+  - [ ] validatePermissions() - Validate user permissions
+  - [ ] validateOwnership() - Validate resource ownership
+  - [ ] verifyAuthorization() - Verify user authorization
+  - [ ] checkResourceAccess() - Check resource access
+  - [ ] enforcePermissions() - Enforce permissions
+  - [ ] getPermissionLevel() - Get permission level
+  - [ ] validateActionPermissions() - Validate action permissions
+  - [ ] getPermissionStats() - Get permission statistics
+- [ ] Design execution schema
+- [ ] Design permission schema
+
+### Step 3: Approval Workflow & Audit Trail - PENDING
+- [ ] Create AIApprovalWorkflowService (400+ lines)
+  - [ ] requestApproval() - Request action approval
+  - [ ] approveAction() - Approve action
+  - [ ] rejectAction() - Reject action
+  - [ ] expireApproval() - Expire approval
+  - [ ] getApprovalStatus() - Get approval status
+  - [ ] listPendingApprovals() - List pending approvals
+  - [ ] getApprovalHistory() - Get approval history
+  - [ ] getApprovalStats() - Get approval statistics
+- [ ] Create AIAuditTrailService (400+ lines)
+  - [ ] recordAction() - Record action execution
+  - [ ] recordApproval() - Record approval decision
+  - [ ] recordExecution() - Record execution result
+  - [ ] generateAuditReport() - Generate audit report
+  - [ ] getAuditTrail() - Get audit trail
+  - [ ] searchAuditLog() - Search audit log
+  - [ ] getAuditStats() - Get audit statistics
+  - [ ] exportAuditLog() - Export audit log
+- [ ] Design approval schema
+- [ ] Design audit trail schema
+
+### Step 4: API Endpoints & Router Integration - PENDING
+- [ ] Create AI Actions Router (500+ lines)
+  - [ ] POST /system-ai/actions/plan - Plan actions
+  - [ ] POST /system-ai/actions/execute - Execute action
+  - [ ] POST /system-ai/actions/approve - Approve action
+  - [ ] POST /system-ai/actions/reject - Reject action
+  - [ ] GET /system-ai/actions/history - Get action history
+  - [ ] GET /system-ai/actions/status - Get action status
+  - [ ] GET /system-ai/actions/registry - Get action registry
+  - [ ] GET /system-ai/actions/pending - Get pending approvals
+  - [ ] GET /system-ai/actions/audit - Get audit trail
+  - [ ] POST /system-ai/actions/rollback - Rollback action
+  - [ ] GET /system-ai/actions/stats - Get action statistics
+  - [ ] GET /system-ai/actions/permissions - Get permissions
+  - [ ] POST /system-ai/actions/validate - Validate action
+  - [ ] GET /system-ai/actions/categories - Get action categories
+  - [ ] GET /system-ai/actions/metadata - Get action metadata
+- [ ] Integrate with main routers.ts
+- [ ] Create action category definitions
+
+### Step 5: Admin Dashboard & Monitoring - PENDING
+- [ ] Create action metrics dashboard
+  - [ ] Planned actions count
+  - [ ] Executed actions count
+  - [ ] Approval rate
+  - [ ] Failure rate
+  - [ ] Average execution time
+- [ ] Create safety metrics dashboard
+  - [ ] Permission denials count
+  - [ ] Rejected actions count
+  - [ ] Audit events count
+  - [ ] Security violations count
+- [ ] Create action execution monitor
+  - [ ] Real-time execution tracking
+  - [ ] Status visualization
+  - [ ] Performance metrics
+- [ ] Create approval workflow monitor
+  - [ ] Pending approvals
+  - [ ] Approval rate
+  - [ ] Average approval time
+
+### Step 6: Comprehensive Test Suite (120+ tests) - PENDING
+- [ ] Create AIActionRegistryService tests (15+ tests)
+  - [ ] Action registration
+  - [ ] Action retrieval
+  - [ ] Action validation
+  - [ ] Action listing
+  - [ ] Action metadata
+  - [ ] Action status updates
+  - [ ] Action statistics
+- [ ] Create AIActionPlannerService tests (15+ tests)
+  - [ ] Plan building
+  - [ ] Plan optimization
+  - [ ] Plan validation
+  - [ ] Plan step retrieval
+  - [ ] Plan duration estimation
+  - [ ] Plan dependency analysis
+  - [ ] Plan risk analysis
+- [ ] Create AIExecutionEngineService tests (15+ tests)
+  - [ ] Action execution
+  - [ ] Plan execution
+  - [ ] Execution rollback
+  - [ ] Execution monitoring
+  - [ ] Execution status
+  - [ ] Execution pause/resume
+- [ ] Create AIPermissionGuardService tests (15+ tests)
+  - [ ] Permission validation
+  - [ ] Ownership validation
+  - [ ] Authorization verification
+  - [ ] Resource access checks
+  - [ ] Permission enforcement
+  - [ ] Permission levels
+- [ ] Create AIApprovalWorkflowService tests (15+ tests)
+  - [ ] Approval requests
+  - [ ] Approval decisions
+  - [ ] Approval expiration
+  - [ ] Approval status
+  - [ ] Approval history
+- [ ] Create AIAuditTrailService tests (15+ tests)
+  - [ ] Action recording
+  - [ ] Approval recording
+  - [ ] Execution recording
+  - [ ] Audit reports
+  - [ ] Audit trail retrieval
+  - [ ] Audit log search
+- [ ] Create integration tests (20+ tests)
+  - [ ] Full action workflow
+  - [ ] Permission validation workflow
+  - [ ] Approval workflow
+  - [ ] Audit logging workflow
+  - [ ] Error handling
+  - [ ] Edge cases
+
+### Step 7: Documentation & Final Validation - PENDING
+- [ ] Create PHASE_13B_AI_ACTIONS_DOCUMENTATION.md
+  - [ ] Architecture overview
+  - [ ] Service descriptions
+  - [ ] API documentation
+  - [ ] Action definitions
+  - [ ] Permission model
+  - [ ] Approval workflow
+  - [ ] Audit trail documentation
+  - [ ] Integration guide
+  - [ ] Deployment guide
+  - [ ] Troubleshooting guide
+- [ ] Create action registry documentation
+- [ ] Create permission model documentation
+- [ ] Verify backward compatibility
+- [ ] Verify TypeScript strict mode compliance
+- [ ] Verify 120+ tests passing
+- [ ] Create final checkpoint
+
+### Supported Actions
+**Social:**
+- [ ] Create draft post
+- [ ] Publish post
+- [ ] Save post
+- [ ] Delete owned post
+- [ ] Follow page
+- [ ] Unfollow page
+- [ ] Join group
+- [ ] Leave group
+
+**Marketplace:**
+- [ ] Search products
+- [ ] Save products
+- [ ] Add wishlist items
+- [ ] Follow stores
+
+**Profile:**
+- [ ] Update profile fields
+- [ ] Manage preferences
+- [ ] Manage interests
+
+**Chat:**
+- [ ] Create reminders
+- [ ] Save notes
+- [ ] Organize conversations
+
+### Safety Rules
+- [ ] SYSTEM_AI never transfers ownership
+- [ ] SYSTEM_AI never deletes accounts
+- [ ] SYSTEM_AI never changes credentials
+- [ ] SYSTEM_AI never accesses private data without permission
+- [ ] SYSTEM_AI never executes irreversible actions silently
+
+### Approval Levels
+- [ ] Level 1: No approval (search, recommendations, discovery)
+- [ ] Level 2: Single approval (join group, follow page, save item)
+- [ ] Level 3: Explicit confirmation (publish post, delete content, modify profile)
+
+### System Status
+- TypeScript: Pending verification
+- Tests: Pending implementation
+- Backward compatibility: Pending verification
+- Breaking changes: 0 (target)
