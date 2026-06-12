@@ -22,6 +22,7 @@ import { knowledgeRouter } from "./routers/knowledge.router";
 import { mlRankingRouter } from "./routers/ml-ranking.router";
 import { aiSystemRouter } from "./routers/ai-system.router";
 import { liveShoppingRouter } from "./routers/live-shopping.router";
+import { liveShoppingOverlayRouter } from "./routers/live-shopping-overlay.router";
 import { checkoutRouter } from "./routers/checkout.router";
 import { adminOrdersRouter } from "./routers/admin-orders.router";
 
@@ -42,6 +43,7 @@ export const appRouter = router({
   knowledge: knowledgeRouter,
   ml: mlRankingRouter,
   liveShopping: liveShoppingRouter,
+  liveShoppingOverlay: liveShoppingOverlayRouter,
   checkout: checkoutRouter,
   adminOrders: adminOrdersRouter,
 
