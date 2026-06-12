@@ -21,6 +21,7 @@ import { presenceRouter } from "./routers/presence.router";
 import { knowledgeRouter } from "./routers/knowledge.router";
 import { mlRankingRouter } from "./routers/ml-ranking.router";
 import { aiSystemRouter } from "./routers/ai-system.router";
+import { liveShoppingRouter } from "./routers/live-shopping.router";
 
 export const appRouter = router({
   auth: router({
@@ -38,6 +39,7 @@ export const appRouter = router({
   aiSystem: aiSystemRouter,
   knowledge: knowledgeRouter,
   ml: mlRankingRouter,
+  liveShopping: liveShoppingRouter,
 
 
   // User Profile

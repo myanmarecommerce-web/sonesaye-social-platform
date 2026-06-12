@@ -540,3 +540,222 @@ export const productReviewRelations = relations(productReviews, ({ one }) => ({
     references: [products.id],
   }),
 }));
+
+
+// ============================================================================
+// LIVE SHOPPING OVERLAY TABLES
+// ============================================================================
+
+/**
+ * Pinned Products - Products pinned during live sessions
+ */
+export const pinnedProducts = pgTable(
+  'pinned_products',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id').notNull().references(() => liveSessions.id, { onDelete: 'cascade' }),
+    productId: uuid('product_id').notNull().references(() => products.id, { onDelete: 'restrict' }),
+    hostId: uuid('host_id').notNull(), // Seller/host who pinned the product
+    
+    // Display settings
+    pinnedAt: timestamp('pinned_at').notNull(),
+    unpinnedAt: timestamp('unpinned_at'),
+    isActive: boolean('is_active').default(true),
+    displayOrder: integer('display_order').default(0),
+    isPrimary: boolean('is_primary').default(false), // Primary featured product
+    
+    // Product snapshot at time of pinning (for historical accuracy)
+    productSnapshot: jsonb('product_snapshot'), // { id, name, description, price, image, stock, category }
+    
+    // Engagement metrics
+    impressions: integer('impressions').default(0),
+    clicks: integer('clicks').default(0),
+    purchases: integer('purchases').default(0),
+    totalRevenue: decimal('total_revenue', { precision: 12, scale: 2 }).default('0'),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  (table) => ({
+    sessionIdx: index('pinned_session_id_idx').on(table.sessionId),
+    productIdx: index('pinned_product_id_idx').on(table.productId),
+    hostIdx: index('pinned_host_id_idx').on(table.hostId),
+    isActiveIdx: index('pinned_is_active_idx').on(table.isActive),
+    isPrimaryIdx: index('pinned_is_primary_idx').on(table.isPrimary),
+  })
+);
+
+/**
+ * Live Shopping Purchases - Purchases made during live sessions
+ */
+export const liveShoppingPurchases = pgTable(
+  'live_shopping_purchases',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id').notNull().references(() => liveSessions.id, { onDelete: 'restrict' }),
+    pinnedProductId: uuid('pinned_product_id').notNull().references(() => pinnedProducts.id, { onDelete: 'restrict' }),
+    buyerId: uuid('buyer_id').notNull(), // Customer who purchased
+    
+    // Purchase details
+    quantity: integer('quantity').notNull(),
+    unitPrice: decimal('unit_price', { precision: 12, scale: 2 }).notNull(),
+    totalPrice: decimal('total_price', { precision: 12, scale: 2 }).notNull(),
+    currency: varchar('currency', { length: 10 }).default('MMK'),
+    
+    // Status
+    paymentStatus: varchar('payment_status', { length: 50 }).default('pending'), // pending, completed, failed, refunded
+    orderStatus: varchar('order_status', { length: 50 }).default('confirmed'), // confirmed, processing, shipped, delivered, cancelled
+    
+    // Shipping
+    shippingAddress: jsonb('shipping_address'), // { fullName, phone, address, city, state, zipCode }
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  (table) => ({
+    sessionIdx: index('live_purchase_session_id_idx').on(table.sessionId),
+    pinnedProductIdx: index('live_purchase_pinned_product_id_idx').on(table.pinnedProductId),
+    buyerIdx: index('live_purchase_buyer_id_idx').on(table.buyerId),
+    paymentStatusIdx: index('live_purchase_payment_status_idx').on(table.paymentStatus),
+    orderStatusIdx: index('live_purchase_order_status_idx').on(table.orderStatus),
+  })
+);
+
+/**
+ * Stock Snapshots - Track stock changes during live sessions
+ */
+export const stockSnapshots = pgTable(
+  'stock_snapshots',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id').notNull().references(() => liveSessions.id, { onDelete: 'cascade' }),
+    pinnedProductId: uuid('pinned_product_id').notNull().references(() => pinnedProducts.id, { onDelete: 'cascade' }),
+    
+    // Stock tracking
+    previousStock: integer('previous_stock').notNull(),
+    newStock: integer('new_stock').notNull(),
+    changeQuantity: integer('change_quantity').notNull(), // Positive or negative
+    changeReason: varchar('change_reason', { length: 50 }).notNull(), // purchase, restock, adjustment, manual
+    
+    // Related transaction
+    relatedPurchaseId: uuid('related_purchase_id').references(() => liveShoppingPurchases.id, { onDelete: 'set null' }),
+    
+    // Timestamp
+    createdAt: timestamp('created_at').defaultNow(),
+  },
+  (table) => ({
+    sessionIdx: index('stock_snapshot_session_id_idx').on(table.sessionId),
+    pinnedProductIdx: index('stock_snapshot_pinned_product_id_idx').on(table.pinnedProductId),
+    changeReasonIdx: index('stock_snapshot_change_reason_idx').on(table.changeReason),
+  })
+);
+
+/**
+ * Sales Activity Log - Public feed of sales activities during live sessions
+ */
+export const salesActivityLog = pgTable(
+  'sales_activity_log',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id').notNull().references(() => liveSessions.id, { onDelete: 'cascade' }),
+    
+    // Activity type
+    activityType: varchar('activity_type', { length: 50 }).notNull(), // product_pinned, product_unpinned, purchase, stock_updated
+    
+    // Related entities
+    productId: uuid('product_id').references(() => products.id, { onDelete: 'set null' }),
+    pinnedProductId: uuid('pinned_product_id').references(() => pinnedProducts.id, { onDelete: 'set null' }),
+    buyerId: uuid('buyer_id'), // For purchase activities
+    
+    // Display information
+    quantity: integer('quantity'), // For purchase activities
+    amount: decimal('amount', { precision: 12, scale: 2 }), // For purchase activities
+    displayName: varchar('display_name', { length: 255 }), // Product name or buyer name
+    displayImage: text('display_image'), // Product image or buyer avatar
+    
+    // Visibility
+    isPublic: boolean('is_public').default(true), // Whether to show in activity feed
+    isNotifiable: boolean('is_notifiable').default(false), // Whether to send notifications
+    
+    // Additional metadata
+    metadata: jsonb('metadata'), // Flexible field for additional data
+    
+    // Timestamp
+    createdAt: timestamp('created_at').defaultNow(),
+  },
+  (table) => ({
+    sessionIdx: index('activity_session_id_idx').on(table.sessionId),
+    activityTypeIdx: index('activity_type_idx').on(table.activityType),
+    isPublicIdx: index('activity_is_public_idx').on(table.isPublic),
+    createdAtIdx: index('activity_created_at_idx').on(table.createdAt),
+  })
+);
+
+// ============================================================================
+// LIVE SHOPPING RELATIONS
+// ============================================================================
+
+export const pinnedProductsRelations = relations(pinnedProducts, ({ one, many }) => ({
+  session: one(liveSessions, {
+    fields: [pinnedProducts.sessionId],
+    references: [liveSessions.id],
+  }),
+  product: one(products, {
+    fields: [pinnedProducts.productId],
+    references: [products.id],
+  }),
+  purchases: many(liveShoppingPurchases),
+  stockSnapshots: many(stockSnapshots),
+  activityLogs: many(salesActivityLog),
+}));
+
+export const liveShoppingPurchasesRelations = relations(liveShoppingPurchases, ({ one }) => ({
+  session: one(liveSessions, {
+    fields: [liveShoppingPurchases.sessionId],
+    references: [liveSessions.id],
+  }),
+  pinnedProduct: one(pinnedProducts, {
+    fields: [liveShoppingPurchases.pinnedProductId],
+    references: [pinnedProducts.id],
+  }),
+}));
+
+export const stockSnapshotsRelations = relations(stockSnapshots, ({ one }) => ({
+  session: one(liveSessions, {
+    fields: [stockSnapshots.sessionId],
+    references: [liveSessions.id],
+  }),
+  pinnedProduct: one(pinnedProducts, {
+    fields: [stockSnapshots.pinnedProductId],
+    references: [pinnedProducts.id],
+  }),
+  relatedPurchase: one(liveShoppingPurchases, {
+    fields: [stockSnapshots.relatedPurchaseId],
+    references: [liveShoppingPurchases.id],
+  }),
+}));
+
+export const salesActivityLogRelations = relations(salesActivityLog, ({ one }) => ({
+  session: one(liveSessions, {
+    fields: [salesActivityLog.sessionId],
+    references: [liveSessions.id],
+  }),
+  product: one(products, {
+    fields: [salesActivityLog.productId],
+    references: [products.id],
+  }),
+  pinnedProduct: one(pinnedProducts, {
+    fields: [salesActivityLog.pinnedProductId],
+    references: [pinnedProducts.id],
+  }),
+}));
+
+// Update liveSessions relations to include shopping tables
+export const liveSessionsRelations = relations(liveSessions, ({ many }) => ({
+  pinnedProducts: many(pinnedProducts),
+  purchases: many(liveShoppingPurchases),
+  stockSnapshots: many(stockSnapshots),
+  activityLogs: many(salesActivityLog),
+}));
