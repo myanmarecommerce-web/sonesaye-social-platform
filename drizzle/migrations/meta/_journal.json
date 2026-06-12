@@ -29,6 +29,13 @@
       "when": 1781223649555,
       "tag": "20260612002049_first_dracula",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1781225027348,
+      "tag": "20260612004347_chubby_manta",
+      "breakpoints": true
     }
   ]
 }

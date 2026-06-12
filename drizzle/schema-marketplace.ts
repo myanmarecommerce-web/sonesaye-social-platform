@@ -752,10 +752,323 @@ export const salesActivityLogRelations = relations(salesActivityLog, ({ one }) =
   }),
 }));
 
+// ============================================================================
+// CHECKOUT & PAYMENT TABLES (Phase 8-13)
+// ============================================================================
+
+/**
+ * Checkout Sessions - Shopping cart and checkout state
+ */
+export const checkoutSessions = pgTable(
+  'checkout_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id').notNull().references(() => liveSessions.id, { onDelete: 'cascade' }),
+    buyerId: uuid('buyer_id').notNull(),
+    pinnedProductId: uuid('pinned_product_id').notNull().references(() => pinnedProducts.id, { onDelete: 'cascade' }),
+    
+    // Checkout details
+    quantity: integer('quantity').notNull(),
+    variantSelections: jsonb('variant_selections'), // { color: 'red', size: 'large' }
+    totalAmount: decimal('total_amount', { precision: 12, scale: 2 }).notNull(),
+    
+    // Status
+    status: varchar('status', { length: 50 }).default('pending'), // pending, processing, completed, failed, cancelled
+    paymentMethod: varchar('payment_method', { length: 50 }).notNull(), // wallet, card, bank_transfer
+    paymentGateway: varchar('payment_gateway', { length: 100 }), // stripe, paypal, etc
+    paymentIntentId: varchar('payment_intent_id', { length: 255 }),
+    
+    // Biometric
+    biometricUsed: boolean('biometric_used').default(false),
+    
+    // Expiration
+    expiresAt: timestamp('expires_at'),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  (table) => ({
+    sessionIdx: index('checkout_session_id_idx').on(table.sessionId),
+    buyerIdx: index('checkout_buyer_id_idx').on(table.buyerId),
+    statusIdx: index('checkout_status_idx').on(table.status),
+    expiresAtIdx: index('checkout_expires_at_idx').on(table.expiresAt),
+  })
+);
+
+/**
+ * Shipping Addresses - Delivery addresses for orders
+ */
+export const shippingAddresses = pgTable(
+  'shipping_addresses',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    checkoutSessionId: uuid('checkout_session_id').notNull().references(() => checkoutSessions.id, { onDelete: 'cascade' }),
+    
+    // Address details
+    fullName: varchar('full_name', { length: 255 }).notNull(),
+    phone: varchar('phone', { length: 20 }).notNull(),
+    address: text('address').notNull(),
+    city: varchar('city', { length: 100 }).notNull(),
+    state: varchar('state', { length: 100 }).notNull(),
+    zipCode: varchar('zip_code', { length: 20 }).notNull(),
+    country: varchar('country', { length: 100 }).default('MM'),
+    
+    // Settings
+    isDefault: boolean('is_default').default(false),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+  },
+  (table) => ({
+    checkoutIdx: index('shipping_checkout_id_idx').on(table.checkoutSessionId),
+  })
+);
+
+/**
+ * Payment Methods - Saved payment methods for users
+ */
+export const paymentMethods = pgTable(
+  'payment_methods',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    
+    // Method details
+    type: varchar('type', { length: 50 }).notNull(), // wallet, card, bank_transfer
+    isDefault: boolean('is_default').default(false),
+    lastFourDigits: varchar('last_four_digits', { length: 4 }),
+    expiryDate: varchar('expiry_date', { length: 10 }), // MM/YY
+    
+    // Security
+    biometricEnabled: boolean('biometric_enabled').default(false),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  (table) => ({
+    userIdx: index('payment_method_user_id_idx').on(table.userId),
+    typeIdx: index('payment_method_type_idx').on(table.type),
+  })
+);
+
+/**
+ * Order Confirmations - Confirmation records for completed orders
+ */
+export const orderConfirmations = pgTable(
+  'order_confirmations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    checkoutSessionId: uuid('checkout_session_id').notNull().references(() => checkoutSessions.id, { onDelete: 'cascade' }),
+    
+    // Order details
+    orderId: varchar('order_id', { length: 100 }).notNull(),
+    confirmationCode: varchar('confirmation_code', { length: 100 }).notNull().unique(),
+    
+    // Delivery
+    estimatedDelivery: timestamp('estimated_delivery'),
+    trackingNumber: varchar('tracking_number', { length: 100 }),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+  },
+  (table) => ({
+    checkoutIdx: index('confirmation_checkout_id_idx').on(table.checkoutSessionId),
+    confirmationCodeIdx: index('confirmation_code_idx').on(table.confirmationCode),
+  })
+);
+
+/**
+ * Inventory Reservations - Temporary stock holds during checkout
+ */
+export const inventoryReservations = pgTable(
+  'inventory_reservations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    checkoutSessionId: uuid('checkout_session_id').notNull().references(() => checkoutSessions.id, { onDelete: 'cascade' }),
+    pinnedProductId: uuid('pinned_product_id').notNull().references(() => pinnedProducts.id, { onDelete: 'cascade' }),
+    
+    // Reservation details
+    quantity: integer('quantity').notNull(),
+    variantSelections: jsonb('variant_selections'),
+    
+    // Status
+    status: varchar('status', { length: 50 }).default('reserved'), // reserved, released, finalized
+    
+    // Expiration (5-minute timeout)
+    expiresAt: timestamp('expires_at').notNull(),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  (table) => ({
+    checkoutIdx: index('reservation_checkout_id_idx').on(table.checkoutSessionId),
+    pinnedProductIdx: index('reservation_pinned_product_id_idx').on(table.pinnedProductId),
+    statusIdx: index('reservation_status_idx').on(table.status),
+    expiresAtIdx: index('reservation_expires_at_idx').on(table.expiresAt),
+  })
+);
+
+/**
+ * Wallet Accounts - User wallet balances
+ */
+export const walletAccounts = pgTable(
+  'wallet_accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().unique(),
+    
+    // Balance
+    balance: decimal('balance', { precision: 12, scale: 2 }).default('0'),
+    currency: varchar('currency', { length: 10 }).default('MMK'),
+    
+    // Status
+    status: varchar('status', { length: 50 }).default('active'), // active, frozen, closed
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  (table) => ({
+    userIdx: index('wallet_user_id_idx').on(table.userId),
+    statusIdx: index('wallet_status_idx').on(table.status),
+  })
+);
+
+/**
+ * Wallet Transactions - Transaction history for wallets
+ */
+export const walletTransactions = pgTable(
+  'wallet_transactions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    walletId: uuid('wallet_id').notNull().references(() => walletAccounts.id, { onDelete: 'cascade' }),
+    
+    // Transaction details
+    type: varchar('type', { length: 50 }).notNull(), // credit, debit, refund
+    amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
+    balanceBefore: decimal('balance_before', { precision: 12, scale: 2 }).notNull(),
+    balanceAfter: decimal('balance_after', { precision: 12, scale: 2 }).notNull(),
+    
+    // Description
+    description: text('description'),
+    relatedOrderId: varchar('related_order_id', { length: 100 }),
+    
+    // Status
+    status: varchar('status', { length: 50 }).default('completed'), // pending, completed, failed
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+  },
+  (table) => ({
+    walletIdx: index('transaction_wallet_id_idx').on(table.walletId),
+    typeIdx: index('transaction_type_idx').on(table.type),
+    statusIdx: index('transaction_status_idx').on(table.status),
+    createdAtIdx: index('transaction_created_at_idx').on(table.createdAt),
+  })
+);
+
+/**
+ * Payment Transactions - Payment gateway transactions
+ */
+export const paymentTransactions = pgTable(
+  'payment_transactions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    checkoutSessionId: uuid('checkout_session_id').notNull().references(() => checkoutSessions.id, { onDelete: 'cascade' }),
+    
+    // Transaction details
+    gateway: varchar('gateway', { length: 100 }).notNull(), // stripe, paypal, etc
+    gatewayTransactionId: varchar('gateway_transaction_id', { length: 255 }).notNull(),
+    amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
+    currency: varchar('currency', { length: 10 }).default('MMK'),
+    
+    // Status
+    status: varchar('status', { length: 50 }).notNull(), // pending, succeeded, failed, refunded
+    
+    // Response
+    gatewayResponse: jsonb('gateway_response'), // Full response from payment gateway
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  (table) => ({
+    checkoutIdx: index('payment_transaction_checkout_id_idx').on(table.checkoutSessionId),
+    gatewayIdx: index('payment_transaction_gateway_idx').on(table.gateway),
+    statusIdx: index('payment_transaction_status_idx').on(table.status),
+  })
+);
+
+// ============================================================================
+// COMMERCE RELATIONS
+// ============================================================================
+
+export const checkoutSessionsRelations = relations(checkoutSessions, ({ one, many }) => ({
+  session: one(liveSessions, {
+    fields: [checkoutSessions.sessionId],
+    references: [liveSessions.id],
+  }),
+  pinnedProduct: one(pinnedProducts, {
+    fields: [checkoutSessions.pinnedProductId],
+    references: [pinnedProducts.id],
+  }),
+  shippingAddresses: many(shippingAddresses),
+  reservations: many(inventoryReservations),
+  paymentTransactions: many(paymentTransactions),
+  orderConfirmation: one(orderConfirmations),
+}));
+
+export const shippingAddressesRelations = relations(shippingAddresses, ({ one }) => ({
+  checkoutSession: one(checkoutSessions, {
+    fields: [shippingAddresses.checkoutSessionId],
+    references: [checkoutSessions.id],
+  }),
+}));
+
+export const inventoryReservationsRelations = relations(inventoryReservations, ({ one }) => ({
+  checkoutSession: one(checkoutSessions, {
+    fields: [inventoryReservations.checkoutSessionId],
+    references: [checkoutSessions.id],
+  }),
+  pinnedProduct: one(pinnedProducts, {
+    fields: [inventoryReservations.pinnedProductId],
+    references: [pinnedProducts.id],
+  }),
+}));
+
+export const walletAccountsRelations = relations(walletAccounts, ({ many }) => ({
+  transactions: many(walletTransactions),
+}));
+
+export const walletTransactionsRelations = relations(walletTransactions, ({ one }) => ({
+  wallet: one(walletAccounts, {
+    fields: [walletTransactions.walletId],
+    references: [walletAccounts.id],
+  }),
+}));
+
+export const paymentTransactionsRelations = relations(paymentTransactions, ({ one }) => ({
+  checkoutSession: one(checkoutSessions, {
+    fields: [paymentTransactions.checkoutSessionId],
+    references: [checkoutSessions.id],
+  }),
+}));
+
+export const orderConfirmationsRelations = relations(orderConfirmations, ({ one }) => ({
+  checkoutSession: one(checkoutSessions, {
+    fields: [orderConfirmations.checkoutSessionId],
+    references: [checkoutSessions.id],
+  }),
+}));
+
 // Update liveSessions relations to include shopping tables
 export const liveSessionsRelations = relations(liveSessions, ({ many }) => ({
   pinnedProducts: many(pinnedProducts),
   purchases: many(liveShoppingPurchases),
   stockSnapshots: many(stockSnapshots),
   activityLogs: many(salesActivityLog),
+  checkoutSessions: many(checkoutSessions),
 }));
