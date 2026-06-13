@@ -15,6 +15,8 @@ export default defineConfig({
     "./drizzle/schema-groups.ts",
     "./drizzle/schema-stories.ts",
     "./drizzle/schema-business.ts",
+    "./drizzle/schema-ai-assistant.ts",
+    "./drizzle/schema-ai-search.ts",
   ],
   out: "./drizzle/migrations",
   dialect: "postgresql",

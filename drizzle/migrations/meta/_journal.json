@@ -36,6 +36,20 @@
       "when": 1781225027348,
       "tag": "20260612004347_chubby_manta",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1781311937711,
+      "tag": "20260613005217_silent_barracuda",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1781312242540,
+      "tag": "20260613005722_blue_meteorite",
+      "breakpoints": true
     }
   ]
 }
