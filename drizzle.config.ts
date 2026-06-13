@@ -13,6 +13,7 @@ export default defineConfig({
     './drizzle/schema-ai-search.ts',
     './drizzle/schema-business-suite.ts',
     './drizzle/schema-creator-economy.ts',
+    './drizzle/schema-beta-program.ts',
   ],
   out: "./drizzle/migrations",
   dialect: "postgresql",
