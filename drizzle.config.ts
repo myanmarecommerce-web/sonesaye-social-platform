@@ -7,16 +7,11 @@ if (!connectionString) {
 
 export default defineConfig({
   schema: [
-    "./drizzle/schema.ts",
-    "./drizzle/schema-feed.ts",
-    "./drizzle/schema-reels.ts",
-    "./drizzle/schema-chat.ts",
-    "./drizzle/schema-marketplace.ts",
-    "./drizzle/schema-groups.ts",
-    "./drizzle/schema-stories.ts",
-    "./drizzle/schema-business.ts",
-    "./drizzle/schema-ai-assistant.ts",
-    "./drizzle/schema-ai-search.ts",
+    './drizzle/schema.ts',
+    './drizzle/schema-marketplace.ts',
+    './drizzle/schema-ai-assistant.ts',
+    './drizzle/schema-ai-search.ts',
+    './drizzle/schema-business-suite.ts',
   ],
   out: "./drizzle/migrations",
   dialect: "postgresql",
