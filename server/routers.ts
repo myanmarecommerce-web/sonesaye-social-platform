@@ -27,6 +27,7 @@ import { checkoutRouter } from "./routers/checkout.router";
 import { adminOrdersRouter } from "./routers/admin-orders.router";
 import { askSoneSayeRouter } from "./routers/ask-sonesaye.router";
 import { businessSuiteRouter } from "./routers/business-suite.router";
+import { creatorEconomyRouter } from "./routers/creator-economy.router";
 
 export const appRouter = router({
   auth: router({
@@ -50,6 +51,7 @@ export const appRouter = router({
   adminOrders: adminOrdersRouter,
   askSoneSaye: askSoneSayeRouter,
   business: businessSuiteRouter,
+  creatorEconomy: creatorEconomyRouter,
 
   // User Profile
   user: router({
