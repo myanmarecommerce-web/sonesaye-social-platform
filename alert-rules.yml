@@ -1,0 +1,160 @@
+groups:
+  - name: application_alerts
+    interval: 30s
+    rules:
+      # High error rate
+      - alert: HighErrorRate
+        expr: |
+          (rate(http_errors_total[5m]) / rate(http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+
+      # High response time
+      - alert: HighResponseTime
+        expr: |
+          histogram_quantile(0.95, rate(http_request_duration_ms_bucket[5m])) > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time detected"
+          description: "P95 response time is {{ $value }}ms on {{ $labels.instance }}"
+
+      # High memory usage
+      - alert: HighMemoryUsage
+        expr: |
+          (nodejs_heap_size_used_bytes / nodejs_heap_size_total_bytes) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage detected"
+          description: "Heap usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+
+      # Database connection issues
+      - alert: DatabaseConnectionError
+        expr: |
+          increase(database_connection_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database connection errors detected"
+          description: "{{ $value }} connection errors in the last 5 minutes"
+
+      # Redis connection issues
+      - alert: RedisConnectionError
+        expr: |
+          increase(redis_connection_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis connection errors detected"
+          description: "{{ $value }} connection errors in the last 5 minutes"
+
+      # High queue depth
+      - alert: HighQueueDepth
+        expr: |
+          queue_depth > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High queue depth detected"
+          description: "Queue depth is {{ $value }} jobs on {{ $labels.queue }}"
+
+      # Payment processing failures
+      - alert: PaymentProcessingFailure
+        expr: |
+          (rate(payment_failures_total[5m]) / rate(payment_attempts_total[5m])) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High payment failure rate"
+          description: "Payment failure rate is {{ $value | humanizePercentage }}"
+
+      # Inventory sync delays
+      - alert: InventorySyncDelay
+        expr: |
+          inventory_sync_delay_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Inventory sync delay detected"
+          description: "Inventory sync is delayed by {{ $value }}s"
+
+      # Live shopping session issues
+      - alert: LiveShoppingSessionError
+        expr: |
+          increase(live_shopping_session_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Live shopping session errors detected"
+          description: "{{ $value }} session errors in the last 5 minutes"
+
+      # WebSocket connection issues
+      - alert: WebSocketConnectionError
+        expr: |
+          increase(websocket_connection_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WebSocket connection errors detected"
+          description: "{{ $value }} connection errors in the last 5 minutes"
+
+  - name: infrastructure_alerts
+    interval: 30s
+    rules:
+      # Container restart
+      - alert: ContainerRestart
+        expr: |
+          rate(container_last_seen{state="restarting"}[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container restart detected"
+          description: "Container {{ $labels.container }} is restarting"
+
+      # Disk space low
+      - alert: DiskSpaceLow
+        expr: |
+          (node_filesystem_avail_bytes / node_filesystem_size_bytes) < 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space detected"
+          description: "Disk {{ $labels.device }} has {{ $value | humanizePercentage }} free space"
+
+      # CPU high
+      - alert: HighCPUUsage
+        expr: |
+          rate(node_cpu_seconds_total[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value | humanizePercentage }}"
+
+      # Network errors
+      - alert: NetworkErrors
+        expr: |
+          increase(node_network_transmit_errs_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Network errors detected"
+          description: "{{ $value }} network errors on {{ $labels.device }}"
