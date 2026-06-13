@@ -14,6 +14,7 @@ export default defineConfig({
     './drizzle/schema-business-suite.ts',
     './drizzle/schema-creator-economy.ts',
     './drizzle/schema-beta-program.ts',
+    './drizzle/schema-growth.ts',
   ],
   out: "./drizzle/migrations",
   dialect: "postgresql",
