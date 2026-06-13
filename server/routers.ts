@@ -26,6 +26,7 @@ import { liveShoppingOverlayRouter } from "./routers/live-shopping-overlay.route
 import { checkoutRouter } from "./routers/checkout.router";
 import { adminOrdersRouter } from "./routers/admin-orders.router";
 import { askSoneSayeRouter } from "./routers/ask-sonesaye.router";
+import { businessSuiteRouter } from "./routers/business-suite.router";
 
 export const appRouter = router({
   auth: router({
@@ -48,6 +49,7 @@ export const appRouter = router({
   checkout: checkoutRouter,
   adminOrders: adminOrdersRouter,
   askSoneSaye: askSoneSayeRouter,
+  business: businessSuiteRouter,
 
   // User Profile
   user: router({
