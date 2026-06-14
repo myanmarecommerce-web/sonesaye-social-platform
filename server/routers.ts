@@ -29,6 +29,7 @@ import { askSoneSayeRouter } from "./routers/ask-sonesaye.router";
 import { businessSuiteRouter } from "./routers/business-suite.router";
 import { creatorEconomyRouter } from "./routers/creator-economy.router";
 import { betaProgramRouter } from "./routers/beta-program.router";
+import { growthRetentionRouter } from "./routers/growth-retention.router";
 
 export const appRouter = router({
   auth: router({
@@ -54,6 +55,7 @@ export const appRouter = router({
   business: businessSuiteRouter,
   creatorEconomy: creatorEconomyRouter,
   betaProgram: betaProgramRouter,
+  growthRetention: growthRetentionRouter,
 
   // User Profile
   user: router({
