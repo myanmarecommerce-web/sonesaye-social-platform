@@ -30,6 +30,8 @@ import { businessSuiteRouter } from "./routers/business-suite.router";
 import { creatorEconomyRouter } from "./routers/creator-economy.router";
 import { betaProgramRouter } from "./routers/beta-program.router";
 import { growthRetentionRouter } from "./routers/growth-retention.router";
+import { performanceOptimizationRouter } from "./routers/performance-optimization.router";
+import { aiAssistantEvolutionRouter } from "./routers/ai-assistant-evolution.router";
 
 export const appRouter = router({
   auth: router({
@@ -56,6 +58,8 @@ export const appRouter = router({
   creatorEconomy: creatorEconomyRouter,
   betaProgram: betaProgramRouter,
   growthRetention: growthRetentionRouter,
+  performanceOptimization: performanceOptimizationRouter,
+  aiAssistantEvolution: aiAssistantEvolutionRouter,
 
   // User Profile
   user: router({
