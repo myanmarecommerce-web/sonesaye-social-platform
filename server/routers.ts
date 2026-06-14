@@ -32,6 +32,10 @@ import { betaProgramRouter } from "./routers/beta-program.router";
 import { growthRetentionRouter } from "./routers/growth-retention.router";
 import { performanceOptimizationRouter } from "./routers/performance-optimization.router";
 import { aiAssistantEvolutionRouter } from "./routers/ai-assistant-evolution.router";
+import { liveShoppingOptimizationRouter } from "./routers/live-shopping-optimization.router";
+import { platformGovernanceRouter } from "./routers/platform-governance.router";
+import { scalabilityValidationRouter } from "./routers/scalability-validation.router";
+import { phase21ReportingRouter } from "./routers/phase21-reporting.router";
 
 export const appRouter = router({
   auth: router({
@@ -60,6 +64,10 @@ export const appRouter = router({
   growthRetention: growthRetentionRouter,
   performanceOptimization: performanceOptimizationRouter,
   aiAssistantEvolution: aiAssistantEvolutionRouter,
+  liveShoppingOptimization: liveShoppingOptimizationRouter,
+  platformGovernance: platformGovernanceRouter,
+  scalabilityValidation: scalabilityValidationRouter,
+  phase21Reporting: phase21ReportingRouter,
 
   // User Profile
   user: router({
