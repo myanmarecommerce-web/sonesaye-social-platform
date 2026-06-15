@@ -131,9 +131,9 @@ export class GrowthRetentionService {
       .where(eq(retentionMetrics.retentionCohort, cohort));
 
     const total = metrics.length;
-    const d1 = metrics.filter((m) => m.d1Retained).length;
-    const d7 = metrics.filter((m) => m.d7Retained).length;
-    const d30 = metrics.filter((m) => m.d30Retained).length;
+    const d1 = metrics.filter((m: any) => m.d1Retained).length;
+    const d7 = metrics.filter((m: any) => m.d7Retained).length;
+    const d30 = metrics.filter((m: any) => m.d30Retained).length;
 
     return {
       cohort,
@@ -307,12 +307,12 @@ export class GrowthRetentionService {
         )
       );
 
-    const responseTimes = metrics.map((m) => m.responseTime).sort((a, b) => a - b);
+    const responseTimes = metrics.map((m: any) => m.responseTime).sort((a: number, b: number) => a - b);
     const p50 = responseTimes[Math.floor(responseTimes.length * 0.5)];
     const p95 = responseTimes[Math.floor(responseTimes.length * 0.95)];
     const p99 = responseTimes[Math.floor(responseTimes.length * 0.99)];
-    const avg = responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length;
-    const errorRate = (metrics.filter((m) => m.statusCode >= 400).length / metrics.length) * 100;
+    const avg = responseTimes.reduce((a: number, b: number) => a + b, 0) / responseTimes.length;
+    const errorRate = (metrics.filter((m: any) => m.statusCode >= 400).length / metrics.length) * 100;
 
     return {
       type,
@@ -524,11 +524,11 @@ export class GrowthRetentionService {
 
     const stats = {
       totalSessions: sessions.length,
-      totalViewers: sessions.reduce((sum, s) => sum + s.totalViewers, 0),
-      totalPurchases: sessions.reduce((sum, s) => sum + s.totalPurchases, 0),
-      totalRevenue: sessions.reduce((sum, s) => sum + s.totalRevenue, 0),
-      avgConversionRate: sessions.length > 0 ? sessions.reduce((sum, s) => sum + s.conversionRate, 0) / sessions.length : 0,
-      avgOrderValue: sessions.length > 0 ? sessions.reduce((sum, s) => sum + s.avgOrderValue, 0) / sessions.length : 0,
+      totalViewers: sessions.reduce((sum: number, s: any) => sum + s.totalViewers, 0),
+      totalPurchases: sessions.reduce((sum: number, s: any) => sum + s.totalPurchases, 0),
+      totalRevenue: sessions.reduce((sum: number, s: any) => sum + s.totalRevenue, 0),
+      avgConversionRate: sessions.length > 0 ? sessions.reduce((sum: number, s: any) => sum + s.conversionRate, 0) / sessions.length : 0,
+      avgOrderValue: sessions.length > 0 ? sessions.reduce((sum: number, s: any) => sum + s.avgOrderValue, 0) / sessions.length : 0,
     };
 
     return stats;

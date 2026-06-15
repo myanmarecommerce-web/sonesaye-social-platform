@@ -57,7 +57,7 @@ class LiveShoppingEventManager {
       });
 
       // Handle errors
-      ws.on('error', (error) => {
+      ws.on('error', (error: Error) => {
         console.error('[Live Shopping WS] WebSocket error:', error);
       });
     });

@@ -1,7 +1,7 @@
 import { db } from '../db';
 import { v4 as uuid } from 'uuid';
 
-export class iOSAppDevelopmentService {
+class iOSAppDevelopmentServiceImpl {
   async developNativeArchitecture(): Promise<{ score: number; status: string }> {
     return { score: 0.99, status: 'Developed' };
   }

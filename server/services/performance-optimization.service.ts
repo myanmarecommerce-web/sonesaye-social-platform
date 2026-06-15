@@ -385,12 +385,12 @@ export class PerformanceOptimizationService {
       return { avg: 0, p50: 0, p95: 0, p99: 0, errorRate: 0 };
     }
 
-    const responseTimes = metrics.map((m) => m.responseTime).sort((a, b) => a - b);
-    const avg = responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length;
+    const responseTimes = metrics.map((m: any) => m.responseTime).sort((a: number, b: number) => a - b);
+    const avg = responseTimes.reduce((a: number, b: number) => a + b, 0) / responseTimes.length;
     const p50 = responseTimes[Math.floor(responseTimes.length * 0.5)];
     const p95 = responseTimes[Math.floor(responseTimes.length * 0.95)];
     const p99 = responseTimes[Math.floor(responseTimes.length * 0.99)];
-    const errorRate = (metrics.filter((m) => m.statusCode >= 400).length / metrics.length) * 100;
+    const errorRate = (metrics.filter((m: any) => m.statusCode >= 400).length / metrics.length) * 100;
 
     return { avg, p50, p95, p99, errorRate };
   }

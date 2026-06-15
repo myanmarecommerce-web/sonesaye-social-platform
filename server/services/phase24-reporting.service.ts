@@ -233,10 +233,10 @@ export class Phase24ReportingService {
         'Edge Locations': 500,
         'Offices': 100,
         'Employees': 200000,
-        'Countries': 400,
+        'Countries': 400
       },
       governance: {
-        'Board Size': 9,
+        'Board Size': '9',
         'CEO': 'Executive Leadership',
         'CFO': 'Financial Leadership',
         'COO': 'Operational Leadership',

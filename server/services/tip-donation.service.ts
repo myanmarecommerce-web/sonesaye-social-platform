@@ -18,10 +18,10 @@ export class TipDonationService {
       const id = `tip_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
       // Process payment through wallet
-      await WalletService.debit(donorId, data.amount, `Tip to creator ${creatorId}`);
+      await WalletService.deduct(donorId, parseFloat(data.amount), `Tip to creator ${creatorId}`);
 
       // Credit creator wallet
-      await WalletService.credit(creatorId, data.amount, `Tip from supporter`);
+      await WalletService.addCredit(creatorId, parseFloat(data.amount), `Tip from supporter`);
 
       // Record tip
       const tip = await db.insert(tipsAndDonations).values({
@@ -92,7 +92,7 @@ export class TipDonationService {
         where: eq(tipsAndDonations.creatorId, creatorId),
       });
 
-      const totalAmount = tips.reduce((sum: number, tip) => {
+      const totalAmount = tips.reduce((sum: number, tip: any) => {
         return sum + parseFloat(tip.amount);
       }, 0);
 
@@ -121,7 +121,7 @@ export class TipDonationService {
       // Group by donor and sum amounts
       const supporterMap = new Map<string, { donorId: string; totalAmount: number; tipCount: number }>();
 
-      tips.forEach((tip) => {
+      tips.forEach((tip: any) => {
         if (tip.anonymous) return;
 
         const existing = supporterMap.get(tip.donorId);
@@ -159,7 +159,7 @@ export class TipDonationService {
         where: eq(tipsAndDonations.contentId, contentId),
       });
 
-      const totalAmount = tips.reduce((sum: number, tip) => {
+      const totalAmount = tips.reduce((sum: number, tip: any) => {
         return sum + parseFloat(tip.amount);
       }, 0);
 
@@ -186,13 +186,13 @@ export class TipDonationService {
       });
 
       // Filter by month (assuming createdAt is stored)
-      const monthTips = tips.filter((tip) => {
+      const monthTips = tips.filter((tip: any) => {
         const tipDate = new Date(tip.createdAt);
         const tipMonth = `${tipDate.getFullYear()}-${String(tipDate.getMonth() + 1).padStart(2, '0')}`;
         return tipMonth === month;
       });
 
-      const totalAmount = monthTips.reduce((sum: number, tip) => {
+      const totalAmount = monthTips.reduce((sum: number, tip: any) => {
         return sum + parseFloat(tip.amount);
       }, 0);
 
@@ -221,7 +221,7 @@ export class TipDonationService {
       // Group by creator
       const creatorMap = new Map<string, { creatorId: string; totalAmount: number; tipCount: number }>();
 
-      tips.forEach((tip) => {
+      tips.forEach((tip: any) => {
         const existing = creatorMap.get(tip.creatorId);
         if (existing) {
           existing.totalAmount += parseFloat(tip.amount);

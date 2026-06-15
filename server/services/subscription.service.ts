@@ -249,7 +249,7 @@ export class SubscriptionService {
         ),
       });
 
-      const totalRevenue = subscriptions.reduce((sum, sub) => {
+      const totalRevenue = subscriptions.reduce((sum: number, sub: any) => {
         return sum + parseFloat(sub.price);
       }, 0);
 
