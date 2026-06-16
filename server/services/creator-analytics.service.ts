@@ -82,7 +82,7 @@ export class CreatorAnalyticsService {
       });
 
       // Filter by date range
-      const filtered = analytics.filter((a) => {
+      const filtered = analytics.filter((a: any) => {
         return a.date >= startDate && a.date <= endDate;
       });
 
@@ -104,21 +104,21 @@ export class CreatorAnalyticsService {
         where: eq(creatorAnalytics.creatorId, creatorId),
       });
 
-      const monthAnalytics = analytics.filter((a) => a.date.startsWith(month));
+      const monthAnalytics = analytics.filter((a: any) => a.date.startsWith(month));
 
       if (monthAnalytics.length === 0) {
         return null;
       }
 
-      const totalViews = monthAnalytics.reduce((sum: number, a) => sum + a.totalViews, 0);
-      const totalEngagements = monthAnalytics.reduce((sum: number, a) => sum + a.totalEngagements, 0);
-      const totalComments = monthAnalytics.reduce((sum: number, a) => sum + a.totalComments, 0);
-      const totalShares = monthAnalytics.reduce((sum: number, a) => sum + a.totalShares, 0);
-      const totalLikes = monthAnalytics.reduce((sum: number, a) => sum + a.totalLikes, 0);
-      const totalImpressions = monthAnalytics.reduce((sum: number, a) => sum + a.impressions, 0);
-      const totalClicks = monthAnalytics.reduce((sum: number, a) => sum + a.clicks, 0);
-      const totalConversions = monthAnalytics.reduce((sum: number, a) => sum + a.conversions, 0);
-      const totalRevenue = monthAnalytics.reduce((sum: number, a) => sum + parseFloat(a.revenue), 0);
+      const totalViews = monthAnalytics.reduce((sum: number, a: any) => sum + a.totalViews, 0);
+      const totalEngagements = monthAnalytics.reduce((sum: number, a: any) => sum + a.totalEngagements, 0);
+      const totalComments = monthAnalytics.reduce((sum: number, a: any) => sum + a.totalComments, 0);
+      const totalShares = monthAnalytics.reduce((sum: number, a: any) => sum + a.totalShares, 0);
+      const totalLikes = monthAnalytics.reduce((sum: number, a: any) => sum + a.totalLikes, 0);
+      const totalImpressions = monthAnalytics.reduce((sum: number, a: any) => sum + a.impressions, 0);
+      const totalClicks = monthAnalytics.reduce((sum: number, a: any) => sum + a.clicks, 0);
+      const totalConversions = monthAnalytics.reduce((sum: number, a: any) => sum + a.conversions, 0);
+      const totalRevenue = monthAnalytics.reduce((sum: number, a: any) => sum + parseFloat(a.revenue), 0);
 
       const avgEngagementRate = (totalEngagements / totalViews * 100).toFixed(2);
 
@@ -158,8 +158,8 @@ export class CreatorAnalyticsService {
         return null;
       }
 
-      const totalNewFollowers = monthAnalytics.reduce((sum: number, a) => sum + a.newFollowers, 0);
-      const totalUnfollows = monthAnalytics.reduce((sum: number, a) => sum + a.unfollows, 0);
+      const totalNewFollowers = monthAnalytics.reduce((sum: number, a: any) => sum + a.newFollowers, 0);
+      const totalUnfollows = monthAnalytics.reduce((sum: number, a: any) => sum + a.unfollows, 0);
       const netGrowth = totalNewFollowers - totalUnfollows;
 
       return {
@@ -191,15 +191,15 @@ export class CreatorAnalyticsService {
         return null;
       }
 
-      const totalEngagements = monthAnalytics.reduce((sum: number, a) => sum + a.totalEngagements, 0);
-      const totalViews = monthAnalytics.reduce((sum: number, a) => sum + a.totalViews, 0);
+      const totalEngagements = monthAnalytics.reduce((sum: number, a: any) => sum + a.totalEngagements, 0);
+      const totalViews = monthAnalytics.reduce((sum: number, a: any) => sum + a.totalViews, 0);
       const avgEngagementRate = (totalEngagements / totalViews * 100).toFixed(2);
 
       const engagement = {
         totalEngagements,
-        totalComments: monthAnalytics.reduce((sum: number, a) => sum + a.totalComments, 0),
-        totalShares: monthAnalytics.reduce((sum: number, a) => sum + a.totalShares, 0),
-        totalLikes: monthAnalytics.reduce((sum: number, a) => sum + a.totalLikes, 0),
+        totalComments: monthAnalytics.reduce((sum: number, a: any) => sum + a.totalComments, 0),
+        totalShares: monthAnalytics.reduce((sum: number, a: any) => sum + a.totalShares, 0),
+        totalLikes: monthAnalytics.reduce((sum: number, a: any) => sum + a.totalLikes, 0),
         averageEngagementRate: avgEngagementRate,
       };
 
@@ -221,22 +221,22 @@ export class CreatorAnalyticsService {
         where: eq(creatorAnalytics.creatorId, creatorId),
       });
 
-      const monthAnalytics = analytics.filter((a) => a.date.startsWith(month));
+      const monthAnalytics = analytics.filter((a: any) => a.date.startsWith(month));
 
       if (monthAnalytics.length === 0) {
         return null;
       }
 
-      const totalClicks = monthAnalytics.reduce((sum: number, a) => sum + a.clicks, 0);
-      const totalConversions = monthAnalytics.reduce((sum: number, a) => sum + a.conversions, 0);
+      const totalClicks = monthAnalytics.reduce((sum: number, a: any) => sum + a.clicks, 0);
+      const totalConversions = monthAnalytics.reduce((sum: number, a: any) => sum + a.conversions, 0);
       const conversionRate = totalClicks > 0 ? ((totalConversions / totalClicks) * 100).toFixed(2) : '0';
 
       return {
         totalClicks,
         totalConversions,
         conversionRate,
-        totalImpressions: monthAnalytics.reduce((sum: number, a) => sum + a.impressions, 0),
-        ctr: ((totalClicks / monthAnalytics.reduce((sum: number, a) => sum + a.impressions, 0)) * 100).toFixed(2),
+        totalImpressions: monthAnalytics.reduce((sum: number, a: any) => sum + a.impressions, 0),
+        ctr: ((totalClicks / monthAnalytics.reduce((sum: number, a: any) => sum + a.impressions, 0)) * 100).toFixed(2),
       };
     } catch (error) {
       throw new TRPCError({
@@ -255,13 +255,13 @@ export class CreatorAnalyticsService {
         where: eq(creatorAnalytics.creatorId, creatorId),
       });
 
-      const monthAnalytics = analytics.filter((a) => a.date.startsWith(month));
+      const monthAnalytics = analytics.filter((a: any) => a.date.startsWith(month));
 
       if (monthAnalytics.length === 0) {
         return null;
       }
 
-      const totalRevenue = monthAnalytics.reduce((sum: number, a) => sum + parseFloat(a.revenue), 0);
+      const totalRevenue = monthAnalytics.reduce((sum: number, a: any) => sum + parseFloat(a.revenue), 0);
       const avgDailyRevenue = (totalRevenue / monthAnalytics.length).toFixed(2);
 
       return {
@@ -286,10 +286,10 @@ export class CreatorAnalyticsService {
         where: eq(creatorAnalytics.creatorId, creatorId),
       });
 
-      const monthAnalytics = analytics.filter((a) => a.date.startsWith(month));
+      const monthAnalytics = analytics.filter((a: any) => a.date.startsWith(month));
 
       const topDays = monthAnalytics
-        .sort((a, b) => parseFloat(b.revenue) - parseFloat(a.revenue))
+        .sort((a: any, b: any) => parseFloat(b.revenue) - parseFloat(a.revenue))
         .slice(0, limit);
 
       return topDays;

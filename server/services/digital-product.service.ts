@@ -194,7 +194,7 @@ export class DigitalProductService {
       const products = await db.query.digitalProducts.findMany({
         where: eq(digitalProducts.active, true),
         limit,
-        orderBy: (products) => [products.sales],
+        orderBy: (products: any) => [products.sales],
       });
 
       return products;

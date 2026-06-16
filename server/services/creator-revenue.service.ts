@@ -250,13 +250,13 @@ export class CreatorRevenueService {
         where: eq(creatorRevenue.creatorId, creatorId),
       });
 
-      const yearRecords = records.filter((r) => r.month.startsWith(year));
+      const yearRecords = records.filter((r: any) => r.month.startsWith(year));
 
-      const totalRevenue = yearRecords.reduce((sum: number, r) => {
+      const totalRevenue = yearRecords.reduce((sum: number, r: any) => {
         return sum + parseFloat(r.totalRevenue);
       }, 0);
 
-      const netRevenue = yearRecords.reduce((sum: number, r) => {
+      const netRevenue = yearRecords.reduce((sum: number, r: any) => {
         return sum + parseFloat(r.netRevenue);
       }, 0);
 

@@ -103,7 +103,7 @@ export function GrowthRetentionDashboard() {
     : [];
 
   const creatorMetricsData: CreatorMetrics[] = creatorTrendQuery.data?.trend
-    ? creatorTrendQuery.data.trend.map((m) => ({
+    ? creatorTrendQuery.data.trend.map((m: any) => ({
         date: m.date,
         followers: m.followers,
         engagement: m.engagementRate,

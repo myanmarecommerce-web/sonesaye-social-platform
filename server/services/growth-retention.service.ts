@@ -81,8 +81,8 @@ export class GrowthRetentionService {
       conversions,
       stats: {
         totalReferrals: conversions.length,
-        successfulReferrals: conversions.filter((c) => c.status === 'completed').length,
-        totalRewards: conversions.reduce((sum, c) => sum + (c.rewardAmount || 0), 0),
+        successfulReferrals: conversions.filter((c: any) => c.status === 'completed').length,
+        totalRewards: conversions.reduce((sum: number, c: any) => sum + (c.rewardAmount || 0), 0),
       },
     };
   }

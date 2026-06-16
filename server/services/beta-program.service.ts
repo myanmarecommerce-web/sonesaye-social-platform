@@ -159,7 +159,7 @@ export class BetaProgramService {
       offset,
       orderBy: desc(betaFeedback.createdAt),
     });
-    return feedback.map(f => ({
+    return feedback.map((f: any) => ({
       ...f,
       attachments: f.attachments ? JSON.parse(f.attachments) : [],
     }));
@@ -484,11 +484,11 @@ export class BetaProgramService {
     const surveys = await db.query.betaSurveys.findMany();
 
     const avgSatisfaction = surveys.length > 0
-      ? surveys.reduce((sum, s) => sum + (s.overallSatisfaction || 0), 0) / surveys.length
+      ? surveys.reduce((sum: number, s: any) => sum + (s.overallSatisfaction || 0), 0) / surveys.length
       : 0;
 
     const nps = surveys.length > 0
-      ? surveys.reduce((sum, s) => sum + (s.recommendationLikelihood || 0), 0) / surveys.length
+      ? surveys.reduce((sum: number, s: any) => sum + (s.recommendationLikelihood || 0), 0) / surveys.length
       : 0;
 
     return {

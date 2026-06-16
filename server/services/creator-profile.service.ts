@@ -297,7 +297,7 @@ export class CreatorProfileService {
           eq(creatorProfiles.verificationBadge, true)
         ),
         limit,
-        orderBy: (creators) => [
+        orderBy: (creators: any) => [
           // Order by engagement rate descending
           creators.engagementRate,
         ],

@@ -150,19 +150,19 @@ export class AffiliateService {
         where: eq(affiliateConversions.creatorId, creatorId),
       });
 
-      const totalEarnings = conversions.reduce((sum: number, conv) => {
+      const totalEarnings = conversions.reduce((sum: number, conv: any) => {
         return sum + parseFloat(conv.commission);
       }, 0);
 
       const pendingEarnings = conversions
-        .filter((conv) => conv.status === 'pending')
-        .reduce((sum: number, conv) => {
+        .filter((conv: any) => conv.status === 'pending')
+        .reduce((sum: number, conv: any) => {
           return sum + parseFloat(conv.commission);
         }, 0);
 
       const completedEarnings = conversions
-        .filter((conv) => conv.status === 'completed')
-        .reduce((sum: number, conv) => {
+        .filter((conv: any) => conv.status === 'completed')
+        .reduce((sum: number, conv: any) => {
           return sum + parseFloat(conv.commission);
         }, 0);
 
@@ -264,7 +264,7 @@ export class AffiliateService {
       // Group by creator
       const affiliateMap = new Map<string, { creatorId: string; totalEarnings: number; conversionCount: number }>();
 
-      conversions.forEach((conv) => {
+      conversions.forEach((conv: any) => {
         const existing = affiliateMap.get(conv.creatorId);
         if (existing) {
           existing.totalEarnings += parseFloat(conv.commission);

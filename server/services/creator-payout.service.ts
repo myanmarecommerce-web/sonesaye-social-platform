@@ -199,21 +199,21 @@ export class CreatorPayoutService {
         where: eq(creatorPayouts.creatorId, creatorId),
       });
 
-      const totalPayouts = payouts.reduce((sum: number, p) => {
+      const totalPayouts = payouts.reduce((sum: number, p: any) => {
         if (p.status === 'completed') {
           return sum + parseFloat(p.amount);
         }
         return sum;
       }, 0);
 
-      const pendingPayouts = payouts.reduce((sum: number, p) => {
+      const pendingPayouts = payouts.reduce((sum: number, p: any) => {
         if (p.status === 'pending' || p.status === 'processing') {
           return sum + parseFloat(p.amount);
         }
         return sum;
       }, 0);
 
-      const failedPayouts = payouts.reduce((sum: number, p) => {
+      const failedPayouts = payouts.reduce((sum: number, p: any) => {
         if (p.status === 'failed' || p.status === 'cancelled') {
           return sum + parseFloat(p.amount);
         }
