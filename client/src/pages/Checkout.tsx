@@ -25,7 +25,7 @@ interface CheckoutState {
     address: string;
     city: string;
     state: string;
-    postalCode: string;
+    zipCode: string;
   };
   paymentMethod?: 'wallet' | 'card' | 'bank_transfer';
 }

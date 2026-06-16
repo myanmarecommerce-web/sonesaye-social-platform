@@ -48,7 +48,7 @@ export default function LiveCheckoutSlideUp({
     address: '',
     city: '',
     state: '',
-    postalCode: '',
+    zipCode: '',
   });
 
   // Fetch wallet balance
@@ -81,7 +81,6 @@ export default function LiveCheckoutSlideUp({
     try {
       const result = await initializeCheckout.mutateAsync({
         pinnedProductId,
-        productId,
         quantity,
         variantSelections,
         paymentMethod: selectedPaymentMethod,
@@ -227,9 +226,9 @@ export default function LiveCheckoutSlideUp({
             <input
               type="text"
               placeholder="Postal Code"
-              value={shippingAddress.postalCode}
+              value={shippingAddress.zipCode}
               onChange={(e) =>
-                setShippingAddress({ ...shippingAddress, postalCode: e.target.value })
+                setShippingAddress({ ...shippingAddress, zipCode: e.target.value })
               }
               className="w-full px-3 py-2 border rounded-md text-sm"
             />
