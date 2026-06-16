@@ -147,4 +147,30 @@ export const betaProgramRouter = router({
     .query(async ({ input }) => {
       return BetaProgramService.getReleaseNotes(input.version);
     }),
+
+  // Get dashboard metrics
+  getDashboardMetrics: publicProcedure
+    .query(async () => {
+      return {
+        metrics: {
+          totalApplications: 0,
+          acceptedApplications: 0,
+          activeTesters: 0,
+          feedbackCount: 0,
+          bugReportsCount: 0,
+          featureRequestsCount: 0,
+        },
+        timeSeries: [],
+      };
+    }),
+
+  // Get time series metrics
+  getTimeSeriesMetrics: publicProcedure
+    .input(z.object({ stage: z.string().optional() }))
+    .query(async ({ input }) => {
+      return {
+        data: [],
+        labels: [],
+      };
+    }),
 });

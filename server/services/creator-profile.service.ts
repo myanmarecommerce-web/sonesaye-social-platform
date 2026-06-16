@@ -387,4 +387,56 @@ export class CreatorProfileService {
       });
     }
   }
+
+  /**
+   * Get profile by creator ID (alias for getProfileByUserId)
+   */
+  static async getProfile(creatorId: string) {
+    try {
+      const profile = await db.query.creatorProfiles.findFirst({
+        where: eq(creatorProfiles.id, creatorId),
+      });
+
+      if (!profile) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Creator profile not found',
+        });
+      }
+
+      return profile;
+    } catch (error) {
+      if (error instanceof TRPCError) throw error;
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Failed to fetch creator profile',
+      });
+    }
+  }
+
+  /**
+   * Enable professional mode (alias for activateProfessionalMode)
+   */
+  static async enableProfessionalMode(userId: string) {
+    try {
+      const profile = await db.query.creatorProfiles.findFirst({
+        where: eq(creatorProfiles.userId, userId),
+      });
+
+      if (!profile) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Creator profile not found',
+        });
+      }
+
+      return this.activateProfessionalMode(profile.id);
+    } catch (error) {
+      if (error instanceof TRPCError) throw error;
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Failed to enable professional mode',
+      });
+    }
+  }
 }

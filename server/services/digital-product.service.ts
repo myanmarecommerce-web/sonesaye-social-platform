@@ -257,4 +257,51 @@ export class DigitalProductService {
       });
     }
   }
+
+  /**
+   * Get all products (alias for getProductsByCreator)
+   */
+  static async getProducts(creatorId: string, limit: number = 20, offset: number = 0) {
+    return this.getProductsByCreator(creatorId, limit, offset);
+  }
+
+  /**
+   * Purchase digital product
+   */
+  static async purchaseProduct(userId: string, productId: string) {
+    try {
+      const product = await db.query.digitalProducts.findFirst({
+        where: eq(digitalProducts.id, productId),
+      });
+
+      if (!product) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Digital product not found',
+        });
+      }
+
+      // Update product sales
+      const updated = await db.update(digitalProducts)
+        .set({
+          sales: (product.sales || 0) + 1,
+          updatedAt: new Date(),
+        })
+        .where(eq(digitalProducts.id, productId))
+        .returning();
+
+      return {
+        productId,
+        userId,
+        downloadUrl: product.downloadUrl,
+        purchasedAt: new Date(),
+      };
+    } catch (error) {
+      if (error instanceof TRPCError) throw error;
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Failed to purchase digital product',
+      });
+    }
+  }
 }

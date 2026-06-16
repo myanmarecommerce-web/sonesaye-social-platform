@@ -321,4 +321,11 @@ export class SubscriptionService {
       });
     }
   }
+
+  /**
+   * Get tiers (alias for getTiersByCreator)
+   */
+  static async getTiers(creatorId: string) {
+    return this.getTiersByCreator(creatorId);
+  }
 }
