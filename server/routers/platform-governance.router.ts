@@ -110,7 +110,7 @@ export const platformGovernanceRouter = router({
       userId: z.string(),
       eventType: z.string(),
       riskScore: z.number(),
-      details: z.record(z.any()),
+      details: z.record(z.string(), z.any()),
     }))
     .mutation(async ({ input, ctx }) => {
       if (ctx.user.role !== 'admin') {

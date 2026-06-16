@@ -334,7 +334,7 @@ export async function getSellerSalesActivity(
   offset: number = 0
 ) {
   return db.query.salesActivityLog.findMany({
-    where: eq(schema.salesActivityLog.sellerId, sellerId as any),
+    where: eq(schema.salesActivityLog.userId, sellerId as any),
     orderBy: desc(schema.salesActivityLog.createdAt),
     limit,
     offset,
@@ -346,7 +346,7 @@ export async function getSellerSalesActivity(
  */
 export async function getSellerTotalSales(sellerId: string) {
   const activities = await db.query.salesActivityLog.findMany({
-    where: eq(schema.salesActivityLog.sellerId, sellerId as any),
+    where: eq(schema.salesActivityLog.userId, sellerId as any),
   });
 
   const totalSales = activities.reduce(

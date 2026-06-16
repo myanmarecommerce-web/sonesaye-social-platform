@@ -261,7 +261,7 @@ export function GrowthRetentionDashboard() {
                         size="sm"
                         className="mt-3"
                         onClick={() => {
-                          navigator.clipboard.writeText(referralQuery.data.stats.program.referralLink);
+                          navigator.clipboard.writeText(referralQuery.data?.stats?.program?.referralLink || '');
                         }}
                       >
                         Copy Link

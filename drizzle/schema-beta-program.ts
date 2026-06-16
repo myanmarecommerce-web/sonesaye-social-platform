@@ -90,7 +90,7 @@ export const betaSurveys = sqliteTable(
     completedAt: integer('completed_at').notNull(),
   },
   (table) => ({
-    userIdIdx: index('beta_surveys_user_id_idx').on(table.user_id),
+    userIdIdx: index('beta_surveys_user_id_idx').on(table.userId),
   })
 );
 
@@ -191,8 +191,8 @@ export const betaUserSessions = sqliteTable(
     appVersion: text('app_version'),
   },
   (table) => ({
-    userIdIdx: index('beta_user_sessions_user_id_idx').on(table.user_id),
-    sessionIdIdx: index('beta_user_sessions_session_id_idx').on(table.session_id),
+    userIdIdx: index('beta_user_sessions_user_id_idx').on(table.userId),
+    sessionIdIdx: index('beta_user_sessions_session_id_idx').on(table.sessionId),
   })
 );
 
@@ -215,7 +215,7 @@ export const betaUserBehavior = sqliteTable(
     crashes: integer('crashes').notNull(),
   },
   (table) => ({
-    userIdIdx: index('beta_user_behavior_user_id_idx').on(table.user_id),
+    userIdIdx: index('beta_user_behavior_user_id_idx').on(table.userId),
     dateIdx: index('beta_user_behavior_date_idx').on(table.date),
   })
 );

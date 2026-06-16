@@ -74,7 +74,7 @@ export const creatorEconomyRouter = router({
       creatorId: z.string(),
     }))
     .mutation(async ({ input, ctx }) => {
-      return SubscriptionService.subscribe(ctx.user.id, input.creatorId, input.tierId);
+      return SubscriptionService.subscribe(ctx.user.id, input.creatorId, input.tierId, {});
     }),
 
   // Digital Product procedures

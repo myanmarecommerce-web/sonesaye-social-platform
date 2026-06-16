@@ -184,7 +184,7 @@ export const aiSystemRouter = router({
       z.object({
         conversationId: z.string(),
         userId: z.string(),
-        data: z.record(z.any()).optional(),
+        data: z.record(z.string(), z.any()).optional(),
       })
     )
     .mutation(async ({ input }) => {

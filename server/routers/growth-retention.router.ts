@@ -517,7 +517,7 @@ export const growthRetentionRouter = router({
       userId: z.string(),
       eventType: z.string(),
       riskScore: z.number().min(0).max(100),
-      details: z.record(z.unknown()),
+      details: z.record(z.string(), z.unknown()),
     }))
     .mutation(async ({ input, ctx }) => {
       // Only admins can record fraud events
