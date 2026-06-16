@@ -63,4 +63,4 @@ class iOSAppDevelopmentServiceImpl {
   }
 }
 
-export const iOSAppDevelopmentService = new iOSAppDevelopmentService();
+export const iOSAppDevelopmentService: iOSAppDevelopmentServiceImpl = new iOSAppDevelopmentServiceImpl();

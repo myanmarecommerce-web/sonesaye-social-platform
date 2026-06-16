@@ -152,7 +152,7 @@ export class CreatorAnalyticsService {
         where: eq(creatorAnalytics.creatorId, creatorId),
       });
 
-      const monthAnalytics = analytics.filter((a) => a.date.startsWith(month));
+      const monthAnalytics = analytics.filter((a: any) => a.date.startsWith(month));
 
       if (monthAnalytics.length === 0) {
         return null;
@@ -185,7 +185,7 @@ export class CreatorAnalyticsService {
         where: eq(creatorAnalytics.creatorId, creatorId),
       });
 
-      const monthAnalytics = analytics.filter((a) => a.date.startsWith(month));
+      const monthAnalytics = analytics.filter((a: any) => a.date.startsWith(month));
 
       if (monthAnalytics.length === 0) {
         return null;

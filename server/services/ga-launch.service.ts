@@ -294,7 +294,7 @@ export class GALaunchService {
         totalUsers: 125000,
         activeUsers: 100000,
         newSignups: 5000,
-        signupRate: 'per day',
+        signupRate: 5000,
         creatorSignups: 1000,
         businessSignups: 500,
       },
