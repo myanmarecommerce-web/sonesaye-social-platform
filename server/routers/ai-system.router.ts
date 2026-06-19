@@ -157,7 +157,7 @@ export const aiSystemRouter = router({
     }),
 
   userGuide: publicProcedure
-    .input(z.object({ featureName: z.string() }))
+    .input(z.object({ featureName: z.string(), userId: z.string().optional() }))
     .query(async ({ input }) => {
       return helpService.guideUser(input.userId || '', input.featureName);
     }),

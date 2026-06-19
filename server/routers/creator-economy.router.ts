@@ -53,7 +53,9 @@ export const creatorEconomyRouter = router({
       name: z.string(),
       description: z.string(),
       price: z.string(),
+      tier: z.enum(['basic', 'premium', 'elite', 'vip']),
       benefits: z.array(z.string()),
+      maxMembers: z.number().optional(),
     }))
     .mutation(async ({ input, ctx }) => {
       return SubscriptionService.createTier(ctx.user.id, input);
@@ -74,7 +76,7 @@ export const creatorEconomyRouter = router({
       creatorId: z.string(),
     }))
     .mutation(async ({ input, ctx }) => {
-      return SubscriptionService.subscribe(ctx.user.id, input.creatorId, input.tierId, {});
+      return SubscriptionService.subscribe(ctx.user.id, input.creatorId, input.tierId, ctx.user.id);
     }),
 
   // Digital Product procedures
@@ -84,6 +86,7 @@ export const creatorEconomyRouter = router({
       description: z.string(),
       price: z.string(),
       fileUrl: z.string(),
+      fileSize: z.number(),
       category: z.string(),
     }))
     .mutation(async ({ input, ctx }) => {

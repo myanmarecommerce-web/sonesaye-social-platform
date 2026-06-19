@@ -484,3 +484,6 @@ export * from './schema-notifications';
 
 // Verification documents schema
 export * from './schema-verification-documents';
+
+// Social schema (friendships, relationships, profiles)
+export * from './schema-social';

@@ -180,7 +180,11 @@ export class AIAssistantEvolutionService {
         ],
       });
 
-      return response.choices[0]?.message?.content || 'Unable to generate summary';
+      const content = response.choices[0]?.message?.content;
+      if (typeof content === 'string') {
+        return content;
+      }
+      return 'Unable to generate summary';
     } catch (error) {
       return 'Summary generation failed';
     }

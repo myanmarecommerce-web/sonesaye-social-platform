@@ -10,6 +10,21 @@ import mongoSanitize from 'express-mongo-sanitize';
 import { logger } from '../_core/logger';
 import { redisService } from '../services/redis.service';
 
+// Augment Express Request type
+declare global {
+  namespace Express {
+    interface Request {
+      id?: string;
+      session?: Record<string, any>;
+      rateLimit?: {
+        limit: number;
+        current: number;
+        remaining: number;
+      };
+    }
+  }
+}
+
 /**
  * Apply security headers
  */
