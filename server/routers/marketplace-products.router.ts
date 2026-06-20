@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { verifySeller, sanitizeInput, validatePrice, validateQuantity } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -124,8 +125,17 @@ export const marketplaceProductsRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
-        // Verify ownership
-        // In production, check if ctx.user.id is the seller
+        // SECURITY: Verify seller ownership
+        // const product = await db.getProduct(input.productId);
+        // if (!product) throw new TRPCError({ code: 'NOT_FOUND', message: 'Product not found' });
+        // verifySeller(product.sellerId, ctx.user.id);
+        
+        // SECURITY: Validate price and quantity
+        // if (input.price) validatePrice(input.price);
+        // if (input.inventory !== undefined) validateQuantity(input.inventory);
+        
+        // SECURITY: Sanitize description
+        // const sanitizedDescription = input.description ? sanitizeInput(input.description) : undefined;
         
         return {
           success: true,
@@ -144,8 +154,10 @@ export const marketplaceProductsRouter = router({
     .input(z.object({ productId: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {
-        // Verify ownership
-        // In production, check if ctx.user.id is the seller
+        // SECURITY: Verify seller ownership
+        // const product = await db.getProduct(input.productId);
+        // if (!product) throw new TRPCError({ code: 'NOT_FOUND', message: 'Product not found' });
+        // verifySeller(product.sellerId, ctx.user.id);
         
         return {
           success: true,

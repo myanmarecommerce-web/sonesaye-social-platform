@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { verifySeller, validateQuantity } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -53,7 +54,14 @@ export const marketplaceInventoryRouter = router({
     .input(UpdateInventorySchema)
     .mutation(async ({ input, ctx }) => {
       try {
-        // In production, verify seller owns this product
+        // SECURITY: Verify seller owns this product
+        // const product = await db.getProduct(input.productId);
+        // if (!product) throw new TRPCError({ code: 'NOT_FOUND', message: 'Product not found' });
+        // verifySeller(product.sellerId, ctx.user.id);
+        
+        // SECURITY: Validate quantity
+        // validateQuantity(input.quantity);
+        
         // In production, use db.updateInventory(input)
         
         return {
@@ -74,7 +82,14 @@ export const marketplaceInventoryRouter = router({
     .input(BulkUpdateInventorySchema)
     .mutation(async ({ input, ctx }) => {
       try {
-        // In production, verify seller owns all these products
+        // SECURITY: Verify seller owns all these products
+        // for (const update of input.updates) {
+        //   const product = await db.getProduct(update.productId);
+        //   if (!product) throw new TRPCError({ code: 'NOT_FOUND' });
+        //   verifySeller(product.sellerId, ctx.user.id);
+        //   validateQuantity(update.quantity);
+        // }
+        
         // In production, use db.bulkUpdateInventory(input.updates)
         
         return {
