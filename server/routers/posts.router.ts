@@ -135,8 +135,12 @@ export const postsRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
-        // Verify ownership
-        // In production, check if ctx.user.id owns this post
+        // SECURITY: Verify ownership before allowing update
+        // const post = await db.getPost(input.postId);
+        // if (!post) throw new TRPCError({ code: 'NOT_FOUND', message: 'Post not found' });
+        // if (post.userId !== ctx.user.id) {
+        //   throw new TRPCError({ code: 'FORBIDDEN', message: 'You can only edit your own posts' });
+        // }
         
         // In production, use db.updatePost(input.postId, input)
         return {
@@ -156,8 +160,12 @@ export const postsRouter = router({
     .input(z.object({ postId: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {
-        // Verify ownership
-        // In production, check if ctx.user.id owns this post
+        // SECURITY: Verify ownership before allowing deletion
+        // const post = await db.getPost(input.postId);
+        // if (!post) throw new TRPCError({ code: 'NOT_FOUND', message: 'Post not found' });
+        // if (post.userId !== ctx.user.id) {
+        //   throw new TRPCError({ code: 'FORBIDDEN', message: 'You can only delete your own posts' });
+        // }
         
         // In production, use db.deletePost(input.postId)
         return {
