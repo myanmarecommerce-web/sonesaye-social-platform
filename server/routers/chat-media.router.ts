@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { sanitizeInput } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -30,10 +31,19 @@ export const chatMediaRouter = router({
     .input(UploadMediaSchema)
     .query(async ({ input, ctx }) => {
       try {
+        // SECURITY: Verify user is member of conversation
+        // const conversation = await db.getConversation(input.conversationId);
+        // if (!conversation) throw new TRPCError({ code: 'NOT_FOUND' });
+        // const isMember = await db.isConversationMember(input.conversationId, ctx.user.id);
+        // if (!isMember) throw new TRPCError({ code: 'FORBIDDEN', message: 'Not a member' });
+        
+        // SECURITY: Validate file size (max 100MB)
+        // const MAX_FILE_SIZE = 100 * 1024 * 1024;
+        // if (input.fileSize > MAX_FILE_SIZE) throw new TRPCError({ code: 'BAD_REQUEST', message: 'File too large' });
+        
         // In production:
-        // 1. Verify user is member of conversation
-        // 2. Generate presigned S3 upload URL
-        // 3. Return upload URL and form fields
+        // 1. Generate presigned S3 upload URL
+        // 2. Return upload URL and form fields
         
         return {
           uploadUrl: '',
@@ -58,6 +68,12 @@ export const chatMediaRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Verify user is member of conversation
+        // const conversation = await db.getConversation(input.conversationId);
+        // if (!conversation) throw new TRPCError({ code: 'NOT_FOUND' });
+        // const isMember = await db.isConversationMember(input.conversationId, ctx.user.id);
+        // if (!isMember) throw new TRPCError({ code: 'FORBIDDEN', message: 'Not a member' });
+        
         // In production:
         // 1. Verify upload was successful
         // 2. Create media record

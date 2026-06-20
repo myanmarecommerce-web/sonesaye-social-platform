@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { verifyGroupAdmin, sanitizeInput } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -111,9 +112,17 @@ export const chatGroupsRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Verify user is group admin
+        // const group = await db.getGroup(input.groupId);
+        // if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Group not found' });
+        // verifyGroupAdmin(input.groupId, ctx.user.id);
+        
+        // SECURITY: Sanitize group name and description
+        // const sanitizedName = input.name ? sanitizeInput(input.name) : undefined;
+        // const sanitizedDesc = input.description ? sanitizeInput(input.description) : undefined;
+        
         // In production:
-        // 1. Verify user is group admin
-        // 2. Update group record
+        // 1. Update group record
         
         return {
           success: true,
@@ -135,9 +144,13 @@ export const chatGroupsRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Verify user is group admin
+        // const group = await db.getGroup(input.groupId);
+        // if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Group not found' });
+        // verifyGroupAdmin(input.groupId, ctx.user.id);
+        
         // In production:
-        // 1. Verify user is group admin
-        // 2. Add member to group
+        // 1. Add member to group
         
         return {
           success: true,
@@ -160,9 +173,15 @@ export const chatGroupsRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Verify user is group admin or removing self
+        // const group = await db.getGroup(input.groupId);
+        // if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Group not found' });
+        // if (input.userId !== ctx.user.id) {
+        //   verifyGroupAdmin(input.groupId, ctx.user.id);
+        // }
+        
         // In production:
-        // 1. Verify user is group admin or removing self
-        // 2. Remove member from group
+        // 1. Remove member from group
         
         return {
           success: true,

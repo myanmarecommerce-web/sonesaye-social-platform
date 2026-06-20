@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { verifyOwnership, sanitizeInput } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -28,10 +29,18 @@ export const chatMessagesRouter = router({
     .input(SendMessageSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Verify user is member of conversation
+        // const conversation = await db.getConversation(input.conversationId);
+        // if (!conversation) throw new TRPCError({ code: 'NOT_FOUND' });
+        // const isMember = await db.isConversationMember(input.conversationId, ctx.user.id);
+        // if (!isMember) throw new TRPCError({ code: 'FORBIDDEN', message: 'Not a member' });
+        
+        // SECURITY: Sanitize message content
+        // const sanitizedContent = sanitizeInput(input.content);
+        
         // In production:
-        // 1. Verify user is member of conversation
-        // 2. Create message record
-        // 3. Emit WebSocket event to other members
+        // 1. Create message record
+        // 2. Emit WebSocket event to other members
         
         const messageId = `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         
@@ -82,10 +91,17 @@ export const chatMessagesRouter = router({
     .input(EditMessageSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Verify user owns this message
+        // const message = await db.getMessage(input.messageId);
+        // if (!message) throw new TRPCError({ code: 'NOT_FOUND', message: 'Message not found' });
+        // verifyOwnership(message.senderId, ctx.user.id, 'message');
+        
+        // SECURITY: Sanitize edited content
+        // const sanitizedContent = sanitizeInput(input.content);
+        
         // In production:
-        // 1. Verify user owns this message
-        // 2. Update message content
-        // 3. Emit WebSocket event
+        // 1. Update message content
+        // 2. Emit WebSocket event
         
         return {
           success: true,

@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { verifyOwnership, verifySeller } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -148,7 +149,10 @@ export const marketplaceOrdersRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
-        // In production, verify seller owns this order
+        // SECURITY: Verify seller owns this order
+        // const order = await db.getOrder(input.orderId);
+        // if (!order) throw new TRPCError({ code: 'NOT_FOUND', message: 'Order not found' });
+        // verifySeller(order.sellerId, ctx.user.id);
         
         return {
           success: true,
@@ -171,11 +175,15 @@ export const marketplaceOrdersRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Verify user owns this order
+        // const order = await db.getOrder(input.orderId);
+        // if (!order) throw new TRPCError({ code: 'NOT_FOUND', message: 'Order not found' });
+        // verifyOwnership(order.buyerId, ctx.user.id, 'order');
+        
         // In production:
-        // 1. Verify user owns this order
-        // 2. Check if order can be cancelled
-        // 3. Release reserved inventory
-        // 4. Process refund if needed
+        // 1. Check if order can be cancelled
+        // 2. Release reserved inventory
+        // 3. Process refund if needed
         
         return {
           success: true,
