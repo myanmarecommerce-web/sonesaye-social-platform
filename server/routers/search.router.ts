@@ -1,7 +1,27 @@
 import { router, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
-import { sanitizeInput } from '../_core/security';
+import { sanitizeInput, RATE_LIMITS } from '../_core/security';
+
+// Simple in-memory rate limit tracking (in production, use Redis)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+function trackRateLimit(key: string, limit: { windowMs: number; maxRequests: number }): void {
+  const now = Date.now();
+  const entry = rateLimitMap.get(key);
+  
+  if (!entry || now > entry.resetTime) {
+    rateLimitMap.set(key, { count: 1, resetTime: now + limit.windowMs });
+  } else {
+    entry.count++;
+    if (entry.count > limit.maxRequests) {
+      throw new TRPCError({
+        code: 'TOO_MANY_REQUESTS',
+        message: 'Too many requests. Please try again later.',
+      });
+    }
+  }
+}
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -21,8 +41,11 @@ export const searchRouter = router({
   // Search users
   searchUsers: publicProcedure
     .input(SearchSchema)
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
       try {
+        // SECURITY: Apply rate limiting to prevent search abuse
+        trackRateLimit(`search_${ctx?.user?.id || input.query}`, RATE_LIMITS.SEARCH);
+        
         // SECURITY: Sanitize search query to prevent injection attacks
         const sanitizedQuery = sanitizeInput(input.query);
         

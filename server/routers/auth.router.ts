@@ -44,6 +44,33 @@ import { users, devices, loginHistory, sessions } from '../../drizzle/schema';
 import { eq, and } from 'drizzle-orm';
 import { AUTH_ERRORS, AUTH_CONSTANTS } from '../../shared/types';
 import { publicProcedure, protectedProcedure, router } from '../_core/trpc';
+import { RATE_LIMITS, checkRateLimit } from '../_core/security';
+
+// ============================================================================
+// RATE LIMITING MIDDLEWARE
+// ============================================================================
+
+// Simple in-memory rate limit tracking (in production, use Redis)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+function trackRateLimit(key: string, limit: { windowMs: number; maxRequests: number }): void {
+  const now = Date.now();
+  const entry = rateLimitMap.get(key);
+  
+  if (!entry || now > entry.resetTime) {
+    // New window
+    rateLimitMap.set(key, { count: 1, resetTime: now + limit.windowMs });
+  } else {
+    // Existing window
+    entry.count++;
+    if (entry.count > limit.maxRequests) {
+      throw new TRPCError({
+        code: 'TOO_MANY_REQUESTS',
+        message: 'Too many requests. Please try again later.',
+      });
+    }
+  }
+}
 
 // ============================================================================
 // AUTHENTICATION ROUTER
@@ -58,6 +85,9 @@ export const authRouter = router({
     .input(registerSchema)
     .mutation(async ({ input }) => {
       try {
+        // SECURITY: Apply rate limiting to prevent brute force registration attacks
+        trackRateLimit(`register_${input.email || input.phone}`, RATE_LIMITS.AUTH);
+        
         // Check if user already exists
         let existingUser = null;
         if (input.email) {
@@ -137,6 +167,9 @@ export const authRouter = router({
     .input(loginSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Apply rate limiting to prevent brute force login attacks
+        trackRateLimit(`login_${input.email || input.phone}`, RATE_LIMITS.AUTH);
+        
         // Find user
         let user = null;
         if (input.email) {

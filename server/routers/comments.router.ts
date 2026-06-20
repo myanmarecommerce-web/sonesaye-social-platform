@@ -1,7 +1,27 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
-import { verifyOwnership, sanitizeInput } from '../_core/security';
+import { verifyOwnership, sanitizeInput, RATE_LIMITS } from '../_core/security';
+
+// Simple in-memory rate limit tracking (in production, use Redis)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+function trackRateLimit(key: string, limit: { windowMs: number; maxRequests: number }): void {
+  const now = Date.now();
+  const entry = rateLimitMap.get(key);
+  
+  if (!entry || now > entry.resetTime) {
+    rateLimitMap.set(key, { count: 1, resetTime: now + limit.windowMs });
+  } else {
+    entry.count++;
+    if (entry.count > limit.maxRequests) {
+      throw new TRPCError({
+        code: 'TOO_MANY_REQUESTS',
+        message: 'Too many requests. Please try again later.',
+      });
+    }
+  }
+}
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -32,6 +52,9 @@ export const commentsRouter = router({
     .input(CreateCommentSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Apply rate limiting to prevent comment spam
+        trackRateLimit(`comment_${ctx.user.id}`, RATE_LIMITS.MARKETPLACE);
+        
         // SECURITY: Sanitize input to prevent XSS attacks
         const sanitizedContent = sanitizeInput(input.content);
         
