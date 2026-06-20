@@ -1,137 +1,200 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "@/_core/hooks/useAuth";
-import { useLocation } from "wouter";
-import SocialHeader from "@/components/SocialHeader";
-import SocialSidebar from "@/components/SocialSidebar";
-import PostComposer from "@/components/PostComposer";
-import PostCard from "@/components/PostCard";
-import { trpc } from "@/lib/trpc";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { useEffect, useRef, useCallback, useState } from 'react';
+import { SonesayeLayout } from '@/components/SonesayeLayout';
+import { CreatePostCard } from '@/components/Feed/CreatePostCard';
+import { PostCard } from '@/components/Feed/PostCard';
+import { useAuth } from '@/contexts/AuthContext';
+import { trpc } from '@/lib/trpc';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
+
+const POSTS_PER_PAGE = 10;
 
 export default function Feed() {
-  const { isAuthenticated, user, isLoading: authLoading } = useAuth();
-  const [, navigate] = useLocation();
+  const { user } = useAuth();
   const [posts, setPosts] = useState<any[]>([]);
+  const [offset, setOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const observerTarget = useRef<HTMLDivElement>(null);
 
-  const { data: feedData, isLoading: isFeedLoading } = trpc.posts.getFeed.useQuery(
-    { limit: 20, offset: 0 },
-    { enabled: isAuthenticated }
+  // Fetch posts
+  const { data: postsData, isLoading, isFetching } = trpc.posts.getFeed.useQuery(
+    { limit: POSTS_PER_PAGE, offset },
+    { enabled: true }
   );
 
+  // Create post mutation
   const createPostMutation = trpc.posts.create.useMutation({
     onSuccess: () => {
-      toast.success("Post created successfully!");
-      // Refresh feed
+      toast.success('Post created successfully!');
+      trpc.useUtils().posts.getFeed.invalidate();
+      setPosts([]);
+      setOffset(0);
     },
     onError: (error) => {
-      toast.error(error.message || "Failed to create post");
+      toast.error(error.message || 'Failed to create post');
     },
   });
 
-  const reactMutation = trpc.posts.react.useMutation({
-    onSuccess: () => {
-      toast.success("Reaction added!");
+  // Like post mutation
+  const likePostMutation = trpc.posts.like.useMutation({
+    onSuccess: (_, variables) => {
+      setPosts(posts.map(post =>
+        post.id === variables.postId
+          ? { ...post, isLiked: true, likes: post.likes + 1 }
+          : post
+      ));
     },
-    onError: (error) => {
-      toast.error(error.message || "Failed to add reaction");
+    onError: () => {
+      toast.error('Failed to like post');
     },
   });
 
+  // Unlike post mutation
+  const unlikePostMutation = trpc.posts.unlike.useMutation({
+    onSuccess: (_, variables) => {
+      setPosts(posts.map(post =>
+        post.id === variables.postId
+          ? { ...post, isLiked: false, likes: Math.max(0, post.likes - 1) }
+          : post
+      ));
+    },
+    onError: () => {
+      toast.error('Failed to unlike post');
+    },
+  });
+
+  // Update posts when data arrives
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      navigate("/login");
+    if (postsData?.posts) {
+      if (offset === 0) {
+        setPosts(postsData.posts);
+      } else {
+        setPosts(prev => [...prev, ...postsData.posts]);
+      }
+      setHasMore(postsData.hasMore);
     }
-  }, [isAuthenticated, authLoading, navigate]);
+  }, [postsData, offset]);
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
+  // Infinite scroll observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0].isIntersecting && hasMore && !isFetching && !isLoading) {
+          setOffset(prev => prev + POSTS_PER_PAGE);
+        }
+      },
+      { threshold: 0.1 }
     );
-  }
 
-  if (!isAuthenticated) {
-    return null;
-  }
+    if (observerTarget.current) {
+      observer.observe(observerTarget.current);
+    }
 
-  const handleCreatePost = (content: string, images?: string[], videos?: string[]) => {
-    createPostMutation.mutate({
-      content,
-      images,
-      videos,
-    });
-  };
+    return () => observer.disconnect();
+  }, [hasMore, isFetching, isLoading]);
+
+  const handleCreatePost = useCallback(
+    (content: string, image?: File) => {
+      createPostMutation.mutate({ content, image });
+    },
+    [createPostMutation]
+  );
+
+  const handleLike = useCallback(
+    (postId: string, isLiked: boolean) => {
+      if (isLiked) {
+        unlikePostMutation.mutate({ postId });
+      } else {
+        likePostMutation.mutate({ postId });
+      }
+    },
+    [likePostMutation, unlikePostMutation]
+  );
 
   return (
-    <div className="min-h-screen bg-secondary">
-      <SocialHeader />
+    <SonesayeLayout headerTitle="News Feed">
+      <div className="container mx-auto max-w-2xl px-4 py-4">
+        {/* Create Post Card */}
+        {user && (
+          <CreatePostCard
+            userName={user.name}
+            userAvatar={user.avatar}
+            onSubmit={handleCreatePost}
+            isLoading={createPostMutation.isPending}
+          />
+        )}
 
-      <div className="flex">
-        <SocialSidebar />
-
-        {/* Main Feed */}
-        <main className="flex-1 md:ml-64 pt-4">
-          <div className="max-w-2xl mx-auto px-4 pb-8">
-            {/* Post Composer */}
-            <PostComposer
-              onSubmit={handleCreatePost}
-              isLoading={createPostMutation.isPending}
-              userProfilePicture={user?.avatar || undefined}
-              userName={user?.displayName || user?.username || "User"}
-            />
-
-            {/* Feed Posts */}
-            {isFeedLoading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        {/* Posts Feed */}
+        {isLoading ? (
+          // Loading Skeletons
+          <div className="space-y-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="bg-card rounded-lg border border-border shadow-sm p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <Skeleton className="w-10 h-10 rounded-full" />
+                  <div className="flex-1">
+                    <Skeleton className="w-32 h-4 mb-2" />
+                    <Skeleton className="w-20 h-3" />
+                  </div>
+                </div>
+                <Skeleton className="w-full h-20 mb-3" />
+                <Skeleton className="w-full h-10" />
               </div>
-            ) : feedData && feedData.length > 0 ? (
-              <div className="space-y-4">
-                {feedData.map((post: any) => (
-                  <PostCard
-                    key={post.id}
-                    id={post.id}
-                    author={{
-                      id: post.userId,
-                      name: "User",
-                      profilePicture: "https://via.placeholder.com/40",
-                    }}
-                    content={post.content}
-                    images={post.images ? JSON.parse(post.images) : undefined}
-                    videos={post.videos ? JSON.parse(post.videos) : undefined}
-                    createdAt={new Date(post.createdAt)}
-                    onReact={(reactionType) => {
-                      reactMutation.mutate({
-                        postId: post.id,
-                        reactionType: reactionType as any,
-                      });
-                    }}
-                    onShare={() => {
-                      toast.info("Share feature coming soon");
-                    }}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">No posts yet. Be the first to post!</p>
-              </div>
-            )}
+            ))}
           </div>
-        </main>
+        ) : posts.length === 0 ? (
+          // Empty State
+          <div className="bg-card rounded-lg border border-border shadow-sm p-12 text-center">
+            <div className="text-5xl mb-4">📝</div>
+            <h3 className="text-xl font-semibold text-foreground mb-2">No posts yet</h3>
+            <p className="text-muted-foreground">
+              Be the first to share something with your followers!
+            </p>
+          </div>
+        ) : (
+          // Posts List
+          <div className="space-y-4">
+            {posts.map(post => (
+              <PostCard
+                key={post.id}
+                id={post.id}
+                author={{
+                  id: post.authorId,
+                  name: post.authorName,
+                  avatar: post.authorAvatar,
+                }}
+                content={post.content}
+                image={post.image}
+                createdAt={new Date(post.createdAt)}
+                likes={post.likes}
+                comments={post.comments}
+                shares={post.shares}
+                isLiked={post.isLiked}
+                onLike={() => handleLike(post.id, post.isLiked)}
+                onComment={() => {
+                  toast.info('Comment feature coming soon');
+                }}
+                onShare={() => {
+                  toast.info('Share feature coming soon');
+                }}
+              />
+            ))}
+          </div>
+        )}
 
-        {/* Right Sidebar - Suggestions (optional) */}
-        <aside className="hidden lg:block w-80 pt-4 pr-4">
-          <div className="bg-white rounded-lg p-4 border border-border">
-            <h2 className="font-bold text-lg text-foreground mb-4">Suggestions For You</h2>
-            <div className="space-y-3 text-center text-muted-foreground">
-              <p>Follow more people to see suggestions</p>
+        {/* Infinite Scroll Trigger */}
+        <div ref={observerTarget} className="py-8 text-center">
+          {isFetching && hasMore && (
+            <div className="inline-flex items-center gap-2">
+              <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              <span className="text-muted-foreground">Loading more...</span>
             </div>
-          </div>
-        </aside>
+          )}
+          {!hasMore && posts.length > 0 && (
+            <p className="text-muted-foreground">No more posts to load</p>
+          )}
+        </div>
       </div>
-    </div>
+    </SonesayeLayout>
   );
 }

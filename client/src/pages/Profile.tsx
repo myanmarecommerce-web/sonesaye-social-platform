@@ -1,188 +1,280 @@
-import { useState } from "react";
-import { useAuth } from "@/_core/hooks/useAuth";
-import SocialHeader from "@/components/SocialHeader";
-import SocialSidebar from "@/components/SocialSidebar";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Edit2, Save, X, Zap } from "lucide-react";
-import { toast } from "sonner";
-import { useVerifiedBadge } from "@/hooks/useVerifiedBadge";
-import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { useState } from 'react';
+import { useRoute, useLocation } from 'wouter';
+import { SonesayeLayout } from '@/components/SonesayeLayout';
+import { PostCard } from '@/components/Feed/PostCard';
+import { Avatar } from '@/components/Avatar';
+import { useAuth } from '@/contexts/AuthContext';
+import { trpc } from '@/lib/trpc';
+import { Skeleton } from '@/components/ui/skeleton';
+import { MapPin, Link as LinkIcon, Calendar } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function Profile() {
-  const { user, isAuthenticated } = useAuth();
-  const [isEditing, setIsEditing] = useState(false);
-  const { shouldShowBadge } = useVerifiedBadge({
-    userId: user?.id || '',
-    accountType: 'user',
-    enabled: !!user?.id,
-  });
-  const [formData, setFormData] = useState({
-    name: user?.displayName || "",
-    bio: user?.bio || "",
-    profilePicture: user?.avatar || "",
+  const [, params] = useRoute('/profile/:id');
+  const [, navigate] = useLocation();
+  const { user: currentUser } = useAuth();
+  const [activeTab, setActiveTab] = useState<'posts' | 'about'>('posts');
+
+  const userId = params?.id === 'me' ? currentUser?.id : params?.id;
+
+  // Fetch profile data
+  const { data: profile, isLoading: profileLoading } = trpc.profiles.getProfile.useQuery(
+    { userId: userId || '' },
+    { enabled: !!userId }
+  );
+
+  // Fetch user posts
+  const { data: postsData, isLoading: postsLoading } = trpc.posts.getUserPosts.useQuery(
+    { userId: userId || '', limit: 10, offset: 0 },
+    { enabled: !!userId }
+  );
+
+  // Follow/Unfollow mutation
+  const followMutation = trpc.profiles.follow.useMutation({
+    onSuccess: () => {
+      toast.success('Following user');
+      trpc.useUtils().profiles.getProfile.invalidate();
+    },
+    onError: () => {
+      toast.error('Failed to follow user');
+    },
   });
 
-  const handleSave = () => {
-    toast.success("Profile updated successfully!");
-    setIsEditing(false);
+  const unfollowMutation = trpc.profiles.unfollow.useMutation({
+    onSuccess: () => {
+      toast.success('Unfollowed user');
+      trpc.useUtils().profiles.getProfile.invalidate();
+    },
+    onError: () => {
+      toast.error('Failed to unfollow user');
+    },
+  });
+
+  const isOwnProfile = currentUser?.id === userId;
+
+  const handleFollow = () => {
+    if (profile?.isFollowing) {
+      unfollowMutation.mutate({ userId: userId || '' });
+    } else {
+      followMutation.mutate({ userId: userId || '' });
+    }
   };
 
-  if (!isAuthenticated || !user) {
-    return null;
+  if (profileLoading) {
+    return (
+      <SonesayeLayout>
+        <div className="container mx-auto max-w-4xl">
+          <Skeleton className="w-full h-48 rounded-none" />
+          <div className="px-4 py-6">
+            <div className="flex items-end gap-4 mb-4">
+              <Skeleton className="w-24 h-24 rounded-full -mt-12" />
+              <div className="flex-1">
+                <Skeleton className="w-32 h-6 mb-2" />
+                <Skeleton className="w-48 h-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </SonesayeLayout>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <SonesayeLayout>
+        <div className="container mx-auto max-w-4xl px-4 py-12 text-center">
+          <div className="text-5xl mb-4">👤</div>
+          <h2 className="text-2xl font-semibold text-foreground mb-2">User not found</h2>
+          <p className="text-muted-foreground mb-4">This user doesn't exist or has been deleted.</p>
+          <button
+            onClick={() => navigate('/')}
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+          >
+            Back to Feed
+          </button>
+        </div>
+      </SonesayeLayout>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-secondary">
-      <SocialHeader />
+    <SonesayeLayout>
+      <div className="container mx-auto max-w-4xl">
+        {/* Cover Photo */}
+        <div className="relative h-48 bg-gradient-to-r from-primary to-secondary rounded-b-lg overflow-hidden">
+          {profile.coverPhoto && (
+            <img
+              src={profile.coverPhoto}
+              alt="Cover"
+              className="w-full h-full object-cover"
+            />
+          )}
+        </div>
 
-      <div className="flex">
-        <SocialSidebar />
-
-        {/* Main Content */}
-        <main className="flex-1 md:ml-64 pt-4">
-          <div className="max-w-4xl mx-auto px-4 pb-8">
-            {/* Cover Photo */}
-            <div className="relative h-48 bg-gradient-to-r from-primary to-accent rounded-lg overflow-hidden mb-4">
-                <img
-                  src="https://via.placeholder.com/1200x300"
-                  alt="Cover"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = "https://via.placeholder.com/1200x300";
-                  }}
-                />
+        {/* Profile Info */}
+        <div className="px-4 pb-6">
+          {/* Avatar and Header */}
+          <div className="flex items-end gap-4 mb-6 -mt-12">
+            <Avatar
+              name={profile.name}
+              src={profile.avatar}
+              size="lg"
+              className="border-4 border-card"
+            />
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold text-foreground">{profile.name}</h1>
+              <p className="text-muted-foreground">@{profile.username}</p>
             </div>
-
-            {/* Profile Header */}
-            <div className="flex gap-4 mb-6">
-              {/* Profile Picture */}
-              <div className="relative -mt-16 z-10">
-                <img
-                  src={user.avatar || "https://via.placeholder.com/150"}
-                  alt={user.displayName || "User"}
-                  className="h-32 w-32 rounded-full object-cover border-4 border-white shadow-lg"
-                />
-              </div>
-
-              {/* Info & Actions */}
-              <div className="flex-1 flex items-end justify-between pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-3xl font-bold text-primary">{user.displayName || user.username || "User"}</h1>
-                    {shouldShowBadge && <VerifiedBadge size="md" />}
-                  </div>
-                  <p className="text-muted-foreground">@{(user.email || "user").split("@")[0]}</p>
-                </div>
-
-                <div className="flex gap-2">
-                  {false && (
-                    <Button className="bg-accent text-primary hover:opacity-90">
-                      <Zap className="h-4 w-4 mr-2" />
-                      Creator Mode
-                    </Button>
-                  )}
-                  <Button
-                    onClick={() => setIsEditing(!isEditing)}
-                    className={isEditing ? "bg-destructive" : "bg-primary"}
-                  >
-                    {isEditing ? (
-                      <>
-                        <X className="h-4 w-4 mr-2" />
-                        Cancel
-                      </>
-                    ) : (
-                      <>
-                        <Edit2 className="h-4 w-4 mr-2" />
-                        Edit Profile
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {/* Edit Form */}
-            {isEditing && (
-              <Card className="p-6 mb-6 border-border">
-                <h2 className="text-xl font-bold text-primary mb-4">Edit Profile</h2>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-foreground mb-2">
-                      Name
-                    </label>
-                    <Input
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="bg-secondary border-border"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-foreground mb-2">
-                      Bio
-                    </label>
-                    <Textarea
-                      value={formData.bio}
-                      onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                      className="bg-secondary border-border resize-none"
-                      rows={3}
-                    />
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={handleSave}
-                      className="bg-primary text-primary-foreground hover:opacity-90"
-                    >
-                      <Save className="h-4 w-4 mr-2" />
-                      Save Changes
-                    </Button>
-                    <Button
-                      onClick={() => setIsEditing(false)}
-                      variant="outline"
-                      className="border-border"
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              </Card>
+            {!isOwnProfile && (
+              <button
+                onClick={handleFollow}
+                disabled={followMutation.isPending || unfollowMutation.isPending}
+                className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+                  profile.isFollowing
+                    ? 'bg-muted text-foreground hover:bg-muted/80'
+                    : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                }`}
+              >
+                {profile.isFollowing ? 'Following' : 'Follow'}
+              </button>
             )}
+            {isOwnProfile && (
+              <button
+                onClick={() => navigate('/profile/edit')}
+                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+              >
+                Edit Profile
+              </button>
+            )}
+          </div>
 
-            {/* Bio & Stats */}
-            <Card className="p-6 border-border mb-6">
-              <h2 className="text-lg font-bold text-primary mb-3">About</h2>
-              <p className="text-foreground mb-4">{user.bio || "No bio yet"}</p>
+          {/* Bio */}
+          {profile.bio && (
+            <p className="text-foreground mb-4">{profile.bio}</p>
+          )}
 
-              <div className="grid grid-cols-3 gap-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-primary">0</p>
-                  <p className="text-sm text-muted-foreground">Posts</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-primary">0</p>
-                  <p className="text-sm text-muted-foreground">Followers</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-primary">0</p>
-                  <p className="text-sm text-muted-foreground">Following</p>
-                </div>
+          {/* Profile Details */}
+          <div className="flex flex-wrap gap-4 mb-6 text-muted-foreground text-sm">
+            {profile.location && (
+              <div className="flex items-center gap-1">
+                <MapPin size={16} />
+                <span>{profile.location}</span>
               </div>
-            </Card>
+            )}
+            {profile.website && (
+              <div className="flex items-center gap-1">
+                <LinkIcon size={16} />
+                <a href={profile.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  {profile.website}
+                </a>
+              </div>
+            )}
+            {profile.joinedDate && (
+              <div className="flex items-center gap-1">
+                <Calendar size={16} />
+                <span>Joined {new Date(profile.joinedDate).toLocaleDateString()}</span>
+              </div>
+            )}
+          </div>
 
-            {/* Posts Grid */}
-            <Card className="p-6 border-border">
-              <h2 className="text-lg font-bold text-primary mb-4">Posts</h2>
+          {/* Stats */}
+          <div className="flex gap-6 mb-6 pb-6 border-b border-border">
+            <button className="hover:text-primary transition-colors">
+              <span className="font-bold text-foreground">{profile.postsCount}</span>
+              <span className="text-muted-foreground ml-1">Posts</span>
+            </button>
+            <button onClick={() => navigate(`/profile/${userId}/followers`)} className="hover:text-primary transition-colors">
+              <span className="font-bold text-foreground">{profile.followersCount}</span>
+              <span className="text-muted-foreground ml-1">Followers</span>
+            </button>
+            <button onClick={() => navigate(`/profile/${userId}/following`)} className="hover:text-primary transition-colors">
+              <span className="font-bold text-foreground">{profile.followingCount}</span>
+              <span className="text-muted-foreground ml-1">Following</span>
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex gap-6 mb-6 border-b border-border">
+            <button
+              onClick={() => setActiveTab('posts')}
+              className={`pb-3 font-medium transition-colors ${
+                activeTab === 'posts'
+                  ? 'text-primary border-b-2 border-primary'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Posts
+            </button>
+            <button
+              onClick={() => setActiveTab('about')}
+              className={`pb-3 font-medium transition-colors ${
+                activeTab === 'about'
+                  ? 'text-primary border-b-2 border-primary'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              About
+            </button>
+          </div>
+
+          {/* Tab Content */}
+          {activeTab === 'posts' ? (
+            postsLoading ? (
+              <div className="space-y-4">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="w-full h-32 rounded-lg" />
+                ))}
+              </div>
+            ) : postsData?.posts && postsData.posts.length > 0 ? (
+              <div className="space-y-4">
+                {postsData.posts.map(post => (
+                  <PostCard
+                    key={post.id}
+                    id={post.id}
+                    author={{
+                      id: post.authorId,
+                      name: post.authorName,
+                      avatar: post.authorAvatar,
+                    }}
+                    content={post.content}
+                    image={post.image}
+                    createdAt={new Date(post.createdAt)}
+                    likes={post.likes}
+                    comments={post.comments}
+                    shares={post.shares}
+                    isLiked={post.isLiked}
+                  />
+                ))}
+              </div>
+            ) : (
               <div className="text-center py-12">
                 <p className="text-muted-foreground">No posts yet</p>
               </div>
-            </Card>
-          </div>
-        </main>
+            )
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-semibold text-foreground mb-2">Bio</h3>
+                <p className="text-muted-foreground">{profile.bio || 'No bio added'}</p>
+              </div>
+              <div>
+                <h3 className="font-semibold text-foreground mb-2">Location</h3>
+                <p className="text-muted-foreground">{profile.location || 'Not specified'}</p>
+              </div>
+              <div>
+                <h3 className="font-semibold text-foreground mb-2">Website</h3>
+                {profile.website ? (
+                  <a href={profile.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                    {profile.website}
+                  </a>
+                ) : (
+                  <p className="text-muted-foreground">Not specified</p>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </SonesayeLayout>
   );
 }
