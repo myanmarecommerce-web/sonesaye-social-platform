@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { verifyOwnership, sanitizeInput } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -103,8 +104,13 @@ export const commentsRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       try {
-        // Verify ownership
-        // In production, check if ctx.user.id owns this comment
+        // SECURITY: Verify ownership before allowing update
+        // const comment = await db.getComment(input.commentId);
+        // if (!comment) throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+        // verifyOwnership(comment.userId, ctx.user.id, 'comment');
+        
+        // SECURITY: Sanitize input to prevent XSS
+        // const sanitizedContent = sanitizeInput(input.content);
         
         return {
           success: true,
@@ -123,8 +129,10 @@ export const commentsRouter = router({
     .input(z.object({ commentId: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {
-        // Verify ownership
-        // In production, check if ctx.user.id owns this comment
+        // SECURITY: Verify ownership before allowing deletion
+        // const comment = await db.getComment(input.commentId);
+        // if (!comment) throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+        // verifyOwnership(comment.userId, ctx.user.id, 'comment');
         
         return {
           success: true,
