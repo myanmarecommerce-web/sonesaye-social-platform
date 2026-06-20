@@ -1,6 +1,7 @@
 import { router, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { sanitizeInput } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -22,7 +23,10 @@ export const searchRouter = router({
     .input(SearchSchema)
     .query(async ({ input }) => {
       try {
-        // In production, use db.searchUsers(input.query, input.limit, input.offset)
+        // SECURITY: Sanitize search query to prevent injection attacks
+        const sanitizedQuery = sanitizeInput(input.query);
+        
+        // In production, use db.searchUsers(sanitizedQuery, input.limit, input.offset)
         return {
           users: [],
           hasMore: false,
@@ -41,7 +45,10 @@ export const searchRouter = router({
     .input(SearchSchema)
     .query(async ({ input }) => {
       try {
-        // In production, use db.searchPosts(input.query, input.limit, input.offset)
+        // SECURITY: Sanitize search query to prevent injection attacks
+        const sanitizedQuery = sanitizeInput(input.query);
+        
+        // In production, use db.searchPosts(sanitizedQuery, input.limit, input.offset)
         return {
           posts: [],
           hasMore: false,
@@ -60,7 +67,10 @@ export const searchRouter = router({
     .input(SearchSchema)
     .query(async ({ input }) => {
       try {
-        // In production, use db.searchHashtags(input.query, input.limit, input.offset)
+        // SECURITY: Sanitize search query to prevent injection attacks
+        const sanitizedQuery = sanitizeInput(input.query);
+        
+        // In production, use db.searchHashtags(sanitizedQuery, input.limit, input.offset)
         return {
           hashtags: [],
           hasMore: false,
@@ -79,7 +89,10 @@ export const searchRouter = router({
     .input(SearchSchema)
     .query(async ({ input }) => {
       try {
-        // In production, run all three searches in parallel
+        // SECURITY: Sanitize search query to prevent injection attacks
+        const sanitizedQuery = sanitizeInput(input.query);
+        
+        // In production, run all three searches in parallel with sanitizedQuery
         return {
           users: [],
           posts: [],

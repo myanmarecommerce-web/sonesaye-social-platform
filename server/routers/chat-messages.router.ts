@@ -35,8 +35,8 @@ export const chatMessagesRouter = router({
         // const isMember = await db.isConversationMember(input.conversationId, ctx.user.id);
         // if (!isMember) throw new TRPCError({ code: 'FORBIDDEN', message: 'Not a member' });
         
-        // SECURITY: Sanitize message content
-        // const sanitizedContent = sanitizeInput(input.content);
+        // SECURITY: Sanitize message content to prevent XSS attacks
+        const sanitizedContent = sanitizeInput(input.content);
         
         // In production:
         // 1. Create message record
@@ -96,8 +96,8 @@ export const chatMessagesRouter = router({
         // if (!message) throw new TRPCError({ code: 'NOT_FOUND', message: 'Message not found' });
         // verifyOwnership(message.senderId, ctx.user.id, 'message');
         
-        // SECURITY: Sanitize edited content
-        // const sanitizedContent = sanitizeInput(input.content);
+        // SECURITY: Sanitize edited content to prevent XSS attacks
+        const sanitizedContent = sanitizeInput(input.content);
         
         // In production:
         // 1. Update message content

@@ -33,6 +33,11 @@ export const marketplaceReviewsRouter = router({
     .input(CreateReviewSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Sanitize input to prevent XSS attacks
+        const sanitizedTitle = sanitizeInput(input.title);
+        const sanitizedComment = sanitizeInput(input.comment);
+        validateRating(input.rating);
+        
         // In production, verify user purchased this product
         const reviewId = `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         
@@ -40,6 +45,8 @@ export const marketplaceReviewsRouter = router({
           id: reviewId,
           userId: ctx.user.id,
           ...input,
+          title: sanitizedTitle,
+          comment: sanitizedComment,
           helpfulCount: 0,
           unhelpfulCount: 0,
           createdAt: new Date(),
@@ -118,8 +125,9 @@ export const marketplaceReviewsRouter = router({
         // verifyOwnership(review.userId, ctx.user.id, 'review');
         
         // SECURITY: Validate rating and sanitize comment
-        // if (input.rating) validateRating(input.rating);
-        // const sanitizedComment = input.comment ? sanitizeInput(input.comment) : undefined;
+        if (input.rating) validateRating(input.rating);
+        const sanitizedTitle = input.title ? sanitizeInput(input.title) : undefined;
+        const sanitizedComment = input.comment ? sanitizeInput(input.comment) : undefined;
         
         return {
           success: true,

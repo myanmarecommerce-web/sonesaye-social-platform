@@ -47,12 +47,18 @@ export const marketplaceProductsRouter = router({
     .input(CreateProductSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Sanitize input to prevent XSS attacks
+        const sanitizedName = sanitizeInput(input.name);
+        const sanitizedDescription = sanitizeInput(input.description);
+        
         const productId = `product_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         
         return {
           id: productId,
           sellerId: ctx.user.id,
           ...input,
+          name: sanitizedName,
+          description: sanitizedDescription,
           rating: 0,
           reviewCount: 0,
           salesCount: 0,
@@ -131,11 +137,12 @@ export const marketplaceProductsRouter = router({
         // verifySeller(product.sellerId, ctx.user.id);
         
         // SECURITY: Validate price and quantity
-        // if (input.price) validatePrice(input.price);
-        // if (input.inventory !== undefined) validateQuantity(input.inventory);
+        if (input.price) validatePrice(input.price);
+        if (input.inventory !== undefined) validateQuantity(input.inventory);
         
-        // SECURITY: Sanitize description
-        // const sanitizedDescription = input.description ? sanitizeInput(input.description) : undefined;
+        // SECURITY: Sanitize input to prevent XSS
+        const sanitizedName = input.name ? sanitizeInput(input.name) : undefined;
+        const sanitizedDescription = input.description ? sanitizeInput(input.description) : undefined;
         
         return {
           success: true,

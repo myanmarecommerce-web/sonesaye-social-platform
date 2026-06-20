@@ -32,13 +32,16 @@ export const commentsRouter = router({
     .input(CreateCommentSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Sanitize input to prevent XSS attacks
+        const sanitizedContent = sanitizeInput(input.content);
+        
         const commentId = `comment_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         
         return {
           id: commentId,
           postId: input.postId,
           userId: ctx.user.id,
-          content: input.content,
+          content: sanitizedContent,
           parentCommentId: input.parentCommentId,
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -110,7 +113,7 @@ export const commentsRouter = router({
         // verifyOwnership(comment.userId, ctx.user.id, 'comment');
         
         // SECURITY: Sanitize input to prevent XSS
-        // const sanitizedContent = sanitizeInput(input.content);
+        const sanitizedContent = sanitizeInput(input.content);
         
         return {
           success: true,

@@ -5,6 +5,7 @@ import { db } from '../db';
 import { posts, engagements } from '../../drizzle/schema-feed';
 import { users } from '../../drizzle/schema';
 import { eq, desc, and, or, ilike, sql } from 'drizzle-orm';
+import { sanitizeInput, verifyOwnership } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -43,12 +44,15 @@ export const postsRouter = router({
     .input(CreatePostSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Sanitize input to prevent XSS attacks
+        const sanitizedContent = sanitizeInput(input.content);
+        
         const postId = `post_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         
         const newPost = {
           id: postId,
           userId: ctx.user.id,
-          content: input.content,
+          content: sanitizedContent,
           postType: input.mediaUrls && input.mediaUrls.length > 0 
             ? (input.mediaUrls[0].type === 'video' ? 'video' : 'image')
             : 'text',
@@ -138,11 +142,12 @@ export const postsRouter = router({
         // SECURITY: Verify ownership before allowing update
         // const post = await db.getPost(input.postId);
         // if (!post) throw new TRPCError({ code: 'NOT_FOUND', message: 'Post not found' });
-        // if (post.userId !== ctx.user.id) {
-        //   throw new TRPCError({ code: 'FORBIDDEN', message: 'You can only edit your own posts' });
-        // }
+        // verifyOwnership(post.userId, ctx.user.id, 'post');
         
-        // In production, use db.updatePost(input.postId, input)
+        // SECURITY: Sanitize input to prevent XSS attacks
+        const sanitizedContent = input.content ? sanitizeInput(input.content) : undefined;
+        
+        // In production, use db.updatePost(input.postId, { ...input, content: sanitizedContent })
         return {
           success: true,
           postId: input.postId,

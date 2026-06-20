@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import { sanitizeInput } from '../_core/security';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -94,7 +95,12 @@ export const profilesRouter = router({
     .input(UpdateProfileSchema)
     .mutation(async ({ input, ctx }) => {
       try {
-        // In production, use db.updateUserProfile(ctx.user.id, input)
+        // SECURITY: Sanitize input to prevent XSS attacks
+        const sanitizedBio = input.bio ? sanitizeInput(input.bio) : undefined;
+        const sanitizedFullName = input.fullName ? sanitizeInput(input.fullName) : undefined;
+        const sanitizedLocation = input.location ? sanitizeInput(input.location) : undefined;
+        
+        // In production, use db.updateUserProfile(ctx.user.id, { ...input, bio: sanitizedBio, fullName: sanitizedFullName, location: sanitizedLocation })
         
         return {
           success: true,

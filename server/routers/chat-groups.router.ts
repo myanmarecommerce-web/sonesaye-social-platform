@@ -30,6 +30,10 @@ export const chatGroupsRouter = router({
     .input(CreateGroupSchema)
     .mutation(async ({ input, ctx }) => {
       try {
+        // SECURITY: Sanitize input to prevent XSS attacks
+        const sanitizedName = sanitizeInput(input.name);
+        const sanitizedDescription = input.description ? sanitizeInput(input.description) : undefined;
+        
         // In production:
         // 1. Create group record
         // 2. Add creator as admin
@@ -42,6 +46,8 @@ export const chatGroupsRouter = router({
           id: groupId,
           creatorId: ctx.user.id,
           ...input,
+          name: sanitizedName,
+          description: sanitizedDescription,
           memberCount: input.memberIds.length + 1,
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -117,9 +123,9 @@ export const chatGroupsRouter = router({
         // if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Group not found' });
         // verifyGroupAdmin(input.groupId, ctx.user.id);
         
-        // SECURITY: Sanitize group name and description
-        // const sanitizedName = input.name ? sanitizeInput(input.name) : undefined;
-        // const sanitizedDesc = input.description ? sanitizeInput(input.description) : undefined;
+        // SECURITY: Sanitize group name and description to prevent XSS
+        const sanitizedName = input.name ? sanitizeInput(input.name) : undefined;
+        const sanitizedDesc = input.description ? sanitizeInput(input.description) : undefined;
         
         // In production:
         // 1. Update group record
