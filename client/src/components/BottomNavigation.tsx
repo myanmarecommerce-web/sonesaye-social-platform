@@ -1,16 +1,13 @@
-import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
-import {
-  Home,
-  ShoppingBag,
-  Tv,
-  MessageCircle,
-} from "lucide-react";
+import { useLocation } from 'wouter';
+import { Home, ShoppingBag, MessageCircle, Bell, User } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface NavItem {
+  id: string;
   label: string;
   icon: React.ReactNode;
   href: string;
+  badge?: number;
 }
 
 /**
@@ -22,35 +19,43 @@ export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
 
   const navItems: NavItem[] = [
-    { label: "Feed", icon: <Home className="h-6 w-6" />, href: "/" },
-    { label: "Marketplace", icon: <ShoppingBag className="h-6 w-6" />, href: "/marketplace" },
-    { label: "Reels", icon: <Tv className="h-6 w-6" />, href: "/reels" },
-    { label: "Sonesaye", icon: <MessageCircle className="h-6 w-6" />, href: "/sonesaye-chat" },
+    { id: 'home', label: 'Home', icon: <Home size={24} />, href: '/' },
+    { id: 'marketplace', label: 'Shop', icon: <ShoppingBag size={24} />, href: '/marketplace' },
+    { id: 'chat', label: 'Chat', icon: <MessageCircle size={24} />, href: '/sonesaye-chat', badge: 0 },
+    { id: 'notifications', label: 'Alerts', icon: <Bell size={24} />, href: '/notifications', badge: 0 },
+    { id: 'profile', label: 'Profile', icon: <User size={24} />, href: '/profile/me' },
   ];
 
+  const isActive = (href: string) => {
+    if (href === '/') return location === '/';
+    return location.startsWith(href);
+  };
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 md:hidden bg-white border-t border-border shadow-lg z-50">
-      <div className="flex justify-around items-center h-16">
-        {navItems.map((item) => {
-          const isActive = location === item.href;
-          return (
-            <Button
-              key={item.href}
-              variant="ghost"
-              className={`flex flex-col items-center justify-center h-16 w-full rounded-none transition-colors ${
-                isActive
-                  ? "text-primary bg-secondary"
-                  : "text-muted-foreground hover:text-primary"
-              }`}
-              onClick={() => setLocation(item.href)}
-            >
-              <div className="flex flex-col items-center gap-1">
-                {item.icon}
-                <span className="text-xs font-semibold">{item.label}</span>
-              </div>
-            </Button>
-          );
-        })}
+    <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border md:hidden z-40 shadow-lg">
+      <div className="flex items-center justify-around h-16">
+        {navItems.map((item) => (
+          <button
+            key={item.id}
+            onClick={() => setLocation(item.href)}
+            className={cn(
+              'flex flex-col items-center justify-center w-full h-full gap-1 transition-colors relative',
+              isActive(item.href)
+                ? 'text-primary'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+            aria-label={item.label}
+            title={item.label}
+          >
+            {item.icon}
+            <span className="text-xs font-medium">{item.label}</span>
+            {item.badge !== undefined && item.badge > 0 && (
+              <span className="absolute top-1 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-accent rounded-full">
+                {item.badge > 9 ? '9+' : item.badge}
+              </span>
+            )}
+          </button>
+        ))}
       </div>
     </nav>
   );

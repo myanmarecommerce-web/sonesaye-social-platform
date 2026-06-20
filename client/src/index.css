@@ -43,76 +43,89 @@
 }
 
 :root {
-  /* Navy Blue, Gold, White Theme */
-  --primary: #001f3f; /* Navy Blue */
+  /* Sonesaye Color Scheme - Light Mode */
+  --primary: #0A66C2; /* Modern Blue */
   --primary-foreground: #ffffff; /* White */
-  --sidebar-primary: #001f3f; /* Navy Blue */
-  --sidebar-primary-foreground: #ffffff; /* White */
-  --chart-1: #d4af37; /* Gold */
-  --chart-2: #001f3f; /* Navy Blue */
-  --chart-3: #003d66; /* Darker Navy */
-  --chart-4: #001f3f; /* Navy Blue */
-  --chart-5: #000f1f; /* Very Dark Navy */
-  --radius: 0.65rem;
-  --background: #ffffff; /* White */
-  --foreground: #001f3f; /* Navy Blue */
-  --card: #ffffff; /* White */
-  --card-foreground: #001f3f; /* Navy Blue */
-  --popover: #ffffff; /* White */
-  --popover-foreground: #001f3f; /* Navy Blue */
-  --secondary: #f5f5f5; /* Light Gray */
-  --secondary-foreground: #001f3f; /* Navy Blue */
-  --muted: #e8e8e8; /* Muted Gray */
-  --muted-foreground: #666666; /* Medium Gray */
-  --accent: #d4af37; /* Gold */
-  --accent-foreground: #001f3f; /* Navy Blue */
-  --destructive: #dc2626; /* Red */
+  --secondary: #00A86B; /* Success Green */
+  --secondary-foreground: #ffffff; /* White */
+  --accent: #FF6B35; /* Marketplace Orange */
+  --accent-foreground: #ffffff; /* White */
+  
+  --background: #F5F7FA; /* Light Background */
+  --foreground: #1F2937; /* Dark Text */
+  --card: #ffffff; /* White Card */
+  --card-foreground: #1F2937; /* Dark Text */
+  --popover: #ffffff; /* White Popover */
+  --popover-foreground: #1F2937; /* Dark Text */
+  
+  --muted: #E5E7EB; /* Muted Gray */
+  --muted-foreground: #6B7280; /* Medium Gray */
+  --destructive: #EF4444; /* Red */
   --destructive-foreground: #ffffff; /* White */
-  --border: #e0e0e0; /* Light Border */
-  --input: #f9f9f9; /* Very Light Gray */
-  --ring: #d4af37; /* Gold Ring */
-  --sidebar: #ffffff; /* White */
-  --sidebar-foreground: #001f3f; /* Navy Blue */
-  --sidebar-accent: #d4af37; /* Gold */
-  --sidebar-accent-foreground: #001f3f; /* Navy Blue */
-  --sidebar-border: #e0e0e0; /* Light Border */
-  --sidebar-ring: #d4af37; /* Gold Ring */
+  
+  --border: #D1D5DB; /* Light Border */
+  --input: #F9FAFB; /* Very Light Input */
+  --ring: #0A66C2; /* Blue Ring */
+  
+  --sidebar: #ffffff; /* White Sidebar */
+  --sidebar-foreground: #1F2937; /* Dark Text */
+  --sidebar-primary: #0A66C2; /* Blue Primary */
+  --sidebar-primary-foreground: #ffffff; /* White */
+  --sidebar-accent: #FF6B35; /* Orange Accent */
+  --sidebar-accent-foreground: #ffffff; /* White */
+  --sidebar-border: #D1D5DB; /* Light Border */
+  --sidebar-ring: #0A66C2; /* Blue Ring */
+  
+  /* Chart Colors */
+  --chart-1: #0A66C2; /* Blue */
+  --chart-2: #00A86B; /* Green */
+  --chart-3: #FF6B35; /* Orange */
+  --chart-4: #8B5CF6; /* Purple */
+  --chart-5: #EC4899; /* Pink */
+  
+  --radius: 0.5rem;
 }
 
 .dark {
-  /* Navy Blue, Gold, White Theme (Dark Mode) */
-  --primary: #001f3f; /* Navy Blue */
+  /* Sonesaye Color Scheme - Dark Mode */
+  --primary: #0A66C2; /* Modern Blue */
   --primary-foreground: #ffffff; /* White */
-  --sidebar-primary: #001f3f; /* Navy Blue */
-  --sidebar-primary-foreground: #ffffff; /* White */
-  --background: #0a1428; /* Very Dark Navy */
-  --foreground: #ffffff; /* White */
-  --card: #1a2a3f; /* Dark Navy Card */
-  --card-foreground: #ffffff; /* White */
-  --popover: #1a2a3f; /* Dark Navy Popover */
-  --popover-foreground: #ffffff; /* White */
-  --secondary: #2a3a4f; /* Dark Secondary */
-  --secondary-foreground: #e0e0e0; /* Light Gray */
-  --muted: #3a4a5f; /* Muted Dark */
-  --muted-foreground: #a0a0a0; /* Medium Gray */
-  --accent: #d4af37; /* Gold */
-  --accent-foreground: #001f3f; /* Navy Blue */
-  --destructive: #ff6b6b; /* Light Red */
+  --secondary: #00A86B; /* Success Green */
+  --secondary-foreground: #ffffff; /* White */
+  --accent: #FF6B35; /* Marketplace Orange */
+  --accent-foreground: #ffffff; /* White */
+  
+  --background: #0F172A; /* Very Dark Background */
+  --foreground: #F1F5F9; /* Light Text */
+  --card: #1E293B; /* Dark Card */
+  --card-foreground: #F1F5F9; /* Light Text */
+  --popover: #1E293B; /* Dark Popover */
+  --popover-foreground: #F1F5F9; /* Light Text */
+  
+  --muted: #334155; /* Muted Dark */
+  --muted-foreground: #CBD5E1; /* Light Gray */
+  --destructive: #F87171; /* Light Red */
   --destructive-foreground: #ffffff; /* White */
-  --border: #2a3a4f; /* Dark Border */
-  --input: #1a2a3f; /* Dark Input */
-  --ring: #d4af37; /* Gold Ring */
-  --chart-1: #d4af37; /* Gold */
-  --chart-2: #4a9eff; /* Light Blue */
-  --chart-3: #6bb3ff; /* Lighter Blue */
-  --chart-4: #8ac7ff; /* Even Lighter Blue */
-  --chart-5: #aaddff; /* Lightest Blue */
-  --sidebar: #1a2a3f; /* Dark Navy Sidebar */
-  --sidebar-foreground: #ffffff; /* White */
-  --sidebar-accent: #d4af37; /* Gold */
-  --sidebar-accent-foreground: #001f3f; /* Navy Blue */
-  --sidebar-border: #2a3a4f; /* Dark Border */
-  --sidebar-ring: #d4af37; /* Gold Ring */
+  
+  --border: #334155; /* Dark Border */
+  --input: #1E293B; /* Dark Input */
+  --ring: #0A66C2; /* Blue Ring */
+  
+  --sidebar: #1E293B; /* Dark Sidebar */
+  --sidebar-foreground: #F1F5F9; /* Light Text */
+  --sidebar-primary: #0A66C2; /* Blue Primary */
+  --sidebar-primary-foreground: #ffffff; /* White */
+  --sidebar-accent: #FF6B35; /* Orange Accent */
+  --sidebar-accent-foreground: #ffffff; /* White */
+  --sidebar-border: #334155; /* Dark Border */
+  --sidebar-ring: #0A66C2; /* Blue Ring */
+  
+  /* Chart Colors */
+  --chart-1: #3B82F6; /* Light Blue */
+  --chart-2: #10B981; /* Light Green */
+  --chart-3: #FB923C; /* Light Orange */
+  --chart-4: #A78BFA; /* Light Purple */
+  --chart-5: #F472B6; /* Light Pink */
 }
 
 @layer base {
@@ -138,16 +151,6 @@
 @layer components {
   /**
    * Custom container utility that centers content and adds responsive padding.
-   *
-   * This overrides Tailwind's default container behavior to:
-   * - Auto-center content (mx-auto)
-   * - Add responsive horizontal padding
-   * - Set max-width for large screens
-   *
-   * Usage: <div className="container">...</div>
-   *
-   * For custom widths, use max-w-* utilities directly:
-   * <div className="max-w-6xl mx-auto px-4">...</div>
    */
   .container {
     width: 100%;
@@ -176,4 +179,152 @@
       max-width: 1280px; /* Standard content width */
     }
   }
+
+  /* Sonesaye Design System Utilities */
+  
+  /* Primary Button */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80 transition-colors px-4 py-2 rounded-md font-medium;
+  }
+
+  /* Secondary Button */
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/90 active:bg-secondary/80 transition-colors px-4 py-2 rounded-md font-medium;
+  }
+
+  /* Accent Button (Marketplace) */
+  .btn-accent {
+    @apply bg-accent text-accent-foreground hover:bg-accent/90 active:bg-accent/80 transition-colors px-4 py-2 rounded-md font-medium;
+  }
+
+  /* Outline Button */
+  .btn-outline {
+    @apply border-2 border-primary text-primary hover:bg-primary/5 active:bg-primary/10 transition-colors px-4 py-2 rounded-md font-medium;
+  }
+
+  /* Card Component */
+  .card {
+    @apply bg-card text-card-foreground rounded-lg border border-border shadow-sm;
+  }
+
+  /* Feed Card with Hover */
+  .feed-card {
+    @apply card hover:shadow-md transition-shadow;
+  }
+
+  /* Section Heading */
+  .section-heading {
+    @apply text-2xl font-bold text-foreground;
+  }
+
+  /* Subheading */
+  .subheading {
+    @apply text-lg font-semibold text-foreground;
+  }
+
+  /* Muted Text */
+  .text-muted {
+    @apply text-muted-foreground;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary;
+  }
+
+  /* Badge Success */
+  .badge-success {
+    @apply bg-secondary/10 text-secondary;
+  }
+
+  /* Badge Accent */
+  .badge-accent {
+    @apply bg-accent/10 text-accent;
+  }
+
+  /* Input Focus Ring */
+  .input-focus {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background;
+  }
+
+  /* Divider */
+  .divider {
+    @apply border-t border-border;
+  }
+
+  /* Avatar */
+  .avatar {
+    @apply inline-flex items-center justify-center rounded-full bg-primary/10 text-primary font-semibold;
+  }
+
+  /* Avatar Small */
+  .avatar-sm {
+    @apply avatar h-8 w-8 text-xs;
+  }
+
+  /* Avatar Medium */
+  .avatar-md {
+    @apply avatar h-10 w-10 text-sm;
+  }
+
+  /* Avatar Large */
+  .avatar-lg {
+    @apply avatar h-12 w-12 text-base;
+  }
+
+  /* Reaction Button */
+  .reaction-btn {
+    @apply inline-flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium border border-border hover:bg-muted transition-colors;
+  }
+
+  /* Reaction Active */
+  .reaction-btn-active {
+    @apply bg-primary/10 text-primary border-primary;
+  }
+
+  /* Loading Skeleton */
+  .skeleton {
+    @apply bg-muted animate-pulse rounded;
+  }
+
+  /* Smooth Transitions */
+  .transition-smooth {
+    @apply transition-all duration-200 ease-in-out;
+  }
+}
+
+/* Font Configuration */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+}
+
+/* Myanmar Text Support */
+.myanmar-text {
+  font-family: 'Noto Sans Myanmar', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Smooth Scroll Behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
 }
