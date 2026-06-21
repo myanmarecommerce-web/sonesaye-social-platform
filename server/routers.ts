@@ -36,6 +36,7 @@ import { liveShoppingOptimizationRouter } from "./routers/live-shopping-optimiza
 import { platformGovernanceRouter } from "./routers/platform-governance.router";
 import { scalabilityValidationRouter } from "./routers/scalability-validation.router";
 import { phase21ReportingRouter } from "./routers/phase21-reporting.router";
+import { searchV2Router } from "./routers/search-v2.router";
 
 export const appRouter = router({
   auth: router({
@@ -68,6 +69,7 @@ export const appRouter = router({
   platformGovernance: platformGovernanceRouter,
   scalabilityValidation: scalabilityValidationRouter,
   phase21Reporting: phase21ReportingRouter,
+  searchV2: searchV2Router,
 
   // User Profile
   user: router({
