@@ -16,6 +16,10 @@ import { rankingService } from '../services/ranking.service';
 import { indexWorkerService } from '../services/index-worker.service';
 import { cacheService, withCache } from '../_core/cache-service';
 import { searchPersistenceService } from '../services/search-persistence.service';
+import { searchPerformanceOptimizer, QueryOptimizer } from '../services/search-performance-optimizer';
+import { rankingIntelligenceService } from '../services/ranking-intelligence.service';
+import { fuzzySearchService } from '../services/fuzzy-search.service';
+import { searchAnalyticsService } from '../services/search-analytics.service';
 import { TRPCError } from '@trpc/server';
 
 /**

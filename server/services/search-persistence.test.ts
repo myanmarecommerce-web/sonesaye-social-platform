@@ -253,7 +253,7 @@ describe('SearchPersistenceService', () => {
       };
 
       await service.insertRankingMetadata(record);
-      const retrieved = await service.getRankingMetadata('index-2');
+      const retrieved = await service.getRankingMetadata('rank-2');
 
       expect(retrieved).toBeDefined();
       expect(retrieved?.finalScore).toBe(80.0);
