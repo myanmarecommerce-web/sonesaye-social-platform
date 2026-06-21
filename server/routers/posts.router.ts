@@ -225,4 +225,59 @@ export const postsRouter = router({
         });
       }
     }),
+
+  // Get feed
+  getFeed: protectedProcedure
+    .input(PaginationSchema)
+    .query(async ({ input, ctx }) => {
+      try {
+        // Return mock feed data matching Feed.tsx expectations
+        return {
+          posts: [],
+          hasMore: false,
+          nextCursor: undefined,
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'Failed to fetch feed',
+        });
+      }
+    }),
+
+  // Like post
+  like: protectedProcedure
+    .input(z.object({ postId: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        return {
+          success: true,
+          postId: input.postId,
+          likeCount: 1,
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'Failed to like post',
+        });
+      }
+    }),
+
+  // Unlike post
+  unlike: protectedProcedure
+    .input(z.object({ postId: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        return {
+          success: true,
+          postId: input.postId,
+          likeCount: 0,
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'Failed to unlike post',
+        });
+      }
+    }),
 });
