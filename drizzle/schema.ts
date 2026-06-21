@@ -487,3 +487,6 @@ export * from './schema-verification-documents';
 
 // Social schema (friendships, relationships, profiles)
 export * from './schema-social';
+
+// Search schema (Phase 4B - search persistence)
+export * from './schema-search';

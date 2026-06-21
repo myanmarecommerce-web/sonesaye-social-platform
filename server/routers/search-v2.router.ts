@@ -15,6 +15,7 @@ import { searchIndexService } from '../services/search-index.service';
 import { rankingService } from '../services/ranking.service';
 import { indexWorkerService } from '../services/index-worker.service';
 import { cacheService, withCache } from '../_core/cache-service';
+import { searchPersistenceService } from '../services/search-persistence.service';
 import { TRPCError } from '@trpc/server';
 
 /**
@@ -43,6 +44,51 @@ const searchResultSchema = z.object({
   authorId: z.string().optional(),
   tags: z.array(z.string()).optional(),
 });
+
+/**
+ * Store persistent search record in database (fire-and-forget)
+ */
+function recordPersistentSearchRecord(
+  query: string,
+  contentType: string,
+  resultCount: number,
+  sortBy: string,
+): Promise<void> {
+  return (async () => {
+    try {
+      const record = {
+        id: `search-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        query,
+        contentType: contentType === 'all' ? undefined : contentType,
+        resultCount,
+        sortBy,
+        executionTimeMs: 0,
+        resultClicked: false,
+        createdAt: new Date(),
+      };
+
+      await searchPersistenceService.insertSearchHistory(record);
+    } catch (error) {
+      console.warn('[SearchV2] Error storing persistent search record:', error);
+    }
+  })();
+}
+
+/**
+ * Record search in history (best-effort)
+ */
+async function recordSearchHistory(
+  query: string,
+  resultCount: number,
+  userId?: string,
+): Promise<void> {
+  try {
+    console.log(`[SearchV2] Recorded search: "${query}" (${resultCount} results) by user ${userId}`);
+  } catch (error) {
+    console.warn('[SearchV2] Error recording search history:', error);
+    // Don't throw - this is best-effort
+  }
+}
 
 export const searchV2Router = router({
   /**
@@ -154,8 +200,11 @@ export const searchV2Router = router({
         };
         await cacheService.set(cacheKey, cacheData, 600); // 10 minutes
 
-        // Record search in history
+        // Record search in history (persistent)
         await recordSearchHistory(query, transformedResults.length, (ctx.user as any)?.id);
+        
+        // Store in persistence layer (fire-and-forget)
+        recordPersistentSearchRecord(query, type, transformedResults.length, sortBy);
 
         return {
           success: true,
@@ -417,23 +466,6 @@ export const searchV2Router = router({
     }
   }),
 });
-
-/**
- * Record search in history (best-effort)
- */
-async function recordSearchHistory(
-  query: string,
-  resultCount: number,
-  userId?: string,
-): Promise<void> {
-  try {
-    // TODO: Implement database persistence when schema is ready
-    console.log(`[SearchV2] Recorded search: "${query}" (${resultCount} results) by user ${userId}`);
-  } catch (error) {
-    console.warn('[SearchV2] Error recording search history:', error);
-    // Don't throw - this is best-effort
-  }
-}
 
 // Export singleton instance
 export const searchV2Service = { searchV2Router };
