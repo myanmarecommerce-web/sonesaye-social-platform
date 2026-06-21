@@ -95,7 +95,7 @@ export default function Feed() {
 
   const handleCreatePost = useCallback(
     (content: string, image?: File) => {
-      createPostMutation.mutate({ content, image });
+      createPostMutation.mutate({ content, images: image ? [URL.createObjectURL(image)] : undefined });
     },
     [createPostMutation]
   );
@@ -117,8 +117,8 @@ export default function Feed() {
         {/* Create Post Card */}
         {user && (
           <CreatePostCard
-            userName={user.name}
-            userAvatar={user.avatar}
+            userName={user.displayName || 'User'}
+            userAvatar={user.avatar || undefined}
             onSubmit={handleCreatePost}
             isLoading={createPostMutation.isPending}
           />

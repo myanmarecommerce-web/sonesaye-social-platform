@@ -7,6 +7,31 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Send, Paperclip, Phone, Video, MoreVertical, Search, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 
+interface ConversationItem {
+  id: string;
+  type: 'direct' | 'group';
+  name: string | null;
+  description: string | null;
+  avatarUrl: string | null;
+  createdBy: string;
+  memberCount: number | null;
+  messageCount: number | null;
+  lastMessageAt: Date | null;
+  updatedAt: Date;
+}
+
+interface MessageItem {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  type: 'text' | 'image' | 'video' | 'voice' | 'file' | 'system';
+  content: string | null;
+  mediaUrl: string | null;
+  mediaType: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export default function Chat() {
   const { user } = useAuth();
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
@@ -15,15 +40,15 @@ export default function Chat() {
   const [showNewChat, setShowNewChat] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Fetch conversations
-  const { data: conversations, isLoading: conversationsLoading } = trpc.chat.getConversations.useQuery(
-    { userId: user?.id || '' },
+  // Fetch conversations - match actual router schema: { limit, offset, search }
+  const { data: conversationsData, isLoading: conversationsLoading } = trpc.chat.getConversations.useQuery(
+    { limit: 50, offset: 0, search: searchQuery || undefined },
     { enabled: !!user?.id, refetchInterval: 3000 }
   );
 
   // Fetch messages for selected conversation
-  const { data: messages, isLoading: messagesLoading } = trpc.chat.getMessages.useQuery(
-    { conversationId: selectedConversation || '' },
+  const { data: messagesData, isLoading: messagesLoading } = trpc.chat.getMessages.useQuery(
+    { conversationId: selectedConversation || '', limit: 50, offset: 0 },
     { enabled: !!selectedConversation, refetchInterval: 2000 }
   );
 
@@ -34,27 +59,31 @@ export default function Chat() {
       trpc.useUtils().chat.getMessages.invalidate();
       trpc.useUtils().chat.getConversations.invalidate();
     },
-    onError: (error) => {
+    onError: (error: { message?: string }) => {
       toast.error(error.message || 'Failed to send message');
     },
   });
 
   // Create new conversation mutation
   const createConversationMutation = trpc.chat.createConversation.useMutation({
-    onSuccess: (data) => {
+    onSuccess: (data: { id: string }) => {
       setSelectedConversation(data.id);
       setShowNewChat(false);
       trpc.useUtils().chat.getConversations.invalidate();
     },
-    onError: (error) => {
+    onError: (error: { message?: string }) => {
       toast.error(error.message || 'Failed to create conversation');
     },
   });
 
+  // Extract items from response objects
+  const conversations = conversationsData?.items || [];
+  const messagesList = messagesData?.items || [];
+
   // Auto-scroll to latest message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messagesList]);
 
   const handleSendMessage = () => {
     if (!messageInput.trim() || !selectedConversation) return;
@@ -72,10 +101,10 @@ export default function Chat() {
     }
   };
 
-  const selectedConv = conversations?.find(c => c.id === selectedConversation);
-  const filteredConversations = conversations?.filter(c =>
-    c.participantName.toLowerCase().includes(searchQuery.toLowerCase())
-  ) || [];
+  const selectedConv = conversations.find((c: ConversationItem) => c.id === selectedConversation);
+  const filteredConversations = conversations.filter((c: ConversationItem) =>
+    (c.name || '').toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <SonesayeLayout headerTitle="Chat">
@@ -117,7 +146,7 @@ export default function Chat() {
               </div>
             ) : filteredConversations.length > 0 ? (
               <div className="space-y-1 p-2">
-                {filteredConversations.map(conv => (
+                {filteredConversations.map((conv: ConversationItem) => (
                   <button
                     key={conv.id}
                     onClick={() => setSelectedConversation(conv.id)}
@@ -128,28 +157,20 @@ export default function Chat() {
                     }`}
                   >
                     <div className="relative flex-shrink-0">
-                      <Avatar name={conv.participantName} src={conv.participantAvatar} size="md" />
-                      {conv.isOnline && (
-                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-secondary rounded-full border-2 border-card" />
-                      )}
+                      <Avatar name={conv.name || 'Chat'} src={conv.avatarUrl || undefined} size="md" />
                     </div>
 
                     <div className="flex-1 min-w-0 text-left">
-                      <p className="font-semibold text-foreground truncate">{conv.participantName}</p>
-                      <p className={`text-sm truncate ${
-                        conv.unreadCount > 0 ? 'text-foreground font-medium' : 'text-muted-foreground'
-                      }`}>
-                        {conv.lastMessage}
+                      <p className="font-semibold text-foreground truncate">{conv.name || 'Direct Message'}</p>
+                      <p className="text-sm truncate text-muted-foreground">
+                        {conv.messageCount ? `${conv.messageCount} messages` : 'No messages yet'}
                       </p>
                     </div>
 
                     <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                      <span className="text-xs text-muted-foreground">{conv.lastMessageTime}</span>
-                      {conv.unreadCount > 0 && (
-                        <span className="px-2 py-1 bg-accent text-accent-foreground text-xs rounded-full font-semibold">
-                          {conv.unreadCount}
-                        </span>
-                      )}
+                      <span className="text-xs text-muted-foreground">
+                        {conv.lastMessageAt ? new Date(conv.lastMessageAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                      </span>
                     </div>
                   </button>
                 ))}
@@ -168,11 +189,11 @@ export default function Chat() {
             {/* Chat Header */}
             <div className="flex items-center justify-between p-4 border-b border-border">
               <div className="flex items-center gap-3">
-                <Avatar name={selectedConv?.participantName || ''} src={selectedConv?.participantAvatar} size="md" />
+                <Avatar name={selectedConv?.name || 'Chat'} src={selectedConv?.avatarUrl || undefined} size="md" />
                 <div>
-                  <p className="font-semibold text-foreground">{selectedConv?.participantName}</p>
+                  <p className="font-semibold text-foreground">{selectedConv?.name || 'Direct Message'}</p>
                   <p className="text-xs text-muted-foreground">
-                    {selectedConv?.isOnline ? 'Active now' : 'Offline'}
+                    {selectedConv?.memberCount ? `${selectedConv.memberCount} members` : 'Active'}
                   </p>
                 </div>
               </div>
@@ -198,15 +219,15 @@ export default function Chat() {
                     <Skeleton key={i} className="h-12 w-3/4" />
                   ))}
                 </div>
-              ) : messages && messages.length > 0 ? (
+              ) : messagesList.length > 0 ? (
                 <>
-                  {messages.map(msg => (
+                  {messagesList.map((msg: MessageItem) => (
                     <div
                       key={msg.id}
                       className={`flex gap-3 ${msg.senderId === user?.id ? 'justify-end' : 'justify-start'}`}
                     >
                       {msg.senderId !== user?.id && (
-                        <Avatar name={msg.senderName} src={msg.senderAvatar} size="sm" />
+                        <Avatar name="User" size="sm" />
                       )}
 
                       <div
@@ -220,7 +241,7 @@ export default function Chat() {
                         <p className={`text-xs mt-1 ${
                           msg.senderId === user?.id ? 'text-primary-foreground/70' : 'text-muted-foreground'
                         }`}>
-                          {msg.timestamp}
+                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
                     </div>

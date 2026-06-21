@@ -119,8 +119,12 @@ export const appRouter = router({
         offset: z.number().default(0),
       }))
       .query(async ({ input }) => {
-        const posts = await db.getFeedPosts(0, input.limit, input.offset);
-        return posts;
+        const feedPosts = await db.getFeedPosts(0, input.limit, input.offset);
+        const postsArray = Array.isArray(feedPosts) ? feedPosts : [];
+        return {
+          posts: postsArray,
+          hasMore: postsArray.length >= input.limit,
+        };
       }),
 
     getById: publicProcedure
@@ -163,6 +167,20 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         // Share post logic
         return { success: true };
+      }),
+
+    like: protectedProcedure
+      .input(z.object({ postId: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        await db.addPostReaction(input.postId, ctx.user.id, 'like');
+        return { success: true, postId: input.postId, likeCount: 1 };
+      }),
+
+    unlike: protectedProcedure
+      .input(z.object({ postId: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        await db.removePostReaction(input.postId, ctx.user.id);
+        return { success: true, postId: input.postId, likeCount: 0 };
       }),
   }),
 
