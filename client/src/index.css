@@ -202,14 +202,12 @@
     @apply border-2 border-primary text-primary hover:bg-primary/5 active:bg-primary/10 transition-colors px-4 py-2 rounded-md font-medium;
   }
 
-  /* Card Component */
-  .card {
-    @apply bg-card text-card-foreground rounded-lg border border-border shadow-sm;
-  }
+  /* Card Component - Replaced with utility classes for Tailwind 4 compatibility */
+  /* Use: bg-card text-card-foreground rounded-lg border border-border shadow-sm */
 
   /* Feed Card with Hover */
   .feed-card {
-    @apply card hover:shadow-md transition-shadow;
+    @apply bg-card text-card-foreground rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow;
   }
 
   /* Section Heading */
@@ -252,45 +250,14 @@
     @apply border-t border-border;
   }
 
-  /* Avatar */
-  .avatar {
-    @apply inline-flex items-center justify-center rounded-full bg-primary/10 text-primary font-semibold;
-  }
+  /* Avatar - Use utility classes directly: inline-flex items-center justify-center rounded-full bg-primary/10 text-primary font-semibold */
+  /* Avatar sizes: h-8 w-8, h-10 w-10, h-12 w-12 */
 
-  /* Avatar Small */
-  .avatar-sm {
-    @apply avatar h-8 w-8 text-xs;
-  }
+  /* Reaction Button - Use utility classes: inline-flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium border border-border hover:bg-muted transition-colors */
+  /* Reaction Active - Use utility classes: bg-primary/10 text-primary border-primary */
 
-  /* Avatar Medium */
-  .avatar-md {
-    @apply avatar h-10 w-10 text-sm;
-  }
-
-  /* Avatar Large */
-  .avatar-lg {
-    @apply avatar h-12 w-12 text-base;
-  }
-
-  /* Reaction Button */
-  .reaction-btn {
-    @apply inline-flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium border border-border hover:bg-muted transition-colors;
-  }
-
-  /* Reaction Active */
-  .reaction-btn-active {
-    @apply bg-primary/10 text-primary border-primary;
-  }
-
-  /* Loading Skeleton */
-  .skeleton {
-    @apply bg-muted animate-pulse rounded;
-  }
-
-  /* Smooth Transitions */
-  .transition-smooth {
-    @apply transition-all duration-200 ease-in-out;
-  }
+  /* Loading Skeleton - Use utility classes: bg-muted animate-pulse rounded */
+  /* Smooth Transitions - Use utility classes: transition-all duration-200 ease-in-out */
 }
 
 /* Font Configuration */

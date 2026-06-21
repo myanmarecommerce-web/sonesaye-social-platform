@@ -29,7 +29,7 @@ const PLACEHOLDER_AVATARS = [
   "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop",
 ];
 
-export default function Avatar({ name = "User", src, size = "md", className = "" }: AvatarProps) {
+function Avatar({ name = "User", src, size = "md", className = "" }: AvatarProps) {
   const sizeClasses = {
     sm: "h-8 w-8 text-xs",
     md: "h-10 w-10 text-sm",
@@ -91,3 +91,6 @@ export default function Avatar({ name = "User", src, size = "md", className = ""
     </div>
   );
 }
+
+export { Avatar };
+export default Avatar;
