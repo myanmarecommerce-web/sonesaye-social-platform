@@ -1,151 +1,348 @@
-import { useState } from "react";
-import { useAuth } from "@/_core/hooks/useAuth";
-import SocialHeader from "@/components/SocialHeader";
-import SocialSidebar from "@/components/SocialSidebar";
-import ImagePlaceholder from "@/components/ImagePlaceholder";
-import { trpc } from "@/lib/trpc";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
-import { Search, ShoppingBag, Heart } from "lucide-react";
-import { Loader2 } from "lucide-react";
-import { useVerifiedBadge } from "@/hooks/useVerifiedBadge";
-import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { useState, useCallback, useEffect } from 'react';
+import { SonesayeLayout } from '@/components/SonesayeLayout';
+import { Avatar } from '@/components/Avatar';
+import { useAuth } from '@/contexts/AuthContext';
+import { trpc } from '@/lib/trpc';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Heart, Grid3x3, List, ChevronDown } from 'lucide-react';
+import { useLocation } from 'wouter';
+import { toast } from 'sonner';
 
-const CATEGORIES = ["Electronics", "Fashion", "Home", "Sports", "Books", "Other"];
-
-function ProductCard({ product }: { product: any }) {
-  const { shouldShowBadge } = useVerifiedBadge({
-    userId: product.sellerId || '',
-    accountType: 'business',
-    enabled: !!product.sellerId,
-  });
-
-  return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-border">
-      {/* Product Image */}
-      <ImagePlaceholder
-        alt={product.title}
-        type="product"
-        index={product.id}
-        className="w-full h-48"
-      />
-
-      {/* Product Info */}
-      <div className="p-4">
-        <h3 className="font-semibold text-foreground truncate">{product.title}</h3>
-        <p className="text-sm text-muted-foreground mb-2 line-clamp-2">{product.description}</p>
-
-        {/* Seller Info */}
-        {product.sellerName && (
-          <div className="flex items-center gap-1 mb-2 text-xs text-muted-foreground">
-            <span>{product.sellerName}</span>
-            {shouldShowBadge && <VerifiedBadge size="sm" />}
-          </div>
-        )}
-
-        {/* Price */}
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-lg font-bold text-accent">
-            ${parseFloat(product.price).toFixed(2)}
-          </span>
-          <span className="text-xs bg-secondary text-foreground px-2 py-1 rounded">
-            {product.category}
-          </span>
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-2">
-          <Button className="flex-1 bg-primary text-primary-foreground hover:opacity-90 text-sm">
-            View
-          </Button>
-          <Button variant="outline" size="icon" className="border-border">
-            <Heart className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-    </Card>
-  );
+interface FilterState {
+  category: string;
+  search: string;
+  minPrice: number;
+  maxPrice: number;
+  sortBy: 'newest' | 'popular' | 'price-low' | 'price-high';
 }
 
 export default function Marketplace() {
-  const { isAuthenticated } = useAuth();
-  const [selectedCategory, setSelectedCategory] = useState("Electronics");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [, navigate] = useLocation();
+  const { user } = useAuth();
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [filters, setFilters] = useState<FilterState>({
+    category: 'all',
+    search: '',
+    minPrice: 0,
+    maxPrice: 10000,
+    sortBy: 'newest',
+  });
+  const [showFilters, setShowFilters] = useState(false);
+  const [offset, setOffset] = useState(0);
+  const [allProducts, setAllProducts] = useState<any[]>([]);
 
-  const { data: products, isLoading } = trpc.marketplace.getByCategory.useQuery(
-    { category: selectedCategory, limit: 20, offset: 0 },
-    { enabled: isAuthenticated }
+  // Fetch products
+  const { data: productsData, isLoading } = trpc.marketplace.listProducts.useQuery(
+    {
+      limit: 20,
+      offset,
+      category: filters.category !== 'all' ? filters.category : undefined,
+      search: filters.search || undefined,
+      minPrice: filters.minPrice,
+      maxPrice: filters.maxPrice,
+      sortBy: filters.sortBy,
+    },
+    { enabled: true }
   );
 
+  // Fetch categories
+  const { data: categories } = trpc.marketplace.getCategories.useQuery({});
+
+  // Like product mutation
+  const likeMutation = trpc.marketplace.likeProduct.useMutation({
+    onSuccess: () => {
+      trpc.useUtils().marketplace.listProducts.invalidate();
+    },
+  });
+
+  // Update products when data arrives
+  useEffect(() => {
+    if (productsData?.products) {
+      if (offset === 0) {
+        setAllProducts(productsData.products);
+      } else {
+        setAllProducts(prev => [...prev, ...productsData.products]);
+      }
+    }
+  }, [productsData, offset]);
+
+  const handleFilterChange = useCallback((newFilters: Partial<FilterState>) => {
+    setFilters(prev => ({ ...prev, ...newFilters }));
+    setOffset(0);
+    setAllProducts([]);
+  }, []);
+
+  const handleLoadMore = useCallback(() => {
+    setOffset(prev => prev + 20);
+  }, []);
+
+  const handleLike = (productId: string, isLiked: boolean) => {
+    if (isLiked) {
+      likeMutation.mutate({ productId });
+    } else {
+      likeMutation.mutate({ productId });
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-secondary">
-      <SocialHeader />
+    <SonesayeLayout headerTitle="Marketplace">
+      <div className="container mx-auto max-w-6xl px-4 py-4">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-3xl font-bold text-foreground">Marketplace</h1>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`p-2 rounded-lg transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+              }`}
+            >
+              <Grid3x3 size={20} />
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`p-2 rounded-lg transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+              }`}
+            >
+              <List size={20} />
+            </button>
+          </div>
+        </div>
 
-      <div className="flex">
-        <SocialSidebar />
+        {/* Filters */}
+        <div className="mb-6">
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors mb-4"
+          >
+            <span className="font-medium text-foreground">Filters</span>
+            <ChevronDown
+              size={18}
+              className={`transition-transform ${showFilters ? 'rotate-180' : ''}`}
+            />
+          </button>
 
-        {/* Main Content */}
-        <main className="flex-1 md:ml-64 pt-4">
-          <div className="max-w-6xl mx-auto px-4 pb-8">
-            {/* Header */}
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold text-primary mb-4">Myanmarecommerce Marketplace</h1>
-              <p className="text-muted-foreground">Buy and sell with confidence in our community</p>
-            </div>
+          {showFilters && (
+            <div className="bg-card border border-border rounded-lg p-4 space-y-4">
+              {/* Search */}
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Search
+                </label>
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  value={filters.search}
+                  onChange={(e) => handleFilterChange({ search: e.target.value })}
+                  className="w-full bg-muted text-foreground placeholder-muted-foreground rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
 
-            {/* Search & Filters */}
-            <div className="bg-white rounded-lg p-4 border border-border mb-6">
-              <div className="flex gap-4 mb-4">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                  <Input
-                    placeholder="Search products..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 bg-secondary border-border"
+              {/* Category */}
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Category
+                </label>
+                <select
+                  value={filters.category}
+                  onChange={(e) => handleFilterChange({ category: e.target.value })}
+                  className="w-full bg-muted text-foreground rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">All Categories</option>
+                  {categories?.map(cat => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Price Range */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    Min Price
+                  </label>
+                  <input
+                    type="number"
+                    value={filters.minPrice}
+                    onChange={(e) => handleFilterChange({ minPrice: Number(e.target.value) })}
+                    className="w-full bg-muted text-foreground rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
-                <Button className="bg-primary text-primary-foreground hover:opacity-90">
-                  Search
-                </Button>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    Max Price
+                  </label>
+                  <input
+                    type="number"
+                    value={filters.maxPrice}
+                    onChange={(e) => handleFilterChange({ maxPrice: Number(e.target.value) })}
+                    className="w-full bg-muted text-foreground rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
               </div>
 
-              {/* Categories */}
-              <div className="flex gap-2 flex-wrap">
-                {CATEGORIES.map((category) => (
-                  <Button
-                    key={category}
-                    variant={selectedCategory === category ? "default" : "outline"}
-                    onClick={() => setSelectedCategory(category)}
-                    className={selectedCategory === category ? "bg-primary text-primary-foreground" : "border-border"}
-                  >
-                    {category}
-                  </Button>
-                ))}
+              {/* Sort */}
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Sort By
+                </label>
+                <select
+                  value={filters.sortBy}
+                  onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
+                  className="w-full bg-muted text-foreground rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="newest">Newest</option>
+                  <option value="popular">Most Popular</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                </select>
               </div>
             </div>
+          )}
+        </div>
 
-            {/* Products Grid */}
-            {isLoading ? (
-              <div className="flex justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : products && products.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {products.map((product: any) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <ShoppingBag className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">No products found in this category</p>
+        {/* Products */}
+        {isLoading && allProducts.length === 0 ? (
+          <div className={`${viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'space-y-4'}`}>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className={viewMode === 'grid' ? 'h-64' : 'h-24'} />
+            ))}
+          </div>
+        ) : allProducts.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="text-5xl mb-4">🛍️</div>
+            <h3 className="text-xl font-semibold text-foreground mb-2">No products found</h3>
+            <p className="text-muted-foreground">Try adjusting your filters</p>
+          </div>
+        ) : (
+          <>
+            <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'space-y-4'}>
+              {allProducts.map(product => (
+                <div
+                  key={product.id}
+                  onClick={() => navigate(`/marketplace/product/${product.id}`)}
+                  className={`bg-card border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow cursor-pointer ${
+                    viewMode === 'list' ? 'flex gap-4 p-4' : ''
+                  }`}
+                >
+                  {/* Image */}
+                  <div className={`relative ${viewMode === 'list' ? 'w-24 h-24 flex-shrink-0' : 'w-full h-48'} bg-muted`}>
+                    {product.image ? (
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        📷
+                      </div>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleLike(product.id, product.isLiked);
+                      }}
+                      className="absolute top-2 right-2 p-2 bg-background/80 rounded-full hover:bg-background transition-colors"
+                    >
+                      <Heart
+                        size={18}
+                        className={product.isLiked ? 'fill-destructive text-destructive' : 'text-muted-foreground'}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Content */}
+                  <div className={`${viewMode === 'list' ? 'flex-1' : 'p-4'}`}>
+                    {viewMode === 'grid' && (
+                      <>
+                        <h3 className="font-semibold text-foreground line-clamp-2 mb-2">
+                          {product.name}
+                        </h3>
+                        <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                          {product.description}
+                        </p>
+                      </>
+                    )}
+
+                    {viewMode === 'list' && (
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-foreground mb-1">
+                          {product.name}
+                        </h3>
+                        <p className="text-sm text-muted-foreground mb-2">
+                          {product.description}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Seller */}
+                    <div className="flex items-center gap-2 mb-3">
+                      <Avatar
+                        name={product.sellerName}
+                        src={product.sellerAvatar}
+                        size="sm"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-foreground truncate">
+                          {product.sellerName}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          ⭐ {product.sellerRating.toFixed(1)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Price & Stock */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-lg font-bold text-accent">
+                          ${product.price.toFixed(2)}
+                        </p>
+                        {product.originalPrice && (
+                          <p className="text-xs text-muted-foreground line-through">
+                            ${product.originalPrice.toFixed(2)}
+                          </p>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <p className={`text-xs font-medium ${
+                          product.stock > 0 ? 'text-secondary' : 'text-destructive'
+                        }`}>
+                          {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {product.sales} sold
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Load More */}
+            {productsData?.hasMore && (
+              <div className="mt-8 text-center">
+                <button
+                  onClick={handleLoadMore}
+                  disabled={isLoading}
+                  className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
+                >
+                  {isLoading ? 'Loading...' : 'Load More Products'}
+                </button>
               </div>
             )}
-          </div>
-        </main>
+          </>
+        )}
       </div>
-    </div>
+    </SonesayeLayout>
   );
 }
