@@ -70,7 +70,7 @@ export function CommentsSection({
       {/* Comment Input */}
       {user && (
         <div className="flex gap-3">
-          <Avatar name={user.displayName || user.email} src={user.avatar || undefined} size="sm" />
+          <Avatar name={user.displayName || user.email || 'User'} src={user.avatar ?? undefined} size="sm" />
           <div className="flex-1">
             <div className="flex gap-2">
               <input

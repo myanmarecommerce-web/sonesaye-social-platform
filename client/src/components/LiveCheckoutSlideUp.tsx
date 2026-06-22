@@ -83,7 +83,6 @@ export default function LiveCheckoutSlideUp({
         pinnedProductId,
         quantity,
         variantSelections,
-        paymentMethod: selectedPaymentMethod,
       });
 
       if (result.checkoutSessionId) {

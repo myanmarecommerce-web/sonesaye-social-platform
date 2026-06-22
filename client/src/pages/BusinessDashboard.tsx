@@ -12,7 +12,7 @@ export default function BusinessDashboard() {
 
   // Fetch dashboard data
   const dashboardQuery = trpc.business.getDashboardSummary.useQuery(
-    {},
+    undefined,
     { enabled: !!user }
   );
 
