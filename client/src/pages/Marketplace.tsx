@@ -32,26 +32,22 @@ export default function Marketplace() {
   const [allProducts, setAllProducts] = useState<any[]>([]);
 
   // Fetch products
-  const { data: productsData, isLoading } = trpc.marketplace.listProducts.useQuery(
+  const { data: productsData, isLoading } = trpc.marketplace.getProductsByCategory.useQuery(
     {
+      category: filters.category !== 'all' ? filters.category : 'all',
       limit: 20,
       offset,
-      category: filters.category !== 'all' ? filters.category : undefined,
-      search: filters.search || undefined,
-      minPrice: filters.minPrice,
-      maxPrice: filters.maxPrice,
-      sortBy: filters.sortBy,
     },
     { enabled: true }
   );
 
   // Fetch categories
-  const { data: categories } = trpc.marketplace.getCategories.useQuery({});
+  const { data: categories } = trpc.marketplace.getCategories.useQuery();
 
   // Like product mutation
   const likeMutation = trpc.marketplace.likeProduct.useMutation({
     onSuccess: () => {
-      trpc.useUtils().marketplace.listProducts.invalidate();
+      trpc.useUtils().marketplace.getProductsByCategory.invalidate();
     },
   });
 

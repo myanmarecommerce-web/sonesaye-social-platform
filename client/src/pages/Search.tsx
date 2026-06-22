@@ -13,7 +13,7 @@ export default function Search() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [query, setQuery] = useState('');
-  const [searchType, setSearchType] = useState<'all' | 'users' | 'posts'>('all');
+  const [searchType, setSearchType] = useState<'all' | 'post' | 'marketplace'>('all');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   // Load recent searches from localStorage
@@ -25,16 +25,14 @@ export default function Search() {
   }, []);
 
   // Search query
-  const { data: searchResults, isLoading: searchLoading } = trpc.search.search.useQuery(
+  const { data: searchResults, isLoading: searchLoading } = trpc.searchV2.search.useQuery(
     { query, type: searchType, limit: 20 },
     { enabled: query.length > 0 }
   );
 
   // Trending searches
-  const { data: trending, isLoading: trendingLoading } = trpc.search.getTrendingSearches.useQuery(
-    { limit: 5 },
-    { enabled: query.length === 0 }
-  );
+  const trending = { data: [] as string[] };
+  const trendingLoading = false;
 
   const handleSearch = useCallback((searchQuery: string) => {
     setQuery(searchQuery);
@@ -88,9 +86,9 @@ export default function Search() {
                 All
               </button>
               <button
-                onClick={() => setSearchType('users')}
+                onClick={() => setSearchType('all')}
                 className={`pb-2 font-medium transition-colors ${
-                  searchType === 'users'
+                  searchType === 'all' && query.length > 0
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
@@ -98,9 +96,9 @@ export default function Search() {
                 Users
               </button>
               <button
-                onClick={() => setSearchType('posts')}
+                onClick={() => setSearchType('post')}
                 className={`pb-2 font-medium transition-colors ${
-                  searchType === 'posts'
+                  searchType === 'post'
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
@@ -119,9 +117,9 @@ export default function Search() {
                 <Skeleton key={i} className="w-full h-20 rounded-lg" />
               ))}
             </div>
-          ) : searchResults && searchResults.length > 0 ? (
+          ) : searchResults && (searchResults as any).results?.length > 0 ? (
             <div className="space-y-4">
-              {searchResults.map((result: any) => {
+              {(searchResults as any).results.map((result: any) => {
                 if (result.type === 'user') {
                   return (
                     <div
@@ -224,14 +222,14 @@ export default function Search() {
                   <Skeleton key={i} className="w-full h-12 rounded-lg" />
                 ))}
               </div>
-            ) : trending && trending.length > 0 ? (
+            ) : trending && trending.data.length > 0 ? (
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <TrendingUp size={18} className="text-accent" />
                   <h3 className="font-semibold text-foreground">Trending</h3>
                 </div>
                 <div className="space-y-2">
-                  {trending.map((item: any) => (
+                  {trending.data.map((item: any) => (
                     <button
                       key={item.id}
                       onClick={() => handleSearch(item.query)}

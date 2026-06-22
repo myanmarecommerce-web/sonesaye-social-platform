@@ -116,7 +116,7 @@ export default function SellerProfile({ params }: { params: { id: string } }) {
                   )}
                   <div className="flex items-center gap-1">
                     <Clock size={16} />
-                    Joined {seller.joinedDate}
+                    Joined {seller.joinedAt}
                   </div>
                   {seller.verified && (
                     <div className="flex items-center gap-1 text-secondary">
@@ -167,10 +167,10 @@ export default function SellerProfile({ params }: { params: { id: string } }) {
         {/* Content */}
         {activeTab === 'products' && (
           <div>
-            {productsData && productsData.products.length > 0 ? (
+            {productsData && (productsData as any).length > 0 ? (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-                  {productsData.products.map((product: any) => (
+                  {(productsData as any).map((product: any) => (
                     <div
                       key={product.id}
                       onClick={() => navigate(`/marketplace/product/${product.id}`)}
@@ -198,7 +198,7 @@ export default function SellerProfile({ params }: { params: { id: string } }) {
                   ))}
                 </div>
 
-                {productsData.hasMore && (
+                {(productsData as any).length >= 12 && (
                   <div className="text-center">
                     <button
                       onClick={() => setOffset(prev => prev + 12)}

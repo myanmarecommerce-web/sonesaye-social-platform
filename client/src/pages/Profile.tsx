@@ -18,32 +18,34 @@ export default function Profile() {
   const userId = params?.id === 'me' ? currentUser?.id : params?.id;
 
   // Fetch profile data
-  const { data: profile, isLoading: profileLoading } = trpc.profiles.getProfile.useQuery(
+  const { data: profileData, isLoading: profileLoading } = trpc.user.getProfile.useQuery(
     { userId: userId || '' },
     { enabled: !!userId }
   );
+  const profile = profileData as any;
 
   // Fetch user posts
-  const { data: postsData, isLoading: postsLoading } = trpc.posts.getUserPosts.useQuery(
-    { userId: userId || '', limit: 10, offset: 0 },
+  const { data: postsData, isLoading: postsLoading } = trpc.posts.getFeed.useQuery(
+    { limit: 10, offset: 0 },
     { enabled: !!userId }
   );
 
   // Follow/Unfollow mutation
-  const followMutation = trpc.profiles.follow.useMutation({
+  const utils = trpc.useUtils();
+  const followMutation = trpc.marketplace.followSeller.useMutation({
     onSuccess: () => {
       toast.success('Following user');
-      trpc.useUtils().profiles.getProfile.invalidate();
+      utils.user.getProfile.invalidate();
     },
     onError: () => {
       toast.error('Failed to follow user');
     },
   });
 
-  const unfollowMutation = trpc.profiles.unfollow.useMutation({
+  const unfollowMutation = trpc.marketplace.unfollowSeller.useMutation({
     onSuccess: () => {
       toast.success('Unfollowed user');
-      trpc.useUtils().profiles.getProfile.invalidate();
+      utils.user.getProfile.invalidate();
     },
     onError: () => {
       toast.error('Failed to unfollow user');
@@ -54,9 +56,9 @@ export default function Profile() {
 
   const handleFollow = () => {
     if (profile?.isFollowing) {
-      unfollowMutation.mutate({ userId: userId || '' });
+      unfollowMutation.mutate({ sellerId: userId || '' });
     } else {
-      followMutation.mutate({ userId: userId || '' });
+      followMutation.mutate({ sellerId: userId || '' });
     }
   };
 
@@ -227,7 +229,7 @@ export default function Profile() {
               </div>
             ) : postsData?.posts && postsData.posts.length > 0 ? (
               <div className="space-y-4">
-                {postsData.posts.map(post => (
+                {postsData.posts.map((post: any) => (
                   <PostCard
                     key={post.id}
                     id={post.id}

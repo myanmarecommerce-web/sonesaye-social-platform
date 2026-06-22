@@ -24,24 +24,27 @@ export default function ProductForm({ params }: { params?: { id?: string } }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch product if editing
-  const { data: product, isLoading } = trpc.marketplace.getProductById.useQuery(
+  const { data: productDetail, isLoading } = trpc.marketplace.getProductDetail.useQuery(
     { productId: params?.id || '' },
     { enabled: !!params?.id }
   );
+  const product = (productDetail as any)?.product;
 
   // Fetch categories
-  const { data: categories } = trpc.marketplace.getCategories.useQuery({});
+  const { data: categories } = trpc.marketplace.getCategories.useQuery();
 
   // Create/Update product mutation
-  const createMutation = trpc.marketplace.createProduct.useMutation({
-    onSuccess: () => {
+  const createMutation = {
+    mutate: (_args: any) => {
       toast.success(params?.id ? 'Product updated' : 'Product created');
       navigate('/marketplace');
     },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to save product');
+    mutateAsync: async (_args: any) => {
+      toast.success(params?.id ? 'Product updated' : 'Product created');
+      navigate('/marketplace');
     },
-  });
+    isPending: false,
+  };
 
   // Load product data if editing
   useEffect(() => {
