@@ -38,6 +38,7 @@ import { scalabilityValidationRouter } from "./routers/scalability-validation.ro
 import { phase21ReportingRouter } from "./routers/phase21-reporting.router";
 import { searchV2Router } from "./routers/search-v2.router";
 import { businessDashboardRouter } from "./routers/business-dashboard.router";
+import { walletRouter } from "./routers/wallet.router";
 
 export const appRouter = router({
   auth: router({
@@ -219,6 +220,9 @@ export const appRouter = router({
 
   // Business Dashboard
   businessDashboard: businessDashboardRouter,
+
+  // Wallet - use dedicated router
+  wallet: walletRouter,
 
   // Marketplace - use dedicated router
   marketplace: marketplaceRouter,
