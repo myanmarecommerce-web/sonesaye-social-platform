@@ -26,8 +26,8 @@ export const AdminBusinessDashboard: React.FC = () => {
     ...dateRange,
     limit: 10,
   });
-  const inventoryAnalytics = trpc.businessDashboard.getInventoryAnalytics.useQuery();
-  const platformMetrics = trpc.businessDashboard.getPlatformMetrics.useQuery();
+  const inventoryAnalytics = trpc.businessDashboard.getInventoryAnalytics.useQuery(undefined);
+  const platformMetrics = trpc.businessDashboard.getPlatformMetrics.useQuery(undefined);
 
   // Check admin access
   if (user?.role !== 'admin') {

@@ -26,14 +26,14 @@ export function WalletBalance({ compact = false, showHistory = true }: WalletBal
   // Fetch wallet balance
   const { data: walletBalance, isLoading: isLoadingBalance, refetch: refetchBalance } =
     trpc.checkout.getWalletBalance.useQuery(
-      { userId: user?.id || '' },
+      undefined,
       { enabled: !!user?.id }
     );
 
   // Fetch wallet transactions
   const { data: transactions, isLoading: isLoadingTransactions } =
     trpc.checkout.getWalletTransactions.useQuery(
-      { userId: user?.id || '', limit: 10 },
+      { limit: 10 },
       { enabled: !!user?.id }
     );
 

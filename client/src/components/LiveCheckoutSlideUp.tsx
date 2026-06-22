@@ -53,7 +53,7 @@ export default function LiveCheckoutSlideUp({
 
   // Fetch wallet balance
   const { data: walletBalance } = trpc.checkout.getWalletBalance.useQuery(
-    { userId: user?.id || '' },
+    undefined,
     { enabled: !!user?.id }
   );
 

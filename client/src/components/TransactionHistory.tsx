@@ -127,13 +127,13 @@ export function TransactionHistory({ limit = 20 }: TransactionHistoryProps) {
           <div className="flex justify-center py-8">
             <Spinner />
           </div>
-        ) : !data || data.length === 0 ? (
+        ) : !data?.data || data.data.length === 0 ? (
           <div className="text-center py-8 text-gray-500">
             <p>No transactions found</p>
           </div>
         ) : (
           <div className="space-y-2">
-            {data.map((transaction: any) => (
+            {data.data.map((transaction: any) => (
               <div
                 key={transaction.id}
                 className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition"
@@ -168,7 +168,7 @@ export function TransactionHistory({ limit = 20 }: TransactionHistoryProps) {
         )}
 
         {/* Pagination */}
-        {data && data.length > 0 && (
+        {data?.data && data.data.length > 0 && (
           <div className="flex justify-between items-center pt-4 border-t">
             <Button
               variant="outline"
@@ -178,12 +178,12 @@ export function TransactionHistory({ limit = 20 }: TransactionHistoryProps) {
               Previous
             </Button>
             <span className="text-sm text-gray-600">
-              Showing {offset + 1} - {offset + data.length}
+              Showing {offset + 1} - {offset + data.data.length}
             </span>
             <Button
               variant="outline"
               onClick={() => setOffset(offset + limit)}
-              disabled={data.length < limit}
+              disabled={data.data.length < limit}
             >
               Next
             </Button>

@@ -39,7 +39,18 @@ export default function LaunchDashboard() {
 
   useEffect(() => {
     if (dashboardData) {
-      setMetrics(dashboardData.metrics);
+      setMetrics({
+        totalUsers: dashboardData.metrics?.totalApplications || 0,
+        activeUsers: dashboardData.metrics?.activeTesters || 0,
+        newUsersToday: 0,
+        retentionRate: 0,
+        totalRevenue: 0,
+        creatorCount: 0,
+        marketplaceTransactions: 0,
+        avgSessionDuration: 0,
+        aiAssistantUsage: 0,
+        businessSuiteUsers: 0,
+      });
       setTimeSeriesData(dashboardData.timeSeries || []);
       setLoading(false);
     }

@@ -36,6 +36,14 @@ export default function CheckoutPage() {
   const [checkoutState, setCheckoutState] = useState<CheckoutState>({
     pinnedProductId: '',
     quantity: 1,
+    shippingAddress: {
+      fullName: '',
+      phone: '',
+      address: '',
+      city: '',
+      state: '',
+      zipCode: '',
+    },
   });
   const [error, setError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -52,7 +60,7 @@ export default function CheckoutPage() {
 
   // Fetch wallet balance
   const { data: walletBalance } = trpc.checkout.getWalletBalance.useQuery(
-    { userId: user?.id || '' },
+    undefined,
     { enabled: !!user?.id }
   );
 
@@ -140,6 +148,10 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
+      if (!checkoutState.shippingAddress) {
+        setError('Shipping address is required');
+        return;
+      }
       await processPayment.mutateAsync({
         checkoutSessionId,
         paymentMethod: checkoutState.paymentMethod,
