@@ -34,7 +34,7 @@ export default function Marketplace() {
   // Fetch products
   const { data: productsData, isLoading } = trpc.marketplace.getProductsByCategory.useQuery(
     {
-      category: filters.category !== 'all' ? filters.category : 'all',
+      categoryId: filters.category !== 'all' ? filters.category : 'all',
       limit: 20,
       offset,
     },
@@ -53,11 +53,11 @@ export default function Marketplace() {
 
   // Update products when data arrives
   useEffect(() => {
-    if (productsData?.products) {
+    if (productsData?.items) {
       if (offset === 0) {
-        setAllProducts(productsData.products);
+        setAllProducts(productsData.items);
       } else {
-        setAllProducts(prev => [...prev, ...productsData.products]);
+        setAllProducts(prev => [...prev, ...productsData.items]);
       }
     }
   }, [productsData, offset]);
