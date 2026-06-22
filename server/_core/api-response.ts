@@ -3,7 +3,7 @@
  * Provides unified response and error formats for all API endpoints
  */
 
-import { v4 as uuidv4 } from 'crypto';
+import crypto from 'crypto';
 
 /**
  * Unified success response format

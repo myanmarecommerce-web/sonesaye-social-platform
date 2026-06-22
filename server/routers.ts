@@ -37,6 +37,7 @@ import { platformGovernanceRouter } from "./routers/platform-governance.router";
 import { scalabilityValidationRouter } from "./routers/scalability-validation.router";
 import { phase21ReportingRouter } from "./routers/phase21-reporting.router";
 import { searchV2Router } from "./routers/search-v2.router";
+import { businessDashboardRouter } from "./routers/business-dashboard.router";
 
 export const appRouter = router({
   auth: router({
@@ -215,6 +216,9 @@ export const appRouter = router({
 
   // Feed - use dedicated router
   feed: feedRouter,
+
+  // Business Dashboard
+  businessDashboard: businessDashboardRouter,
 
   // Marketplace - use dedicated router
   marketplace: marketplaceRouter,

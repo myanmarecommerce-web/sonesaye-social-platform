@@ -558,4 +558,129 @@ export const marketplaceRouter = router({
     .query(async ({ input }) => {
       return [];
     }),
+
+  // ===== REVIEW MANAGEMENT =====
+
+  getSellerReviewsForManagement: protectedProcedure
+    .input(z.object({
+      userId: z.string(),
+      status: z.enum(['all', 'pending', 'approved', 'rejected']).default('all'),
+      limit: z.number().default(20),
+      offset: z.number().default(0),
+    }))
+    .query(async ({ input }) => {
+      return {
+        reviews: [] as Array<{
+          id: string;
+          productId: string;
+          productName: string;
+          userId: string;
+          userName: string;
+          rating: number;
+          comment: string;
+          status: string;
+          createdAt: Date;
+          response: string | null;
+        }>,
+        total: 0,
+        pending: 0,
+        approved: 0,
+        rejected: 0,
+      };
+    }),
+
+  getReviewAnalytics: protectedProcedure
+    .input(z.object({
+      userId: z.string(),
+      timeRange: z.enum(['7d', '30d', '90d', 'all']).default('30d'),
+    }))
+    .query(async ({ input }) => {
+      return {
+        averageRating: 4.5,
+        totalReviews: 0,
+        pendingCount: 0,
+        ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } as Record<number, number>,
+        sentimentAnalysis: { positive: 0, neutral: 0, negative: 0 },
+        responseRate: 0,
+        trends: [] as Array<{ date: string; avgRating: number; count: number }>,
+      };
+    }),
+
+  approveReview: protectedProcedure
+    .input(z.object({ reviewId: z.string() }))
+    .mutation(async ({ input }) => {
+      return { success: true, reviewId: input.reviewId };
+    }),
+
+  rejectReview: protectedProcedure
+    .input(z.object({
+      reviewId: z.string(),
+      reason: z.string().optional(),
+    }))
+    .mutation(async ({ input }) => {
+      return { success: true, reviewId: input.reviewId };
+    }),
+
+  respondToReview: protectedProcedure
+    .input(z.object({
+      reviewId: z.string(),
+      response: z.string(),
+    }))
+    .mutation(async ({ input }) => {
+      return { success: true, reviewId: input.reviewId };
+    }),
+
+  // ===== INVENTORY MANAGEMENT =====
+
+  getInventory: protectedProcedure
+    .input(z.object({
+      userId: z.string(),
+      limit: z.number().default(50),
+      offset: z.number().default(0),
+      search: z.string().optional(),
+    }))
+    .query(async ({ input }) => {
+      return {
+        products: [] as Array<{
+          id: string;
+          name: string;
+          sku: string;
+          stock: number;
+          lowStockThreshold: number;
+          price: number;
+          status: string;
+          lastUpdated: Date;
+          image: string | null;
+          category: string;
+          sold: number;
+        }>,
+        total: 0,
+      };
+    }),
+
+  getInventoryStats: protectedProcedure
+    .input(z.object({
+      userId: z.string(),
+    }))
+    .query(async ({ input }) => {
+      return {
+        totalProducts: 0,
+        totalStock: 0,
+        lowStockCount: 0,
+        outOfStockCount: 0,
+        totalValue: 0,
+        lowStockThreshold: 10,
+      };
+    }),
+
+  updateStock: protectedProcedure
+    .input(z.object({
+      productId: z.string(),
+      quantity: z.number(),
+      reason: z.string().optional(),
+      threshold: z.number().optional(),
+    }))
+    .mutation(async ({ input }) => {
+      return { success: true, productId: input.productId, newQuantity: input.quantity };
+    }),
 });

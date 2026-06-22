@@ -85,7 +85,7 @@ export const globalRateLimiter = rateLimit({
     });
     res.status(429).json({
       error: 'Too many requests',
-      retryAfter: req.rateLimit?.resetTime,
+      retryAfter: (req as any).rateLimit?.resetTime,
     });
   },
 });
@@ -181,7 +181,8 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
       path: req.path,
       method: req.method,
     });
-    return res.status(403).json({ error: 'CSRF token validation failed' });
+    res.status(403).json({ error: 'CSRF token validation failed' });
+    return;
   }
 
   next();

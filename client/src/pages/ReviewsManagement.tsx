@@ -68,7 +68,7 @@ export default function ReviewsManagement() {
     );
   }
 
-  const sortedReviews = reviews ? [...reviews].sort((a, b) => {
+  const sortedReviews = reviews ? [...reviews.reviews].sort((a: any, b: any) => {
     if (sortBy === 'newest') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     if (sortBy === 'helpful') return (b.helpfulCount || 0) - (a.helpfulCount || 0);
     if (sortBy === 'rating') return b.rating - a.rating;
