@@ -10,9 +10,8 @@ import { ProtectedRoute, PublicRoute } from '@/components/ProtectedRoute';
 // Pages
 import NotFound from '@/pages/NotFound';
 
-// TODO: Auth pages need to be created
-// import Login from '@/pages/Auth/Login';
-// import SignUp from '@/pages/Auth/SignUp';
+// Auth pages
+import AuthLogin from '@/pages/AuthLogin';
 import Feed from '@/pages/Feed';
 import Reels from '@/pages/Reels';
 import Marketplace from '@/pages/Marketplace';
@@ -68,18 +67,11 @@ function Router() {
     <>
       <Switch>
         {/* Public Routes */}
-        {/* TODO: Auth pages to be implemented */}
-        {/* <Route path="/login">
+        <Route path="/auth">
           <PublicRoute>
-            <Login />
+            <AuthLogin />
           </PublicRoute>
         </Route>
-
-        <Route path="/signup">
-          <PublicRoute>
-            <SignUp />
-          </PublicRoute>
-        </Route> */}
 
         {/* Protected Routes */}
         <Route path="/">

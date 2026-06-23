@@ -36,9 +36,9 @@ export function ProtectedRoute({
     );
   }
 
-  // Not authenticated, redirect to login
+  // Not authenticated, redirect to auth
   if (!isAuthenticated) {
-    navigate('/login');
+    navigate('/auth');
     return null;
   }
 

@@ -2,6 +2,7 @@ import { eq, desc, and, or, gte, lte, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 // @ts-ignore - pg types may not be installed
 import { Pool } from "pg";
+import * as crypto from "crypto";
 import { users } from "../drizzle/schema";
 import { posts } from "../drizzle/schema-feed";
 import { stories } from "../drizzle/schema-stories";
@@ -11,6 +12,8 @@ import { groups, groupMembers, groupPosts } from "../drizzle/schema-groups";
 // import { conversations, conversationMembers, messages } from "../drizzle/schema-chat";
 import { products } from "../drizzle/schema-marketplace";
 import { ENV } from './_core/env';
+import { COOKIE_NAME, ONE_YEAR_MS } from "../shared/const";
+import { getSessionCookieOptions } from "./_core/cookies";
 
 // Type for user insert/upsert operations
 type InsertUser = {
@@ -187,6 +190,93 @@ export async function getUserById(userId: string) {
     return user[0] || null;
   } catch (error) {
     console.error("[Database] Failed to get user by id:", error);
+    throw error;
+  }
+}
+
+/**
+ * Get user by email
+ */
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return null;
+  }
+
+  try {
+    const user = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    
+    return user[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get user by email:", error);
+    throw error;
+  }
+}
+
+/**
+ * Create a new user
+ */
+export async function createUser(userData: any) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create user: database not available");
+    return null;
+  }
+
+  try {
+    const result = await db
+      .insert(users)
+      .values({
+        id: userData.id,
+        email: userData.email,
+        username: userData.username,
+        displayName: userData.displayName,
+        passwordHash: userData.passwordHash,
+        passwordSalt: userData.passwordSalt,
+        isEmailVerified: userData.isEmailVerified || false,
+        isActive: userData.isActive !== false,
+        isBanned: userData.isBanned || false,
+        role: userData.role || 'user',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as any)
+      .returning();
+    
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to create user:", error);
+    throw error;
+  }
+}
+
+/**
+ * Update user
+ */
+export async function updateUser(userId: string, updates: any) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update user: database not available");
+    return null;
+  }
+
+  try {
+    const result = await db
+      .update(users)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to update user:", error);
     throw error;
   }
 }

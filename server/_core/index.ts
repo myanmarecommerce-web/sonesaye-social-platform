@@ -4,9 +4,10 @@ import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
+import { registerAuthRoutes } from "./auth-routes";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
-import { createContext } from "./context";
+import { createContextStandalone } from "./context-standalone";
 import { serveStatic, setupVite } from "./vite";
 import { setupSocketServer } from "../socket";
 
@@ -86,8 +87,9 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
-  // Register proxy and OAuth routes
+  // Register proxy, auth, and OAuth routes
   registerStorageProxy(app);
+  registerAuthRoutes(app);
   registerOAuthRoutes(app);
 
   // tRPC API
@@ -95,7 +97,7 @@ async function startServer() {
     "/api/trpc",
     createExpressMiddleware({
       router: appRouter,
-      createContext,
+      createContext: createContextStandalone,
     })
   );
 
