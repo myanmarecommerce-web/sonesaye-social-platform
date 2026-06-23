@@ -26,7 +26,7 @@ type InsertUser = {
 };
 
 let _db: ReturnType<typeof drizzle> | null = null;
-let _pool: InstanceType<typeof Pool> | null = null;
+let _pool: Pool | null = null;
 
 /**
  * Synchronous db reference for services that import { db } from './db'
