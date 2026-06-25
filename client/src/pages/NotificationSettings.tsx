@@ -4,12 +4,14 @@
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Bell, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'wouter';
 import { NotificationPreferences } from '@/components/NotificationPreferences';
 
 export function NotificationSettingsPage() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -25,7 +27,7 @@ export function NotificationSettingsPage() {
             </Link>
             <div className="flex items-center gap-3">
               <Bell className="h-6 w-6 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">Notification Settings</h1>
+              <h1 className="text-2xl font-bold text-gray-900">{t('notifications.settings')}</h1>
             </div>
           </div>
         </div>

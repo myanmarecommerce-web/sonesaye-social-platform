@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +9,7 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 export default function AuthLogin() {
+  const { t } = useTranslation();
   const [, navigate] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [email, setEmail] = useState("");
@@ -38,7 +40,7 @@ export default function AuthLogin() {
 
         if (!response.ok) {
           const data = await response.json();
-          throw new Error(data.error || "Registration failed");
+          throw new Error(data.error || t('auth.registrationFailed'));
         }
 
         // Success - redirect to home
@@ -53,14 +55,14 @@ export default function AuthLogin() {
 
         if (!response.ok) {
           const data = await response.json();
-          throw new Error(data.error || "Login failed");
+          throw new Error(data.error || t('auth.loginFailed'));
         }
 
         // Success - redirect to home
         window.location.href = "/";
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      setError(err instanceof Error ? err.message : t('common.errorOccurred'));
     } finally {
       setIsLoading(false);
     }
@@ -90,7 +92,7 @@ export default function AuthLogin() {
             <div>
               <h1 className="text-3xl font-bold text-primary">Myanmarecommerce</h1>
               <p className="text-muted-foreground mt-2">
-                {isSignUp ? "Create Your Account" : "Welcome Back"}
+                {isSignUp ? t('auth.createAccount') : t('auth.welcomeBack')}
               </p>
             </div>
           </div>
@@ -100,13 +102,13 @@ export default function AuthLogin() {
             {/* Email Input */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">
-                Email Address
+                {t('common.emailAddress')}
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
                 <Input
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -119,7 +121,7 @@ export default function AuthLogin() {
             {/* Password Input */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">
-                Password
+                {t('common.password')}
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
@@ -136,7 +138,7 @@ export default function AuthLogin() {
               </div>
               {isSignUp && (
                 <p className="text-xs text-muted-foreground">
-                  Minimum 8 characters
+                  {t('auth.minimum8Characters')}
                 </p>
               )}
             </div>
@@ -157,12 +159,12 @@ export default function AuthLogin() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {isSignUp ? "Creating Account..." : "Signing In..."}
+                  {isSignUp ? t('auth.creatingAccount') : t('auth.signingIn')}
                 </>
               ) : isSignUp ? (
-                "Create Account"
+                t('auth.createAccount')
               ) : (
-                "Sign In"
+                t('auth.signIn')
               )}
             </Button>
           </form>
@@ -174,7 +176,7 @@ export default function AuthLogin() {
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-2 bg-white text-muted-foreground">
-                {isSignUp ? "Already have an account?" : "New to Myanmarecommerce?"}
+                {isSignUp ? t('auth.alreadyHaveAccount') : t('auth.newToMyanmarecommerce')}
               </span>
             </div>
           </div>
@@ -192,22 +194,22 @@ export default function AuthLogin() {
             className="w-full border-primary text-primary hover:bg-primary/10"
             disabled={isLoading}
           >
-            {isSignUp ? "Sign In Instead" : "Create Account"}
+            {isSignUp ? t('auth.signInInstead') : t('auth.createAccount')}
           </Button>
 
           {/* Footer */}
           <div className="text-center text-xs text-muted-foreground space-y-2">
             <div className="flex justify-center gap-3">
               <a href="#" className="hover:text-primary">
-                Privacy
+                {t('footer.privacy')}
               </a>
               <span>•</span>
               <a href="#" className="hover:text-primary">
-                Terms
+                {t('footer.terms')}
               </a>
               <span>•</span>
               <a href="#" className="hover:text-primary">
-                Help
+                {t('buttons.help')}
               </a>
             </div>
             <p>© 2026 Myanmarecommerce. All rights reserved.</p>

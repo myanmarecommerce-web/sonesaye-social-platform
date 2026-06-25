@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/_core/hooks/useAuth";
 import SocialHeader from "@/components/SocialHeader";
 import SocialSidebar from "@/components/SocialSidebar";
@@ -31,6 +32,7 @@ interface Message {
 export const MessengerPage = Messenger;
 
 export default function Messenger() {
+  const { t } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const [selectedConversation, setSelectedConversation] = useState<number | null>(null);
   const [messageInput, setMessageInput] = useState("");
@@ -107,11 +109,11 @@ export default function Messenger() {
             <div className="w-full md:w-80 bg-white rounded-lg border border-border flex flex-col">
               {/* Header */}
               <div className="p-4 border-b border-border">
-                <h2 className="text-xl font-bold text-primary mb-3">Sonesaye Chat</h2>
+                <h2 className="text-xl font-bold text-primary mb-3">{t('navigation.chat')}</h2>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
-                    placeholder="Search conversations..."
+                    placeholder={t('chat.searchConversations')}
                     className="pl-10 bg-secondary border-border"
                   />
                 </div>
@@ -154,7 +156,7 @@ export default function Messenger() {
               <div className="p-3 border-t border-border">
                 <Button className="w-full bg-primary text-primary-foreground hover:opacity-90">
                   <Plus className="h-4 w-4 mr-2" />
-                  New Chat
+                  {t('chat.newMessage')}
                 </Button>
               </div>
             </div>
@@ -174,7 +176,7 @@ export default function Messenger() {
                       <h3 className="font-semibold text-foreground">
                         {conversations.find((c) => c.id === selectedConversation)?.name}
                       </h3>
-                      <p className="text-xs text-muted-foreground">Active now</p>
+                      <p className="text-xs text-muted-foreground">{t('chat.activeNow')}</p>
                     </div>
                   </div>
                   <div className="flex gap-2">
@@ -211,7 +213,7 @@ export default function Messenger() {
                 {/* Input */}
                 <div className="p-4 border-t border-border flex gap-2">
                   <Textarea
-                    placeholder="Type a message..."
+                    placeholder={t('chat.typeMessage')}
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     className="bg-secondary border-border resize-none"
@@ -228,7 +230,7 @@ export default function Messenger() {
             ) : (
               <div className="hidden md:flex flex-1 bg-white rounded-lg border border-border items-center justify-center">
                 <div className="text-center">
-                  <p className="text-muted-foreground">Select a conversation to start chatting</p>
+                  <p className="text-muted-foreground">{t('chat.selectConversation')}</p>
                 </div>
               </div>
             )}

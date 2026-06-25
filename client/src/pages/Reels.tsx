@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
 import SocialHeader from "@/components/SocialHeader";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 
 export default function Reels() {
+  const { t } = useTranslation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -109,8 +111,8 @@ export default function Reels() {
                     size="md"
                   />
                   <div>
-                    <h3 className="text-white font-semibold text-sm">Creator Name</h3>
-                    <p className="text-white/70 text-xs">Follow</p>
+                    <h3 className="text-white font-semibold text-sm">{t('reels.creatorName')}</h3>
+                    <p className="text-white/70 text-xs">{t('buttons.follow')}</p>
                   </div>
                 </div>
                 <p className="text-white text-sm">{currentReel.title}</p>
@@ -137,7 +139,7 @@ export default function Reels() {
                   className="absolute top-1/2 left-4 transform -translate-y-1/2 text-white hover:bg-white/20 z-10"
                   onClick={handlePrev}
                 >
-                  ← Prev
+                  ← {t('buttons.prev')}
                 </Button>
               )}
 
@@ -147,7 +149,7 @@ export default function Reels() {
                   className="absolute top-1/2 right-4 transform -translate-y-1/2 text-white hover:bg-white/20 z-10"
                   onClick={handleNext}
                 >
-                  Next →
+                  {t('buttons.next')} →
                 </Button>
               )}
 
@@ -158,7 +160,7 @@ export default function Reels() {
             </div>
           ) : (
             <div className="text-center text-white">
-              <p>No reels available</p>
+              <p>{t('reels.noReelsAvailable')}</p>
             </div>
           )}
         </main>

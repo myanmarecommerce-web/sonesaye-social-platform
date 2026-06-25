@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SonesayeLayout } from '@/components/SonesayeLayout';
 import { Avatar } from '@/components/Avatar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,6 +18,7 @@ interface FilterState {
 }
 
 export default function Marketplace() {
+  const { t } = useTranslation();
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -81,11 +83,11 @@ export default function Marketplace() {
   };
 
   return (
-    <SonesayeLayout headerTitle="Marketplace">
+    <SonesayeLayout headerTitle={t('common.marketplace')}>
       <div className="container mx-auto max-w-6xl px-4 py-4">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold text-foreground">Marketplace</h1>
+          <h1 className="text-3xl font-bold text-foreground">{t('common.marketplace')}</h1>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setViewMode('grid')}
@@ -116,7 +118,7 @@ export default function Marketplace() {
             onClick={() => setShowFilters(!showFilters)}
             className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors mb-4"
           >
-            <span className="font-medium text-foreground">Filters</span>
+            <span className="font-medium text-foreground">{t('common.filter')}</span>
             <ChevronDown
               size={18}
               className={`transition-transform ${showFilters ? 'rotate-180' : ''}`}
@@ -128,11 +130,11 @@ export default function Marketplace() {
               {/* Search */}
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Search
+                  {t('common.search')}
                 </label>
                 <input
                   type="text"
-                  placeholder="Search products..."
+                  placeholder={t('marketplace.searchProducts')}
                   value={filters.search}
                   onChange={(e) => handleFilterChange({ search: e.target.value })}
                   className="w-full bg-muted text-foreground placeholder-muted-foreground rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
@@ -142,14 +144,14 @@ export default function Marketplace() {
               {/* Category */}
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Category
+                  {t('marketplace.category')}
                 </label>
                 <select
                   value={filters.category}
                   onChange={(e) => handleFilterChange({ category: e.target.value })}
                   className="w-full bg-muted text-foreground rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="all">All Categories</option>
+                  <option value="all">{t('marketplace.allCategories')}</option>
                   {categories?.map(cat => (
                     <option key={cat.id} value={cat.id}>
                       {cat.name}
@@ -162,7 +164,7 @@ export default function Marketplace() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">
-                    Min Price
+                    {t('marketplace.minPrice')}
                   </label>
                   <input
                     type="number"
@@ -173,7 +175,7 @@ export default function Marketplace() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">
-                    Max Price
+                    {t('marketplace.maxPrice')}
                   </label>
                   <input
                     type="number"
@@ -187,17 +189,17 @@ export default function Marketplace() {
               {/* Sort */}
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Sort By
+                  {t('marketplace.sortBy')}
                 </label>
                 <select
                   value={filters.sortBy}
                   onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
                   className="w-full bg-muted text-foreground rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="newest">Newest</option>
-                  <option value="popular">Most Popular</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
+                  <option value="newest">{t('marketplace.newest')}</option>
+                  <option value="popular">{t('marketplace.mostPopular')}</option>
+                  <option value="price-low">{t('marketplace.priceLowToHigh')}</option>
+                  <option value="price-high">{t('marketplace.priceHighToLow')}</option>
                 </select>
               </div>
             </div>
@@ -214,8 +216,8 @@ export default function Marketplace() {
         ) : allProducts.length === 0 ? (
           <div className="text-center py-12">
             <div className="text-5xl mb-4">🛍️</div>
-            <h3 className="text-xl font-semibold text-foreground mb-2">No products found</h3>
-            <p className="text-muted-foreground">Try adjusting your filters</p>
+            <h3 className="text-xl font-semibold text-foreground mb-2">{t('marketplace.noProductsFound')}</h3>
+            <p className="text-muted-foreground">{t('marketplace.tryAdjustingFilters')}</p>
           </div>
         ) : (
           <>
@@ -312,10 +314,10 @@ export default function Marketplace() {
                         <p className={`text-xs font-medium ${
                           product.stock > 0 ? 'text-secondary' : 'text-destructive'
                         }`}>
-                          {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
+                          {product.stock > 0 ? `${product.stock} ${t('marketplace.inStock')}` : t('marketplace.outOfStock')}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {product.sales} sold
+                          {product.sales} {t('marketplace.sold')}
                         </p>
                       </div>
                     </div>
@@ -332,7 +334,7 @@ export default function Marketplace() {
                   disabled={isLoading}
                   className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
-                  {isLoading ? 'Loading...' : 'Load More Products'}
+                  {isLoading ? t('common.loading') : t('marketplace.loadMoreProducts')}
                 </button>
               </div>
             )}

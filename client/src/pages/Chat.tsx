@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SonesayeLayout } from '@/components/SonesayeLayout';
 import { Avatar } from '@/components/Avatar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -33,6 +34,7 @@ interface MessageItem {
 }
 
 export default function Chat() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState('');
@@ -60,7 +62,7 @@ export default function Chat() {
       trpc.useUtils().chat.getConversations.invalidate();
     },
     onError: (error: { message?: string }) => {
-      toast.error(error.message || 'Failed to send message');
+      toast.error(error.message || t('chat.failedToSendMessage'));
     },
   });
 
@@ -72,7 +74,7 @@ export default function Chat() {
       trpc.useUtils().chat.getConversations.invalidate();
     },
     onError: (error: { message?: string }) => {
-      toast.error(error.message || 'Failed to create conversation');
+      toast.error(error.message || t('chat.failedToCreateConversation'));
     },
   });
 
@@ -107,14 +109,14 @@ export default function Chat() {
   );
 
   return (
-    <SonesayeLayout headerTitle="Chat">
+    <SonesayeLayout headerTitle={t('navigation.chat')}>
       <div className="h-[calc(100vh-120px)] flex gap-4 p-4 bg-background">
         {/* Conversation List */}
         <div className="w-full sm:w-80 bg-card border border-border rounded-lg flex flex-col">
           {/* Header */}
           <div className="p-4 border-b border-border">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-foreground">Messages</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('chat.messages')}</h2>
               <button
                 onClick={() => setShowNewChat(true)}
                 className="p-2 hover:bg-muted rounded-lg transition-colors"
@@ -128,7 +130,7 @@ export default function Chat() {
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Search conversations..."
+                placeholder={t('chat.searchConversations')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-muted text-foreground placeholder-muted-foreground pl-9 pr-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-primary text-sm"
@@ -161,9 +163,9 @@ export default function Chat() {
                     </div>
 
                     <div className="flex-1 min-w-0 text-left">
-                      <p className="font-semibold text-foreground truncate">{conv.name || 'Direct Message'}</p>
+                      <p className="font-semibold text-foreground truncate">{conv.name || t('chat.directMessage')}</p>
                       <p className="text-sm truncate text-muted-foreground">
-                        {conv.messageCount ? `${conv.messageCount} messages` : 'No messages yet'}
+                        {conv.messageCount ? `${conv.messageCount} ${t('chat.messages')}` : t('chat.noMessagesYet')}
                       </p>
                     </div>
 
@@ -177,7 +179,7 @@ export default function Chat() {
               </div>
             ) : (
               <div className="flex items-center justify-center h-full text-center p-4">
-                <p className="text-muted-foreground">No conversations yet</p>
+                <p className="text-muted-foreground">{t('chat.noConversationsYet')}</p>
               </div>
             )}
           </div>
@@ -191,9 +193,9 @@ export default function Chat() {
               <div className="flex items-center gap-3">
                 <Avatar name={selectedConv?.name || 'Chat'} src={selectedConv?.avatarUrl || undefined} size="md" />
                 <div>
-                  <p className="font-semibold text-foreground">{selectedConv?.name || 'Direct Message'}</p>
+                  <p className="font-semibold text-foreground">{selectedConv?.name || t('chat.directMessage')}</p>
                   <p className="text-xs text-muted-foreground">
-                    {selectedConv?.memberCount ? `${selectedConv.memberCount} members` : 'Active'}
+                    {selectedConv?.memberCount ? `${selectedConv.memberCount} ${t('chat.members')}` : t('chat.active')}
                   </p>
                 </div>
               </div>
@@ -250,7 +252,7 @@ export default function Chat() {
                 </>
               ) : (
                 <div className="flex items-center justify-center h-full">
-                  <p className="text-muted-foreground">No messages yet. Start the conversation!</p>
+                  <p className="text-muted-foreground">{t('chat.noMessagesStartConversation')}</p>
                 </div>
               )}
             </div>
@@ -266,7 +268,7 @@ export default function Chat() {
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Type a message..."
+                  placeholder={t('chat.typeMessage')}
                   rows={1}
                   className="flex-1 bg-muted text-foreground placeholder-muted-foreground rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-primary resize-none"
                 />
@@ -284,8 +286,8 @@ export default function Chat() {
         ) : (
           <div className="hidden sm:flex flex-1 bg-card border border-border rounded-lg items-center justify-center">
             <div className="text-center">
-              <p className="text-2xl font-bold text-foreground mb-2">Select a conversation</p>
-              <p className="text-muted-foreground">Choose a chat to start messaging</p>
+              <p className="text-2xl font-bold text-foreground mb-2">{t('chat.selectConversation')}</p>
+              <p className="text-muted-foreground">{t('chat.chooseChat')}</p>
             </div>
           </div>
         )}
@@ -295,7 +297,7 @@ export default function Chat() {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
             <div className="bg-card border border-border rounded-lg p-6 max-w-md w-full">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-foreground">New Message</h3>
+                <h3 className="text-lg font-bold text-foreground">{t('chat.newMessage')}</h3>
                 <button
                   onClick={() => setShowNewChat(false)}
                   className="p-1 hover:bg-muted rounded-lg transition-colors"
@@ -306,7 +308,7 @@ export default function Chat() {
 
               <input
                 type="text"
-                placeholder="Search users..."
+                placeholder={t('chat.searchUsers')}
                 className="w-full bg-muted text-foreground placeholder-muted-foreground rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-primary mb-4"
               />
 

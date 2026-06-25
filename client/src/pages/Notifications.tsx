@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Bell, Filter, Trash2, CheckCheck, Loader2 } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ interface Notification {
 }
 
 export function NotificationsPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [offset, setOffset] = useState(0);
@@ -110,7 +112,7 @@ export function NotificationsPage() {
   };
 
   const handleDeleteAll = async () => {
-    if (confirm('Are you sure you want to delete all notifications?')) {
+    if (confirm(t('notifications.confirmDeleteAll'))) {
       await deleteAllNotificationsMutation.mutateAsync();
       setNotifications([]);
     }
@@ -167,9 +169,9 @@ export function NotificationsPage() {
             <div className="flex items-center gap-3">
               <Bell className="h-6 w-6 text-blue-600" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
+                <h1 className="text-2xl font-bold text-gray-900">{t('common.notifications')}</h1>
                 <p className="text-sm text-gray-500">
-                  {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+                  {unreadCount > 0 ? `${unreadCount} ${t('notifications.unread')}` : t('notifications.allCaughtUp')}
                 </p>
               </div>
             </div>
@@ -186,7 +188,7 @@ export function NotificationsPage() {
                   ) : (
                     <CheckCheck className="h-4 w-4 mr-2" />
                   )}
-                  Mark all as read
+                  {t('notifications.markAllAsRead')}
                 </Button>
               )}
               {notifications.length > 0 && (
@@ -202,7 +204,7 @@ export function NotificationsPage() {
                   ) : (
                     <Trash2 className="h-4 w-4 mr-2" />
                   )}
-                  Clear all
+                  {t('notifications.clearAll')}
                 </Button>
               )}
             </div>
@@ -223,16 +225,16 @@ export function NotificationsPage() {
               }}
             >
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Filter by type" />
+                <SelectValue placeholder={t('notifications.filterByType')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All notifications</SelectItem>
-                <SelectItem value="unread">Unread</SelectItem>
-                <SelectItem value="verification_submitted">Submitted</SelectItem>
-                <SelectItem value="verification_under_review">Under Review</SelectItem>
-                <SelectItem value="verification_approved">Approved</SelectItem>
-                <SelectItem value="verification_rejected">Rejected</SelectItem>
-                <SelectItem value="additional_documents_requested">Documents Needed</SelectItem>
+                <SelectItem value="all">{t('notifications.allNotifications')}</SelectItem>
+                <SelectItem value="unread">{t('notifications.unread')}</SelectItem>
+                <SelectItem value="verification_submitted">{t('notifications.submitted')}</SelectItem>
+                <SelectItem value="verification_under_review">{t('notifications.underReview')}</SelectItem>
+                <SelectItem value="verification_approved">{t('notifications.approved')}</SelectItem>
+                <SelectItem value="verification_rejected">{t('notifications.rejected')}</SelectItem>
+                <SelectItem value="additional_documents_requested">{t('notifications.documentsNeeded')}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -244,13 +246,13 @@ export function NotificationsPage() {
               }}
             >
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Filter by channel" />
+                <SelectValue placeholder={t('notifications.filterByChannel')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All channels</SelectItem>
-                <SelectItem value="in_app">In-app</SelectItem>
-                <SelectItem value="email">Email</SelectItem>
-                <SelectItem value="admin_alert">Admin Alerts</SelectItem>
+                <SelectItem value="all">{t('notifications.allChannels')}</SelectItem>
+                <SelectItem value="in_app">{t('notifications.inApp')}</SelectItem>
+                <SelectItem value="email">{t('common.email')}</SelectItem>
+                <SelectItem value="admin_alert">{t('notifications.adminAlerts')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -266,8 +268,8 @@ export function NotificationsPage() {
         ) : notifications.length === 0 ? (
           <Card className="p-12 text-center">
             <Bell className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No notifications</h3>
-            <p className="text-gray-500">You are all caught up! Check back later for updates.</p>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('notifications.noNotifications')}</h3>
+            <p className="text-gray-500">{t('notifications.allCaughtUpCheckLater')}</p>
           </Card>
         ) : (
           <div className="space-y-3">
@@ -307,7 +309,7 @@ export function NotificationsPage() {
                         size="sm"
                         onClick={() => handleMarkAsRead(notification.id)}
                         disabled={markAsReadMutation.isPending}
-                        title="Mark as read"
+                        title={t('notifications.markAsRead')}
                       >
                         {markAsReadMutation.isPending ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -322,7 +324,7 @@ export function NotificationsPage() {
                       onClick={() => handleDelete(notification.id)}
                       disabled={deleteNotificationMutation.isPending}
                       className="text-red-600 hover:text-red-700"
-                      title="Delete notification"
+                      title={t('notifications.deleteNotification')}
                     >
                       {deleteNotificationMutation.isPending ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -350,8 +352,9 @@ export function NotificationsPage() {
                       Loading...
                     </>
                   ) : (
-                    'Load more notifications'
-                  )}
+                    t('notifications.loadMoreNotifications')
+                  )
+                }
                 </Button>
               </div>
             )}
