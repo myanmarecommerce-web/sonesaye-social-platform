@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, Smile, MapPin } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 
@@ -15,6 +16,7 @@ export function CreatePostCard({
   onSubmit,
   isLoading = false,
 }: CreatePostCardProps) {
+  const { t } = useTranslation();
   const [content, setContent] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export function CreatePostCard({
         <Avatar name={userName} src={userAvatar} size="md" />
         <input
           type="text"
-          placeholder="What's on your mind?"
+          placeholder={t('feed.whatOnYourMind')}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           className="flex-1 bg-muted text-foreground placeholder-muted-foreground rounded-full px-4 py-2 outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
@@ -106,14 +108,14 @@ export function CreatePostCard({
             className="px-4 py-2 rounded-lg text-foreground hover:bg-muted transition-colors"
             disabled={isLoading}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={handleSubmit}
             disabled={!content.trim() || isLoading}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
           >
-            {isLoading ? 'Posting...' : 'Post'}
+            {isLoading ? t('buttons.posting') : t('feed.post')}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useRoute, useLocation } from 'wouter';
 import { SonesayeLayout } from '@/components/SonesayeLayout';
 import { PostCard } from '@/components/Feed/PostCard';
@@ -10,6 +11,7 @@ import { MapPin, Link as LinkIcon, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Profile() {
+  const { t } = useTranslation();
   const [, params] = useRoute('/profile/:id');
   const [, navigate] = useLocation();
   const { user: currentUser } = useAuth();
@@ -34,21 +36,21 @@ export default function Profile() {
   const utils = trpc.useUtils();
   const followMutation = trpc.marketplace.followSeller.useMutation({
     onSuccess: () => {
-      toast.success('Following user');
+      toast.success(t('buttons.following'));
       utils.user.getProfile.invalidate();
     },
     onError: () => {
-      toast.error('Failed to follow user');
+      toast.error(t('profile.failedToFollow'));
     },
   });
 
   const unfollowMutation = trpc.marketplace.unfollowSeller.useMutation({
     onSuccess: () => {
-      toast.success('Unfollowed user');
+      toast.success(t('profile.unfollowSuccess'));
       utils.user.getProfile.invalidate();
     },
     onError: () => {
-      toast.error('Failed to unfollow user');
+      toast.error(t('profile.failedToUnfollow'));
     },
   });
 
@@ -86,13 +88,13 @@ export default function Profile() {
       <SonesayeLayout>
         <div className="container mx-auto max-w-4xl px-4 py-12 text-center">
           <div className="text-5xl mb-4">👤</div>
-          <h2 className="text-2xl font-semibold text-foreground mb-2">User not found</h2>
-          <p className="text-muted-foreground mb-4">This user doesn't exist or has been deleted.</p>
+          <h2 className="text-2xl font-semibold text-foreground mb-2">{t('errors.notFound')}</h2>
+          <p className="text-muted-foreground mb-4">{t('profile.userNotFound')}</p>
           <button
             onClick={() => navigate('/')}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
           >
-            Back to Feed
+            {t('common.back')}
           </button>
         </div>
       </SonesayeLayout>
@@ -137,7 +139,7 @@ export default function Profile() {
                     : 'bg-primary text-primary-foreground hover:bg-primary/90'
                 }`}
               >
-                {profile.isFollowing ? 'Following' : 'Follow'}
+                {profile.isFollowing ? t('buttons.following') : t('buttons.follow')}
               </button>
             )}
             {isOwnProfile && (
@@ -145,7 +147,7 @@ export default function Profile() {
                 onClick={() => navigate('/profile/edit')}
                 className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
               >
-                Edit Profile
+                {t('profile.editProfile')}
               </button>
             )}
           </div>
@@ -174,7 +176,7 @@ export default function Profile() {
             {profile.joinedDate && (
               <div className="flex items-center gap-1">
                 <Calendar size={16} />
-                <span>Joined {new Date(profile.joinedDate).toLocaleDateString()}</span>
+                <span>{t('profile.joinDate')} {new Date(profile.joinedDate).toLocaleDateString()}</span>
               </div>
             )}
           </div>
@@ -183,15 +185,15 @@ export default function Profile() {
           <div className="flex gap-6 mb-6 pb-6 border-b border-border">
             <button className="hover:text-primary transition-colors">
               <span className="font-bold text-foreground">{profile.postsCount}</span>
-              <span className="text-muted-foreground ml-1">Posts</span>
+              <span className="text-muted-foreground ml-1">{t('common.posts')}</span>
             </button>
             <button onClick={() => navigate(`/profile/${userId}/followers`)} className="hover:text-primary transition-colors">
               <span className="font-bold text-foreground">{profile.followersCount}</span>
-              <span className="text-muted-foreground ml-1">Followers</span>
+              <span className="text-muted-foreground ml-1">{t('common.followers')}</span>
             </button>
             <button onClick={() => navigate(`/profile/${userId}/following`)} className="hover:text-primary transition-colors">
               <span className="font-bold text-foreground">{profile.followingCount}</span>
-              <span className="text-muted-foreground ml-1">Following</span>
+              <span className="text-muted-foreground ml-1">{t('common.following')}</span>
             </button>
           </div>
 
@@ -203,9 +205,9 @@ export default function Profile() {
                 activeTab === 'posts'
                   ? 'text-primary border-b-2 border-primary'
                   : 'text-muted-foreground hover:text-foreground'
-              }`}
+              }`              }
             >
-              Posts
+              {t('common.posts')}
             </button>
             <button
               onClick={() => setActiveTab('about')}
@@ -213,9 +215,9 @@ export default function Profile() {
                 activeTab === 'about'
                   ? 'text-primary border-b-2 border-primary'
                   : 'text-muted-foreground hover:text-foreground'
-              }`}
+              }`              }
             >
-              About
+              {t('profile.about')}
             </button>
           </div>
 
@@ -250,27 +252,27 @@ export default function Profile() {
               </div>
             ) : (
               <div className="text-center py-12">
-                <p className="text-muted-foreground">No posts yet</p>
+                <p className="text-muted-foreground">{t('feed.noPostsYet')}</p>
               </div>
             )
           ) : (
             <div className="space-y-4">
               <div>
-                <h3 className="font-semibold text-foreground mb-2">Bio</h3>
-                <p className="text-muted-foreground">{profile.bio || 'No bio added'}</p>
+                <h3 className="font-semibold text-foreground mb-2">{t('profile.bio')}</h3>
+                <p className="text-muted-foreground">{profile.bio || t('profile.noBioAdded')}</p>
               </div>
               <div>
-                <h3 className="font-semibold text-foreground mb-2">Location</h3>
-                <p className="text-muted-foreground">{profile.location || 'Not specified'}</p>
+                <h3 className="font-semibold text-foreground mb-2">{t('profile.location')}</h3>
+                <p className="text-muted-foreground">{profile.location || t('profile.notSpecified')}</p>
               </div>
               <div>
-                <h3 className="font-semibold text-foreground mb-2">Website</h3>
+                <h3 className="font-semibold text-foreground mb-2">{t('profile.website')}</h3>
                 {profile.website ? (
                   <a href={profile.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                     {profile.website}
                   </a>
                 ) : (
-                  <p className="text-muted-foreground">Not specified</p>
+                  <p className="text-muted-foreground">{t('profile.notSpecified')}</p>
                 )}
               </div>
             </div>

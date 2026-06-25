@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Home,
@@ -25,16 +26,17 @@ interface NavItem {
 export const MessengerSidebar = SocialSidebar;
 
 export default function SocialSidebar() {
+  const { t } = useTranslation();
   const navItems: NavItem[] = [
-    { label: "Home", icon: <Home className="h-5 w-5" />, href: "/" },
-    { label: "Groups", icon: <Users className="h-5 w-5" />, href: "/groups" },
-    { label: "Watch", icon: <Video className="h-5 w-5" />, href: "/watch" },
-    { label: "Reels", icon: <Tv className="h-5 w-5" />, href: "/reels" },
-    { label: "Live", icon: <Zap className="h-5 w-5" />, href: "/live" },
-    { label: "Marketplace", icon: <ShoppingBag className="h-5 w-5" />, href: "/marketplace" },
-    { label: "Sonesaye Chat", icon: <MessageCircle className="h-5 w-5" />, href: "/sonesaye-chat" },
-    { label: "Saved", icon: <Bookmark className="h-5 w-5" />, href: "/saved" },
-    { label: "Settings", icon: <Settings className="h-5 w-5" />, href: "/settings" },
+    { label: t('navigation.home'), icon: <Home className="h-5 w-5" />, href: "/" },
+    { label: t('navigation.groups'), icon: <Users className="h-5 w-5" />, href: "/groups" },
+    { label: t('navigation.watch'), icon: <Video className="h-5 w-5" />, href: "/watch" },
+    { label: t('navigation.reels'), icon: <Tv className="h-5 w-5" />, href: "/reels" },
+    { label: t('navigation.live'), icon: <Zap className="h-5 w-5" />, href: "/live" },
+    { label: t('navigation.marketplace'), icon: <ShoppingBag className="h-5 w-5" />, href: "/marketplace" },
+    { label: t('navigation.chat'), icon: <MessageCircle className="h-5 w-5" />, href: "/sonesaye-chat" },
+    { label: t('navigation.saved'), icon: <Bookmark className="h-5 w-5" />, href: "/saved" },
+    { label: t('common.settings'), icon: <Settings className="h-5 w-5" />, href: "/settings" },
   ];
 
   return (
@@ -64,9 +66,9 @@ export default function SocialSidebar() {
       <div className="border-t border-border p-4 space-y-3">
         <p className="text-xs text-muted-foreground">© 2026 Myanmarecommerce</p>
         <div className="flex gap-2 flex-wrap text-xs text-muted-foreground">
-          <a href="#" className="hover:text-primary">Privacy</a>
-          <a href="#" className="hover:text-primary">Terms</a>
-          <a href="#" className="hover:text-primary">Help</a>
+          <a href="#" className="hover:text-primary">{t('footer.privacy')}</a>
+          <a href="#" className="hover:text-primary">{t('footer.terms')}</a>
+          <a href="#" className="hover:text-primary">{t('buttons.help')}</a>
         </div>
       </div>
     </aside>

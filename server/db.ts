@@ -133,16 +133,16 @@ export async function getFeedPosts(userId: number, limit: number, offset: number
   }
 
   try {
-    const feedPosts = await db
-      .select()
-      .from(posts)
-      .limit(limit)
-      .offset(offset);
+    // Use raw SQL to match actual database schema (camelCase columns)
+    const result = await _pool?.query(
+      'SELECT id, "userId", content, "imageUrl", "videoUrl", likes, comments, shares, "createdAt", "updatedAt" FROM posts ORDER BY "createdAt" DESC LIMIT $1 OFFSET $2',
+      [limit, offset]
+    );
     
-    return feedPosts;
+    return result?.rows || [];
   } catch (error) {
     console.error("[Database] Failed to get feed posts:", error);
-    throw error;
+    return [];
   }
 }
 

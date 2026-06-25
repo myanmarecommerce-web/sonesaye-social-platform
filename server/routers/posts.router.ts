@@ -231,13 +231,60 @@ export const postsRouter = router({
     .input(PaginationSchema)
     .query(async ({ input, ctx }) => {
       try {
-        // Return mock feed data matching Feed.tsx expectations
+        // Query posts directly from database using actual column names
+        const feedPosts = await db.execute(
+          sql`
+            SELECT 
+              id, 
+              "userId",
+              content,
+              "imageUrl",
+              "videoUrl",
+              likes,
+              comments,
+              shares,
+              "createdAt",
+              "updatedAt"
+            FROM posts
+            ORDER BY "createdAt" DESC
+            LIMIT ${input.limit}
+            OFFSET ${input.offset}
+          `
+        );
+
+        // Check if there are more posts
+        const countResult = await db.execute(
+          sql`
+            SELECT COUNT(*) as count
+            FROM posts
+            OFFSET ${input.offset + input.limit}
+            LIMIT 1
+          `
+        );
+        const hasMore = (countResult[0]?.count || 0) > 0;
+
+        // Transform posts to match Feed.tsx expectations
+        const transformedPosts = feedPosts.map((post: any) => ({
+          id: post.id,
+          authorId: post.userId,
+          authorName: 'User', // TODO: Join with users table
+          authorAvatar: null,
+          content: post.content,
+          image: post.imageUrl || null,
+          createdAt: post.createdAt,
+          likes: post.likes || 0,
+          comments: post.comments || 0,
+          shares: post.shares || 0,
+          isLiked: false,
+        }));
+
         return {
-          posts: [],
-          hasMore: false,
+          posts: transformedPosts,
+          hasMore,
           nextCursor: undefined,
         };
       } catch (error) {
+        console.error('Feed error:', error);
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: 'Failed to fetch feed',

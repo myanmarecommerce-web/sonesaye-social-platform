@@ -80,6 +80,13 @@ function Router() {
           </ProtectedRoute>
         </Route>
 
+        {/* Profile Routes */}
+        <Route path="/profile">
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        </Route>
+
         <Route path="/profile/:id">
           <ProtectedRoute>
             <Profile />
@@ -111,6 +118,13 @@ function Router() {
         </Route>
 
         {/* Sonesaye Chat (new - primary) */}
+        <Route path="/chat">
+          <ProtectedRoute>
+            <Messenger />
+          </ProtectedRoute>
+        </Route>
+
+        {/* Sonesaye Chat (alternate path) */}
         <Route path="/sonesaye-chat">
           <ProtectedRoute>
             <Messenger />

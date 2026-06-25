@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Avatar from "@/components/Avatar";
+import { useTranslation } from "react-i18next";
 import { Search, Menu, LogOut } from "lucide-react";
 import { Link } from "wouter";
 import { getLoginUrl } from "@/const";
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export default function SocialHeader() {
+  const { t } = useTranslation();
   const { user, isAuthenticated, logout } = useAuth();
 
   return (
@@ -32,7 +34,7 @@ export default function SocialHeader() {
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
-              placeholder="Search posts, people, groups..."
+              placeholder={t('common.search')}
               className="pl-10 bg-secondary border-border"
             />
           </div>
@@ -59,17 +61,17 @@ export default function SocialHeader() {
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem asChild>
                     <Link href={`/profile/${user?.id}`}>
-                      <a className="w-full cursor-pointer">My Profile</a>
+                      <a className="w-full cursor-pointer">{t('profile.myProfile')}</a>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/settings">
-                      <a className="w-full cursor-pointer">Settings</a>
+                      <a className="w-full cursor-pointer">{t('common.settings')}</a>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={logout} className="text-destructive cursor-pointer">
                     <LogOut className="h-4 w-4 mr-2" />
-                    Logout
+                    {t('common.logout')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -79,7 +81,7 @@ export default function SocialHeader() {
               onClick={() => (window.location.href = getLoginUrl())}
               className="bg-primary text-primary-foreground hover:opacity-90"
             >
-              Sign In
+              {t('auth.signIn')}
             </Button>
           )}
         </div>

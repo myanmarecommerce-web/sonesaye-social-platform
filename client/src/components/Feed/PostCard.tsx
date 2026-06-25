@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Heart, MessageCircle, Share2, MoreVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar } from '@/components/Avatar';
@@ -36,6 +37,7 @@ export function PostCard({
   onComment,
   onShare,
 }: PostCardProps) {
+  const { t } = useTranslation();
   const [showActions, setShowActions] = useState(false);
 
   const formatDate = (date: Date) => {

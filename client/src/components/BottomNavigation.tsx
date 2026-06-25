@@ -1,4 +1,5 @@
 import { useLocation } from 'wouter';
+import { useTranslation } from 'react-i18next';
 import { Home, ShoppingBag, MessageCircle, Bell, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -16,14 +17,15 @@ interface NavItem {
 export const MessengerBottomNavigation = BottomNavigation;
 
 export default function BottomNavigation() {
+  const { t } = useTranslation();
   const [location, setLocation] = useLocation();
 
   const navItems: NavItem[] = [
-    { id: 'home', label: 'Home', icon: <Home size={24} />, href: '/' },
-    { id: 'marketplace', label: 'Shop', icon: <ShoppingBag size={24} />, href: '/marketplace' },
-    { id: 'chat', label: 'Chat', icon: <MessageCircle size={24} />, href: '/sonesaye-chat', badge: 0 },
-    { id: 'notifications', label: 'Alerts', icon: <Bell size={24} />, href: '/notifications', badge: 0 },
-    { id: 'profile', label: 'Profile', icon: <User size={24} />, href: '/profile/me' },
+    { id: 'home', label: t('navigation.home'), icon: <Home size={24} />, href: '/' },
+    { id: 'marketplace', label: t('navigation.shop'), icon: <ShoppingBag size={24} />, href: '/marketplace' },
+    { id: 'chat', label: t('navigation.chat'), icon: <MessageCircle size={24} />, href: '/sonesaye-chat', badge: 0 },
+    { id: 'notifications', label: t('navigation.alerts'), icon: <Bell size={24} />, href: '/notifications', badge: 0 },
+    { id: 'profile', label: t('navigation.profile'), icon: <User size={24} />, href: '/profile/me' },
   ];
 
   const isActive = (href: string) => {

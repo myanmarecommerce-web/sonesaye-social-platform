@@ -163,7 +163,7 @@ export const marketplaceRouter = router({
   getProductsByCategory: publicProcedure
     .input(
       z.object({
-        categoryId: z.string().uuid(),
+        categoryId: z.string().default('all'),
         limit: z.number().default(20),
         offset: z.number().default(0),
         sortBy: z.enum(['newest', 'popular', 'rating', 'price_low', 'price_high']).default('newest'),
@@ -176,10 +176,14 @@ export const marketplaceRouter = router({
       if (!db) throw new Error("Database connection failed");
 
       const whereConditions = [
-        eq(products.categoryId, input.categoryId),
         eq(products.visibility, 'public'),
         eq(products.status, 'active'),
       ];
+
+      // Only filter by category if not 'all'
+      if (input.categoryId !== 'all') {
+        whereConditions.push(eq(products.categoryId, input.categoryId));
+      }
 
       if (input.minPrice !== undefined) {
         whereConditions.push(gte(products.basePrice, String(input.minPrice)));
@@ -223,13 +227,20 @@ export const marketplaceRouter = router({
           id: products.id,
           name: products.name,
           slug: products.slug,
-          basePrice: products.basePrice,
-          compareAtPrice: products.compareAtPrice,
-          primaryImage: products.primaryImage,
-          averageRating: products.averageRating,
-          reviewCount: products.reviewCount,
+          price: products.basePrice,
+          originalPrice: products.compareAtPrice,
+          image: products.primaryImage,
+          rating: products.averageRating,
+          reviews: products.reviewCount,
           isFeatured: products.isFeatured,
           isSponsored: products.isSponsored,
+          description: products.description,
+          stock: products.availableStock,
+          sales: products.purchaseCount,
+          isLiked: sql<boolean>`false`,
+          sellerName: sql<string>`'Unknown Seller'`,
+          sellerAvatar: sql<string>`null`,
+          sellerRating: sql<number>`4.5`,
         })
         .from(products)
         .where(and(...whereConditions))

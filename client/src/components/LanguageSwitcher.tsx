@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Globe } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 type Language = 'en' | 'my';
@@ -9,41 +10,17 @@ interface LanguageSwitcherProps {
 }
 
 export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
-  const [language, setLanguage] = useState<Language>('en');
+  const { i18n } = useTranslation();
+  const [language, setLanguage] = useState<Language>((i18n.language as Language) || 'en');
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    // Get language from localStorage or browser preference
-    const savedLanguage = localStorage.getItem('language') as Language | null;
-    if (savedLanguage) {
-      setLanguage(savedLanguage);
-      applyLanguage(savedLanguage);
-    } else {
-      const browserLang = navigator.language.startsWith('my') ? 'my' : 'en';
-      setLanguage(browserLang as Language);
-      applyLanguage(browserLang as Language);
-    }
-  }, []);
-
-  const applyLanguage = (lang: Language) => {
-    // Store in localStorage
-    localStorage.setItem('language', lang);
-    
-    // Apply language class to document
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'my' ? 'ltr' : 'ltr';
-    
-    // Apply Myanmar font class if needed
-    if (lang === 'my') {
-      document.documentElement.classList.add('myanmar-text');
-    } else {
-      document.documentElement.classList.remove('myanmar-text');
-    }
-  };
+    setLanguage((i18n.language as Language) || 'en');
+  }, [i18n.language]);
 
   const handleLanguageChange = (lang: Language) => {
+    i18n.changeLanguage(lang);
     setLanguage(lang);
-    applyLanguage(lang);
     setIsOpen(false);
   };
 

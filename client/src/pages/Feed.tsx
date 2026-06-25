@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SonesayeLayout } from '@/components/SonesayeLayout';
 import { CreatePostCard } from '@/components/Feed/CreatePostCard';
 import { PostCard } from '@/components/Feed/PostCard';
@@ -10,6 +11,7 @@ import { toast } from 'sonner';
 const POSTS_PER_PAGE = 10;
 
 export default function Feed() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [posts, setPosts] = useState<any[]>([]);
   const [offset, setOffset] = useState(0);
@@ -25,13 +27,13 @@ export default function Feed() {
   // Create post mutation
   const createPostMutation = trpc.posts.create.useMutation({
     onSuccess: () => {
-      toast.success('Post created successfully!');
+      toast.success(t('feed.postCreated'));
       trpc.useUtils().posts.getFeed.invalidate();
       setPosts([]);
       setOffset(0);
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create post');
+      toast.error(error.message || t('feed.failedToCreatePost'));
     },
   });
 
@@ -45,7 +47,7 @@ export default function Feed() {
       ));
     },
     onError: () => {
-      toast.error('Failed to like post');
+      toast.error(t('feed.failedToLikePost'));
     },
   });
 
@@ -59,7 +61,7 @@ export default function Feed() {
       ));
     },
     onError: () => {
-      toast.error('Failed to unlike post');
+      toast.error(t('feed.failedToUnlikePost'));
     },
   });
 
@@ -112,7 +114,7 @@ export default function Feed() {
   );
 
   return (
-    <SonesayeLayout headerTitle="News Feed">
+    <SonesayeLayout headerTitle={t('feed.newsFeed')}>
       <div className="container mx-auto max-w-2xl px-4 py-4">
         {/* Create Post Card */}
         {user && (
@@ -146,9 +148,9 @@ export default function Feed() {
           // Empty State
           <div className="bg-card rounded-lg border border-border shadow-sm p-12 text-center">
             <div className="text-5xl mb-4">📝</div>
-            <h3 className="text-xl font-semibold text-foreground mb-2">No posts yet</h3>
+            <h3 className="text-xl font-semibold text-foreground mb-2">{t('feed.noPostsYet')}</h3>
             <p className="text-muted-foreground">
-              Be the first to share something with your followers!
+              {t('feed.beFirstToShare')}
             </p>
           </div>
         ) : (
@@ -172,10 +174,10 @@ export default function Feed() {
                 isLiked={post.isLiked}
                 onLike={() => handleLike(post.id, post.isLiked)}
                 onComment={() => {
-                  toast.info('Comment feature coming soon');
+                  toast.info(t('feed.commentFeatureComingSoon'));
                 }}
                 onShare={() => {
-                  toast.info('Share feature coming soon');
+                  toast.info(t('feed.shareFeatureComingSoon'));
                 }}
               />
             ))}
@@ -187,11 +189,11 @@ export default function Feed() {
           {isFetching && hasMore && (
             <div className="inline-flex items-center gap-2">
               <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              <span className="text-muted-foreground">Loading more...</span>
+              <span className="text-muted-foreground">{t('feed.loadingMore')}</span>
             </div>
           )}
           {!hasMore && posts.length > 0 && (
-            <p className="text-muted-foreground">No more posts to load</p>
+            <p className="text-muted-foreground">{t('feed.noMorePostsToLoad')}</p>
           )}
         </div>
       </div>

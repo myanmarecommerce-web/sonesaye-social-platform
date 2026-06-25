@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Avatar from "@/components/Avatar";
@@ -47,6 +48,7 @@ export default function PostCard({
   onReact,
   onShare,
 }: PostCardProps) {
+  const { t } = useTranslation();
   const [isLiked, setIsLiked] = useState(false);
   const { shouldShowBadge } = useVerifiedBadge({
     userId: String(author.id),
@@ -88,8 +90,8 @@ export default function PostCard({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>Save Post</DropdownMenuItem>
-            <DropdownMenuItem>Report</DropdownMenuItem>
+            <DropdownMenuItem>{t('feed.savePost')}</DropdownMenuItem>
+            <DropdownMenuItem>{t('common.report')}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -141,7 +143,7 @@ export default function PostCard({
               </span>
             ))}
           </div>
-          <span>{String(totalReactions)} reactions</span>
+          <span>{String(totalReactions)} {t('common.reactions')}</span>
         </div>
       )}
 
@@ -156,14 +158,14 @@ export default function PostCard({
           }}
         >
           <Heart className={`h-4 w-4 mr-2 ${isLiked ? "fill-destructive text-destructive" : ""}`} />
-          Like
+          {t('buttons.like')}
         </Button>
         <Button
           variant="ghost"
           className="flex-1 text-muted-foreground hover:text-primary hover:bg-secondary"
         >
           <MessageCircle className="h-4 w-4 mr-2" />
-          Comment
+          {t('buttons.comment')}
         </Button>
         <Button
           variant="ghost"
@@ -171,7 +173,7 @@ export default function PostCard({
           onClick={onShare}
         >
           <Share2 className="h-4 w-4 mr-2" />
-          Share
+          {t('buttons.share')}
         </Button>
       </div>
     </Card>
