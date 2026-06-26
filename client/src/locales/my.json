@@ -66,7 +66,17 @@
     "comments": "မှတ်ချက်များ",
     "shares": "မျှဝေမှုများ",
     "noPostsYet": "အခုအချိန်တွင်ပို့ခြင်းမရှိသေးပါ",
-    "savePost": "ပို့ခြင်းသိမ်းဆည်း"
+    "savePost": "ပို့ခြင်းသိမ်းဆည်း",
+    "newsFeed": "သတင်းဖိဒ်",
+    "loadingMore": "ပိုမိုတင်နေသည်...",
+    "noMorePostsToLoad": "တင်စရာပို့စ်များမရှိတော့ပါ",
+    "beFirstToShare": "သင်၏နောက်လိုက်များနှင့် ပထမဆုံးမျှဝေလိုက်ပါ!",
+    "postCreated": "ပို့ခြင်းအောင်မြင်စွာဖန်တီးပြီးပါပြီ",
+    "failedToCreatePost": "ပို့ခြင်းဖန်တီးမှုမအောင်မြင်ပါ",
+    "failedToLikePost": "နှစ်သက်မှုမအောင်မြင်ပါ",
+    "failedToUnlikePost": "နှစ်သက်မှုဖြုတ်မှုမအောင်မြင်ပါ",
+    "commentFeatureComingSoon": "မှတ်ချက်ပေးခြင်းလုပ်ဆောင်ချက် မကြာမီလာမည်",
+    "shareFeatureComingSoon": "မျှဝေခြင်းလုပ်ဆောင်ချက် မကြာမီလာမည်"
   },
   "marketplace": {
     "marketplace": "စျေးကွက်",

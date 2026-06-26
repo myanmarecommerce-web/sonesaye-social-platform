@@ -90,10 +90,10 @@ export function PostCard({
 
       {/* Stats */}
       <div className="flex items-center justify-between text-sm text-muted-foreground mb-3 pb-3 border-b border-border">
-        <span>{likes} likes</span>
+        <span>{likes} {t('buttons.like')}</span>
         <div className="flex gap-4">
-          <span>{comments} comments</span>
-          <span>{shares} shares</span>
+          <span>{comments} {t('buttons.comment')}</span>
+          <span>{shares} {t('buttons.share')}</span>
         </div>
       </div>
 
@@ -112,7 +112,7 @@ export function PostCard({
             size={20}
             className={isLiked ? 'fill-current' : ''}
           />
-          <span className="text-sm font-medium">Like</span>
+          <span className="text-sm font-medium">{t('buttons.like')}</span>
         </button>
 
         <button
@@ -120,7 +120,7 @@ export function PostCard({
           className="flex items-center gap-2 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors flex-1 justify-center"
         >
           <MessageCircle size={20} />
-          <span className="text-sm font-medium">Comment</span>
+          <span className="text-sm font-medium">{t('buttons.comment')}</span>
         </button>
 
         <button
@@ -128,7 +128,7 @@ export function PostCard({
           className="flex items-center gap-2 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors flex-1 justify-center"
         >
           <Share2 size={20} />
-          <span className="text-sm font-medium">Share</span>
+          <span className="text-sm font-medium">{t('buttons.share')}</span>
         </button>
       </div>
     </div>
