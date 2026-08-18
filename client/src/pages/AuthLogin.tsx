@@ -83,14 +83,10 @@ export default function AuthLogin() {
           {/* Logo & Branding */}
           <div className="text-center space-y-4">
             <div className="flex justify-center">
-              <img
-                src="/manus-storage/myanmarecommerce-logo_23aadab7.png"
-                alt="Myanmarecommerce"
-                className="h-24 w-24 object-contain"
-              />
+              
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-primary">Myanmarecommerce</h1>
+              <h1 className="text-3xl font-bold text-primary">SoneSaye</h1>
               <p className="text-muted-foreground mt-2">
                 {isSignUp ? t('auth.createAccount') : t('auth.welcomeBack')}
               </p>
@@ -212,7 +208,7 @@ export default function AuthLogin() {
                 {t('buttons.help')}
               </a>
             </div>
-            <p>© 2026 Myanmarecommerce. All rights reserved.</p>
+            <p>© 2026 SoneSaye. All rights reserved.</p>
           </div>
         </Card>
 

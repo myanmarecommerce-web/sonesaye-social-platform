@@ -24,7 +24,7 @@ export default function SocialHeader() {
         {/* Logo */}
         <Link href="/">
           <a className="flex items-center gap-2 font-bold text-xl text-primary hover:opacity-80 transition-opacity">
-            <img src="/manus-storage/myanmarecommerce-logo_23aadab7.png" alt="Myanmarecommerce" className="h-10 w-10 object-contain" />
+            <span className="text-xl font-bold text-primary">SoneSaye</span>
             <span className="hidden sm:inline">Myanmarecommerce</span>
           </a>
         </Link>

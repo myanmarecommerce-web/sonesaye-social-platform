@@ -21,7 +21,7 @@ interface NavItem {
 }
 
 /**
- * @deprecated Use SonesayeChatSidebar instead
+ * @deprecated Use SoneSayeChatSidebar instead
  */
 export const MessengerSidebar = SocialSidebar;
 

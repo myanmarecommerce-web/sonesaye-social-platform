@@ -12,7 +12,7 @@ interface NavItem {
 }
 
 /**
- * @deprecated Use SonesayeChatBottomNavigation instead
+ * @deprecated Use SoneSayeChatBottomNavigation instead
  */
 export const MessengerBottomNavigation = BottomNavigation;
 
