@@ -7,24 +7,59 @@ import { Avatar } from '@/components/Avatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { trpc } from '@/lib/trpc';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MapPin, Link as LinkIcon, Calendar } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { MapPin, Link as LinkIcon, Calendar, MessageCircle, Share2, Edit3, Verified, Store, Settings } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Profile() {
   const { t } = useTranslation();
   const [, params] = useRoute('/profile/:id');
   const [, navigate] = useLocation();
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<'posts' | 'about'>('posts');
 
-  const userId = params?.id === 'me' ? currentUser?.id : params?.id;
+  // /profile and /profile/me both mean the currently authenticated user.
+  // /profile/:id displays another user's profile.
+  const isSelfProfile = !params?.id || params.id === 'me';
+
+  const userId =
+    isSelfProfile
+      ? currentUser?.id
+      : params.id;
 
   // Fetch profile data
-  const { data: profileData, isLoading: profileLoading } = trpc.user.getProfile.useQuery(
-    { userId: userId || '' },
-    { enabled: !!userId }
+  const {
+    data: profileData,
+    isLoading: profileLoading,
+    error: profileError,
+  } = trpc.user.getProfile.useQuery(
+    { userId: isSelfProfile ? undefined : userId },
+    {
+      enabled:
+        !authLoading &&
+        !!currentUser &&
+        (isSelfProfile || !!userId),
+      retry: 1,
+    }
   );
-  const profile = profileData as any;
+  // Normalize the API user shape for the Profile UI.
+  // Canonical user fields are displayName + accountPurpose.
+  const rawProfile = profileData as any;
+  const profile = rawProfile
+    ? {
+        ...rawProfile,
+        name:
+          rawProfile.displayName ||
+          rawProfile.name ||
+          rawProfile.username ||
+          '',
+        accountType:
+          rawProfile.accountPurpose ||
+          rawProfile.accountType ||
+          'personal',
+      }
+    : null;
 
   // Fetch user posts
   const { data: postsData, isLoading: postsLoading } = trpc.posts.getFeed.useQuery(
@@ -34,7 +69,7 @@ export default function Profile() {
 
   // Follow/Unfollow mutation
   const utils = trpc.useUtils();
-  const followMutation = trpc.marketplace.followSeller.useMutation({
+  const followMutation = trpc.user.follow.useMutation({
     onSuccess: () => {
       toast.success(t('buttons.following'));
       utils.user.getProfile.invalidate();
@@ -44,7 +79,7 @@ export default function Profile() {
     },
   });
 
-  const unfollowMutation = trpc.marketplace.unfollowSeller.useMutation({
+  const unfollowMutation = trpc.user.unfollow.useMutation({
     onSuccess: () => {
       toast.success(t('profile.unfollowSuccess'));
       utils.user.getProfile.invalidate();
@@ -54,30 +89,83 @@ export default function Profile() {
     },
   });
 
-  const isOwnProfile = currentUser?.id === userId;
+  const isOwnProfile = isSelfProfile || currentUser?.id === userId;
+  const isBusinessProfile = profile?.accountType === 'business';
 
   const handleFollow = () => {
     if (profile?.isFollowing) {
-      unfollowMutation.mutate({ sellerId: userId || '' });
+      unfollowMutation.mutate({ userId: userId || '' });
     } else {
-      followMutation.mutate({ sellerId: userId || '' });
+      followMutation.mutate({ userId: userId || '' });
     }
   };
 
-  if (profileLoading) {
+  const handleMessage = () => {
+    navigate(`/chat/${userId}`);
+  };
+
+  const handleShare = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: profile?.name,
+        text: `Check out ${profile?.name}'s profile on Sonesaye`,
+        url: window.location.href,
+      }).catch(() => {
+        toast.error(t('common.shareFailed') || 'Failed to share');
+      });
+    } else {
+      toast.success(t('common.linkCopied') || 'Link copied to clipboard');
+    }
+  };
+
+  // Authenticated profile routes must never render "Not found"
+  // merely because the authentication session is unavailable.
+  if (!authLoading && !currentUser) {
+    navigate('/auth');
+    return null;
+  }
+
+  if (authLoading || profileLoading) {
     return (
       <SonesayeLayout>
-        <div className="container mx-auto max-w-4xl">
-          <Skeleton className="w-full h-48 rounded-none" />
-          <div className="px-4 py-6">
-            <div className="flex items-end gap-4 mb-4">
-              <Skeleton className="w-24 h-24 rounded-full -mt-12" />
-              <div className="flex-1">
-                <Skeleton className="w-32 h-6 mb-2" />
-                <Skeleton className="w-48 h-4" />
+        <div className="w-full">
+          <Skeleton className="w-full h-56 md:h-64 rounded-none" />
+          <div className="container mx-auto max-w-5xl px-4 md:px-6">
+            <div className="relative -mt-20 md:-mt-24 mb-8">
+              <div className="flex items-end gap-4">
+                <Skeleton className="w-32 h-32 md:w-40 md:h-40 rounded-full" />
+                <div className="flex-1">
+                  <Skeleton className="w-48 h-8 mb-3 rounded-lg" />
+                  <Skeleton className="w-32 h-5 mb-3 rounded-lg" />
+                  <Skeleton className="w-full h-4 rounded-lg" />
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </SonesayeLayout>
+    );
+  }
+
+  if (profileError) {
+    console.error('Profile query failed:', profileError);
+
+    return (
+      <SonesayeLayout>
+        <div className="container mx-auto max-w-4xl px-4 py-12 text-center">
+          <div className="text-5xl mb-4">⚠️</div>
+          <h2 className="text-2xl font-semibold text-foreground mb-2">
+            Unable to load profile
+          </h2>
+          <p className="text-muted-foreground mb-4">
+            Please try again.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+          >
+            Retry
+          </button>
         </div>
       </SonesayeLayout>
     );
@@ -103,9 +191,9 @@ export default function Profile() {
 
   return (
     <SonesayeLayout>
-      <div className="container mx-auto max-w-4xl">
-        {/* Cover Photo */}
-        <div className="relative h-48 bg-gradient-to-r from-primary to-secondary rounded-b-lg overflow-hidden">
+      <div className="w-full">
+        {/* Premium Cover Photo */}
+        <div className="relative h-56 md:h-64 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 overflow-hidden">
           {profile.coverPhoto && (
             <img
               src={profile.coverPhoto}
@@ -113,124 +201,209 @@ export default function Profile() {
               className="w-full h-full object-cover"
             />
           )}
+          <div className="absolute inset-0 bg-black/10" />
         </div>
 
-        {/* Profile Info */}
-        <div className="px-4 pb-6">
-          {/* Avatar and Header */}
-          <div className="flex items-end gap-4 mb-6 -mt-12">
-            <Avatar
-              name={profile.name}
-              src={profile.avatar}
-              size="lg"
-              className="border-4 border-card"
-            />
-            <div className="flex-1">
-              <h1 className="text-3xl font-bold text-foreground">{profile.name}</h1>
-              <p className="text-muted-foreground">@{profile.username}</p>
-            </div>
-            {!isOwnProfile && (
-              <button
-                onClick={handleFollow}
-                disabled={followMutation.isPending || unfollowMutation.isPending}
-                className={`px-6 py-2 rounded-lg font-medium transition-colors ${
-                  profile.isFollowing
-                    ? 'bg-muted text-foreground hover:bg-muted/80'
-                    : 'bg-primary text-primary-foreground hover:bg-primary/90'
-                }`}
-              >
-                {profile.isFollowing ? t('buttons.following') : t('buttons.follow')}
-              </button>
-            )}
-            {isOwnProfile && (
-              <button
+        {/* Profile Info Container */}
+        <div className="container mx-auto max-w-5xl px-4 md:px-6">
+          {/* Avatar and Header Section */}
+          <div className="relative -mt-20 md:-mt-24 mb-8">
+            <div className="flex flex-col md:flex-row md:items-end md:gap-6 gap-4">
+              {/* Avatar */}
+              <div className="flex-shrink-0">
+                <Avatar
+                  name={profile.name}
+                  src={profile.avatar}
+                  size="lg"
+                  className="border-4 md:border-6 border-card shadow-lg w-32 h-32 md:w-40 md:h-40"
+                />
+              </div>
+
+              {/* Header Info */}
+              <div className="flex-1 pb-2">
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <h1 className="text-2xl md:text-4xl font-bold text-foreground">{profile.name}</h1>
+                  {profile.isVerified && (
+                    <Verified className="w-6 h-6 text-blue-500" />
+                  )}
+                  {isBusinessProfile && (
+                    <div className="flex items-center gap-1 px-3 py-1 bg-primary/10 rounded-full">
+                      <Store className="w-4 h-4 text-primary" />
+                      <span className="text-xs font-semibold text-primary">{t('onboarding.businessAccount')}</span>
+                    </div>
+                  )}
+                </div>
+                <p className="text-muted-foreground text-sm md:text-base mb-2">@{profile.username}</p>
+                {profile.bio && (
+                  <p className="text-foreground text-sm md:text-base line-clamp-2 mb-3">{profile.bio}</p>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-2 md:gap-3 w-full md:w-auto md:flex-col">
+                {!isOwnProfile && (
+                  <>
+                    <Button
+                      onClick={handleFollow}
+                      disabled={followMutation.isPending || unfollowMutation.isPending}
+                      variant={profile.isFollowing ? 'outline' : 'default'}
+                      className="flex-1 md:flex-none"
+                    >
+                      {profile.isFollowing ? t('buttons.following') : t('buttons.follow')}
+                    </Button>
+                    <Button
+                      onClick={handleMessage}
+                      variant="outline"
+                      size="icon"
+                      className="flex-1 md:flex-none"
+                      title={t('common.message') || 'Message'}
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      onClick={handleShare}
+                      variant="outline"
+                      size="icon"
+                      className="flex-1 md:flex-none"
+                      title={t('common.share') || 'Share'}
+                    >
+                      <Share2 className="w-4 h-4" />
+                    </Button>
+                  </>
+                )}
+          {isOwnProfile && (
+            <div className="flex flex-1 gap-2 md:flex-none">
+              <Button
                 onClick={() => navigate('/profile/edit')}
-                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+                className="flex-1 md:flex-none gap-2"
               >
+                <Edit3 className="w-4 h-4" />
                 {t('profile.editProfile')}
-              </button>
+              </Button>
+              <Button
+                onClick={() => navigate('/settings')}
+                variant="outline"
+                className="flex-1 md:flex-none gap-2"
+                title={t('common.settings')}
+              >
+                <Settings className="w-4 h-4" />
+                {t('common.settings')}
+              </Button>
+            </div>
+          )}
+              </div>
+            </div>
+          </div>
+
+          {/* Profile Details Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+            {/* Posts Count */}
+            <Card className="p-4 text-center hover:shadow-md transition-shadow cursor-pointer">
+              <div className="text-2xl font-bold text-primary">{profile.postsCount}</div>
+              <div className="text-xs md:text-sm text-muted-foreground">{t('profile.posts')}</div>
+            </Card>
+
+            {/* Followers Count */}
+            <Card 
+              className="p-4 text-center hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => navigate(`/profile/${userId}/followers`)}
+            >
+              <div className="text-2xl font-bold text-primary">{profile.followersCount}</div>
+              <div className="text-xs md:text-sm text-muted-foreground">{t('profile.followers')}</div>
+            </Card>
+
+            {/* Following Count */}
+            <Card 
+              className="p-4 text-center hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => navigate(`/profile/${userId}/following`)}
+            >
+              <div className="text-2xl font-bold text-primary">{profile.followingCount}</div>
+              <div className="text-xs md:text-sm text-muted-foreground">{t('profile.following')}</div>
+            </Card>
+
+            {/* Join Date */}
+            {profile.joinedDate && (
+              <Card className="p-4 text-center">
+                <div className="text-xs md:text-sm font-semibold text-foreground">{new Date(profile.joinedDate).toLocaleDateString()}</div>
+                <div className="text-xs text-muted-foreground">{t('profile.joinDate')}</div>
+              </Card>
             )}
           </div>
 
-          {/* Bio */}
-          {profile.bio && (
-            <p className="text-foreground mb-4">{profile.bio}</p>
-          )}
-
           {/* Profile Details */}
-          <div className="flex flex-wrap gap-4 mb-6 text-muted-foreground text-sm">
+          <div className="flex flex-wrap gap-4 mb-8 text-muted-foreground text-sm">
             {profile.location && (
-              <div className="flex items-center gap-1">
-                <MapPin size={16} />
+              <div className="flex items-center gap-2">
+                <MapPin size={18} className="text-primary" />
                 <span>{profile.location}</span>
               </div>
             )}
             {profile.website && (
-              <div className="flex items-center gap-1">
-                <LinkIcon size={16} />
+              <div className="flex items-center gap-2">
+                <LinkIcon size={18} className="text-primary" />
                 <a href={profile.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   {profile.website}
                 </a>
               </div>
             )}
-            {profile.joinedDate && (
-              <div className="flex items-center gap-1">
-                <Calendar size={16} />
-                <span>{t('profile.joinDate')} {new Date(profile.joinedDate).toLocaleDateString()}</span>
-              </div>
-            )}
           </div>
 
-          {/* Stats */}
-          <div className="flex gap-6 mb-6 pb-6 border-b border-border">
-            <button className="hover:text-primary transition-colors">
-              <span className="font-bold text-foreground">{profile.postsCount}</span>
-              <span className="text-muted-foreground ml-1">{t('common.posts')}</span>
-            </button>
-            <button onClick={() => navigate(`/profile/${userId}/followers`)} className="hover:text-primary transition-colors">
-              <span className="font-bold text-foreground">{profile.followersCount}</span>
-              <span className="text-muted-foreground ml-1">{t('common.followers')}</span>
-            </button>
-            <button onClick={() => navigate(`/profile/${userId}/following`)} className="hover:text-primary transition-colors">
-              <span className="font-bold text-foreground">{profile.followingCount}</span>
-              <span className="text-muted-foreground ml-1">{t('common.following')}</span>
-            </button>
-          </div>
+          {/* Business Profile Section */}
+          {isBusinessProfile && profile.businessCategory && (
+            <Card className="p-6 mb-8 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20">
+              <div className="flex items-start gap-4">
+                <Store className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg text-foreground mb-2">{t('onboarding.businessAccount')}</h3>
+                  <p className="text-muted-foreground mb-3">{profile.businessCategory}</p>
+                  {profile.businessDescription && (
+                    <p className="text-foreground text-sm">{profile.businessDescription}</p>
+                  )}
+                </div>
+              </div>
+            </Card>
+          )}
 
           {/* Tabs */}
-          <div className="flex gap-6 mb-6 border-b border-border">
+          <div className="flex gap-6 mb-8 border-b border-border">
             <button
               onClick={() => setActiveTab('posts')}
-              className={`pb-3 font-medium transition-colors ${
+              className={`pb-4 font-semibold transition-colors relative ${
                 activeTab === 'posts'
-                  ? 'text-primary border-b-2 border-primary'
+                  ? 'text-primary'
                   : 'text-muted-foreground hover:text-foreground'
-              }`              }
+              }`}
             >
-              {t('common.posts')}
+              {t('profile.posts')}
+              {activeTab === 'posts' && (
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-primary rounded-t" />
+              )}
             </button>
             <button
               onClick={() => setActiveTab('about')}
-              className={`pb-3 font-medium transition-colors ${
+              className={`pb-4 font-semibold transition-colors relative ${
                 activeTab === 'about'
-                  ? 'text-primary border-b-2 border-primary'
+                  ? 'text-primary'
                   : 'text-muted-foreground hover:text-foreground'
-              }`              }
+              }`}
             >
               {t('profile.about')}
+              {activeTab === 'about' && (
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-primary rounded-t" />
+              )}
             </button>
           </div>
 
           {/* Tab Content */}
           {activeTab === 'posts' ? (
             postsLoading ? (
-              <div className="space-y-4">
+              <div className="space-y-4 pb-8">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="w-full h-32 rounded-lg" />
+                  <Skeleton key={i} className="w-full h-40 rounded-lg" />
                 ))}
               </div>
             ) : postsData?.posts && postsData.posts.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-4 pb-8">
                 {postsData.posts.map((post: any) => (
                   <PostCard
                     key={post.id}
@@ -251,30 +424,46 @@ export default function Profile() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">{t('feed.noPostsYet')}</p>
+              <div className="text-center py-16 pb-8">
+                <div className="text-4xl mb-4">📭</div>
+                <p className="text-muted-foreground text-lg">{t('feed.noPostsYet')}</p>
               </div>
             )
           ) : (
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold text-foreground mb-2">{t('profile.bio')}</h3>
-                <p className="text-muted-foreground">{profile.bio || t('profile.noBioAdded')}</p>
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-2">{t('profile.location')}</h3>
-                <p className="text-muted-foreground">{profile.location || t('profile.notSpecified')}</p>
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-2">{t('profile.website')}</h3>
-                {profile.website ? (
-                  <a href={profile.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                    {profile.website}
-                  </a>
-                ) : (
-                  <p className="text-muted-foreground">{t('profile.notSpecified')}</p>
-                )}
-              </div>
+            <div className="space-y-6 pb-8">
+              {/* About Section */}
+              <Card className="p-6">
+                <h3 className="font-semibold text-lg text-foreground mb-3">{t('profile.bio')}</h3>
+                <p className="text-muted-foreground leading-relaxed">{profile.bio || t('profile.noBioAdded')}</p>
+              </Card>
+
+              {/* Location Section */}
+              {profile.location && (
+                <Card className="p-6">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold text-foreground mb-1">{t('profile.location')}</h3>
+                      <p className="text-muted-foreground">{profile.location}</p>
+                    </div>
+                  </div>
+                </Card>
+              )}
+
+              {/* Website Section */}
+              {profile.website && (
+                <Card className="p-6">
+                  <div className="flex items-start gap-3">
+                    <LinkIcon className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold text-foreground mb-1">{t('profile.website')}</h3>
+                      <a href={profile.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">
+                        {profile.website}
+                      </a>
+                    </div>
+                  </div>
+                </Card>
+              )}
             </div>
           )}
         </div>

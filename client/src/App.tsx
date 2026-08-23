@@ -17,6 +17,7 @@ import Reels from '@/pages/Reels';
 import Marketplace from '@/pages/Marketplace';
 import Messenger from '@/pages/Messenger';
 import Profile from '@/pages/Profile';
+import FollowersFollowing from '@/pages/FollowersFollowing';
 import Groups from '@/pages/Groups';
 import Watch from '@/pages/Watch';
 import Saved from '@/pages/Saved';
@@ -28,6 +29,10 @@ import { VerificationForm } from '@/pages/VerificationForm';
 import { VerificationSubmit } from '@/pages/VerificationSubmit';
 import { AdminVerificationQueue } from '@/pages/AdminVerificationQueue';
 import { AdminVerificationDetail } from '@/pages/AdminVerificationDetail';
+import Onboarding from '@/pages/Onboarding';
+import Settings from '@/pages/Settings';
+import BusinessPage from '@/pages/BusinessPage';
+import ProductManagement from '@/pages/ProductManagement';
 
 // Icons (using lucide-react or similar)
 import { Home, MessageCircle, ShoppingBag, Video, User } from 'lucide-react';
@@ -87,9 +92,47 @@ function Router() {
           </ProtectedRoute>
         </Route>
 
-        <Route path="/profile/:id">
+        <Route path="/profile/edit">
+        <ProtectedRoute>
+          <Settings />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/profile/:id">
           <ProtectedRoute>
             <Profile />
+          </ProtectedRoute>
+        </Route>
+
+      <Route path="/profile/:id/followers">
+        <ProtectedRoute>
+          <FollowersFollowing mode="followers" />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/profile/:id/following">
+        <ProtectedRoute>
+          <FollowersFollowing mode="following" />
+        </ProtectedRoute>
+      </Route>
+
+        {/* Business Page Routes */}
+        <Route path="/business/:id">
+          <ProtectedRoute>
+            <BusinessPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/business">
+          <ProtectedRoute>
+            <BusinessPage />
+          </ProtectedRoute>
+        </Route>
+
+        {/* Product Management Routes */}
+        <Route path="/products">
+          <ProtectedRoute>
+            <ProductManagement />
           </ProtectedRoute>
         </Route>
 
@@ -183,6 +226,19 @@ function Router() {
         <Route path="/verification/resubmit">
           <ProtectedRoute>
             <VerificationSubmit />
+          </ProtectedRoute>
+        </Route>
+
+        {/* Onboarding Route */}
+        <Route path="/onboarding">
+          <ProtectedRoute>
+            <Onboarding />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/settings">
+          <ProtectedRoute>
+            <Settings />
           </ProtectedRoute>
         </Route>
 

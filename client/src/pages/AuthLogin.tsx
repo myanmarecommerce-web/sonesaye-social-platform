@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Loader2, Mail, Lock } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Loader2, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -17,6 +18,17 @@ export default function AuthLogin() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  // Load remembered email on component mount
+  useEffect(() => {
+    const rememberedEmail = localStorage.getItem('sonesaye_remembered_email');
+    if (rememberedEmail) {
+      setEmail(rememberedEmail);
+      setRememberMe(true);
+    }
+  }, []);
 
   // Redirect if already authenticated
   if (isAuthenticated && !authLoading) {
@@ -24,12 +36,30 @@ export default function AuthLogin() {
     return null;
   }
 
+  const handleRememberMeChange = (checked: boolean) => {
+    setRememberMe(checked);
+    if (checked) {
+      // Store email only, never store password
+      localStorage.setItem('sonesaye_remembered_email', email);
+    } else {
+      // Clear remembered data
+      localStorage.removeItem('sonesaye_remembered_email');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
     try {
+      // Handle Remember Me before submission
+      if (rememberMe && !isSignUp) {
+        localStorage.setItem('sonesaye_remembered_email', email);
+      } else {
+        localStorage.removeItem('sonesaye_remembered_email');
+      }
+
       if (isSignUp) {
         // Sign up
         const response = await fetch("/api/auth/register", {
@@ -83,10 +113,17 @@ export default function AuthLogin() {
           {/* Logo & Branding */}
           <div className="text-center space-y-4">
             <div className="flex justify-center">
-              
+              <img
+                src="/manus-storage/1000023718_b6fea7f4.png"
+                alt="Sonesaye"
+                className="h-24 w-24 object-contain"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-primary">SoneSaye</h1>
+              <h1 className="text-3xl font-bold text-primary">Sonesaye</h1>
               <p className="text-muted-foreground mt-2">
                 {isSignUp ? t('auth.createAccount') : t('auth.welcomeBack')}
               </p>
@@ -122,15 +159,28 @@ export default function AuthLogin() {
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
                 <Input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 pr-10"
                   required
                   disabled={isLoading}
                   minLength={8}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-3 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                  disabled={isLoading}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
+                </button>
               </div>
               {isSignUp && (
                 <p className="text-xs text-muted-foreground">
@@ -138,6 +188,24 @@ export default function AuthLogin() {
                 </p>
               )}
             </div>
+
+            {/* Remember Me Checkbox - Only show on login */}
+            {!isSignUp && (
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="remember-me"
+                  checked={rememberMe}
+                  onCheckedChange={handleRememberMeChange}
+                  disabled={isLoading}
+                />
+                <label
+                  htmlFor="remember-me"
+                  className="text-sm font-medium text-foreground cursor-pointer hover:text-primary transition-colors"
+                >
+                  {t('auth.rememberMe')}
+                </label>
+              </div>
+            )}
 
             {/* Error Message */}
             {error && (
@@ -172,7 +240,7 @@ export default function AuthLogin() {
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-2 bg-white text-muted-foreground">
-                {isSignUp ? t('auth.alreadyHaveAccount') : t('auth.newToMyanmarecommerce')}
+                {isSignUp ? t('auth.alreadyHaveAccount') : t('auth.newToSonesaye')}
               </span>
             </div>
           </div>
@@ -185,6 +253,7 @@ export default function AuthLogin() {
               setError("");
               setEmail("");
               setPassword("");
+              setShowPassword(false);
             }}
             variant="outline"
             className="w-full border-primary text-primary hover:bg-primary/10"
@@ -208,7 +277,7 @@ export default function AuthLogin() {
                 {t('buttons.help')}
               </a>
             </div>
-            <p>© 2026 SoneSaye. All rights reserved.</p>
+            <p>© 2026 Sonesaye. All rights reserved.</p>
           </div>
         </Card>
 

@@ -2,7 +2,7 @@
 // AUTHENTICATION TYPES
 // ============================================================================
 
-export type UserRole = 'user' | 'admin' | 'moderator';
+export type UserRole = 'user' | 'business_owner' | 'admin' | 'super_admin' | 'moderator';
 export type AuthProvider = 'email' | 'phone' | 'google' | 'facebook';
 export type DeviceType = 'web' | 'mobile' | 'tablet' | 'desktop';
 export type LoginStatus = 'success' | 'failed' | 'blocked';

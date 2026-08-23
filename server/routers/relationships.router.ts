@@ -1,6 +1,7 @@
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
+import * as db from '../db';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -32,7 +33,7 @@ export const relationshipsRouter = router({
           });
         }
 
-        // In production, use db.createRelationship(ctx.user.id, input.userId, 'following')
+      await db.followUser(ctx.user.id, input.userId);
         
         return {
           success: true,
@@ -52,7 +53,7 @@ export const relationshipsRouter = router({
     .input(UserIdSchema)
     .mutation(async ({ input, ctx }) => {
       try {
-        // In production, use db.deleteRelationship(ctx.user.id, input.userId)
+      await db.unfollowUser(ctx.user.id, input.userId);
         
         return {
           success: true,
@@ -73,7 +74,7 @@ export const relationshipsRouter = router({
     .query(async ({ input, ctx }) => {
       try {
         // In production, use db.isFollowing(ctx.user.id, input.userId)
-        return false;
+      return await db.isFollowing(ctx.user.id, input.userId);
       } catch (error) {
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
@@ -91,10 +92,11 @@ export const relationshipsRouter = router({
     .query(async ({ input }) => {
       try {
         // In production, use db.getFollowers(input.userId, input.limit, input.offset)
+        const followers = await db.getFollowers(input.userId, input.limit, input.offset);
         return {
-          followers: [],
-          hasMore: false,
-          nextCursor: undefined,
+          followers,
+          hasMore: followers.length === input.limit,
+          nextCursor: followers.length === input.limit ? input.offset + input.limit : undefined,
         };
       } catch (error) {
         throw new TRPCError({
@@ -113,10 +115,11 @@ export const relationshipsRouter = router({
     .query(async ({ input }) => {
       try {
         // In production, use db.getFollowing(input.userId, input.limit, input.offset)
+        const following = await db.getFollowing(input.userId, input.limit, input.offset);
         return {
-          following: [],
-          hasMore: false,
-          nextCursor: undefined,
+          following,
+          hasMore: following.length === input.limit,
+          nextCursor: following.length === input.limit ? input.offset + input.limit : undefined,
         };
       } catch (error) {
         throw new TRPCError({
@@ -133,7 +136,7 @@ export const relationshipsRouter = router({
       try {
         // In production, use db.getFollowerCount(input.userId)
         return {
-          count: 0,
+          count: await db.getFollowerCount(input.userId),
           userId: input.userId,
         };
       } catch (error) {
@@ -151,7 +154,7 @@ export const relationshipsRouter = router({
       try {
         // In production, use db.getFollowingCount(input.userId)
         return {
-          count: 0,
+          count: await db.getFollowingCount(input.userId),
           userId: input.userId,
         };
       } catch (error) {

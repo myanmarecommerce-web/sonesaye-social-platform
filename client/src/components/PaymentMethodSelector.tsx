@@ -39,7 +39,7 @@ export function PaymentMethodSelector({
       type: 'wallet',
       label: 'Wallet Balance',
       icon: <Wallet className="w-5 h-5" />,
-      description: 'Pay using your SoneSaye wallet',
+      description: 'Pay using your Sonesaye wallet',
       available: walletBalance >= amount,
       details: `Available: ${walletBalance.toFixed(2)} MMK`,
     },

@@ -49,6 +49,12 @@ export const users = pgTable(
     displayName: varchar('display_name', { length: 255 }),
     avatar: text('avatar'),
     bio: text('bio'),
+
+    // Onboarding
+    onboardingCompleted: boolean('onboarding_completed').default(false),
+    accountPurpose: varchar('account_purpose', { length: 50 }).default('personal'),
+    gender: varchar('gender', { length: 20 }),
+    businessCategories: jsonb('business_categories'),
     
     // Password
     passwordHash: text('password_hash'),
@@ -93,6 +99,7 @@ export const users = pgTable(
     usernameIdx: index('idx_users_username').on(table.username),
     isActiveIdx: index('idx_users_is_active').on(table.isActive),
     isBannedIdx: index('idx_users_is_banned').on(table.isBanned),
+    onboardingCompletedIdx: index('idx_users_onboarding_completed').on(table.onboardingCompleted),
   }),
 );
 
@@ -490,3 +497,176 @@ export * from './schema-social';
 
 // Search schema (Phase 4B - search persistence)
 export * from './schema-search';
+
+// Inventory schema
+export * from './schema-inventory';
+
+
+// ============================================================================
+// PRODUCT ENUMS
+// ============================================================================
+
+export const productStatusEnum = pgEnum('product_status', [
+  'draft',
+  'active',
+  'out_of_stock',
+  'hidden',
+  'archived',
+]);
+
+export const productCategoryEnum = pgEnum('product_category', [
+  'electronics',
+  'fashion',
+  'jewelry',
+  'real_estate',
+  'vehicle',
+  'agriculture',
+  'food_grocery',
+  'beauty_cosmetics',
+  'furniture',
+  'construction_materials',
+  'other',
+]);
+
+// ============================================================================
+// PRODUCTS TABLE - Universal Product Catalog Foundation
+// ============================================================================
+
+export const products = pgTable(
+  'products',
+  {
+    id: text('id').primaryKey(),
+    businessId: text('business_id').notNull(),
+    sellerId: text('seller_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    
+    // Basic Product Info
+    name: varchar('name', { length: 255 }).notNull(),
+    description: text('description'),
+    category: productCategoryEnum('category').notNull(),
+    businessCategory: varchar('business_category', { length: 100 }),
+    brand: varchar('brand', { length: 100 }),
+    
+    // Product Identifiers
+    sku: varchar('sku', { length: 100 }).unique(),
+    barcode: varchar('barcode', { length: 100 }).unique(),
+    
+    // Pricing
+    price: integer('price').notNull(),
+    discountPrice: integer('discount_price'),
+    currency: varchar('currency', { length: 3 }).default('MMK'),
+    
+    // Stock
+    stockQuantity: integer('stock_quantity').default(0),
+    
+    // Status
+    status: productStatusEnum('status').default('draft'),
+    
+    // Media
+    images: jsonb('images'),
+    videos: jsonb('videos'),
+    
+    // Tags & Metadata
+    tags: jsonb('tags'),
+    attributes: jsonb('attributes'),
+    metadata: jsonb('metadata'),
+    
+    // SEO
+    slug: varchar('slug', { length: 255 }).unique(),
+    seoTitle: varchar('seo_title', { length: 255 }),
+    seoDescription: text('seo_description'),
+    seoKeywords: jsonb('seo_keywords'),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    deletedAt: timestamp('deleted_at'),
+  },
+  (table) => ({
+    sellerIdIdx: index('idx_products_seller_id').on(table.sellerId),
+    businessIdIdx: index('idx_products_business_id').on(table.businessId),
+    categoryIdx: index('idx_products_category').on(table.category),
+    statusIdx: index('idx_products_status').on(table.status),
+    skuIdx: index('idx_products_sku').on(table.sku),
+    barcodeIdx: index('idx_products_barcode').on(table.barcode),
+    slugIdx: index('idx_products_slug').on(table.slug),
+    createdAtIdx: index('idx_products_created_at').on(table.createdAt),
+  }),
+);
+
+export type Product = InferSelectModel<typeof products>;
+
+// ============================================================================
+// PRODUCT VARIANTS TABLE
+// ============================================================================
+
+export const productVariants = pgTable(
+  'product_variants',
+  {
+    id: text('id').primaryKey(),
+    productId: text('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    
+    // Variant Attributes
+    size: varchar('size', { length: 50 }),
+    color: varchar('color', { length: 50 }),
+    capacity: varchar('capacity', { length: 50 }),
+    weight: varchar('weight', { length: 50 }),
+    style: varchar('style', { length: 50 }),
+    customAttributes: jsonb('custom_attributes'),
+    
+    // Pricing
+    price: integer('price'),
+    discountPrice: integer('discount_price'),
+    
+    // Stock
+    stockQuantity: integer('stock_quantity').default(0),
+    
+    // Media
+    images: jsonb('images'),
+    
+    // SKU for variant
+    sku: varchar('sku', { length: 100 }).unique(),
+    
+    // Status
+    isActive: boolean('is_active').default(true),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    productIdIdx: index('idx_product_variants_product_id').on(table.productId),
+    skuIdx: index('idx_product_variants_sku').on(table.sku),
+  }),
+);
+
+export type ProductVariant = InferSelectModel<typeof productVariants>;
+
+// ============================================================================
+// PRODUCT CATEGORY ATTRIBUTES TABLE
+// ============================================================================
+
+export const productCategoryAttributes = pgTable(
+  'product_category_attributes',
+  {
+    id: text('id').primaryKey(),
+    category: productCategoryEnum('category').notNull(),
+    attributeName: varchar('attribute_name', { length: 100 }).notNull(),
+    attributeType: varchar('attribute_type', { length: 50 }).notNull(),
+    attributeOptions: jsonb('attribute_options'),
+    isRequired: boolean('is_required').default(false),
+    displayOrder: integer('display_order').default(0),
+    
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    categoryIdx: index('idx_product_category_attributes_category').on(table.category),
+  }),
+);
+
+export type ProductCategoryAttribute = InferSelectModel<typeof productCategoryAttributes>;

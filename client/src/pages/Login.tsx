@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { getLoginUrl } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { useLocation } from "wouter";
 
 export default function Login() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { t } = useTranslation();
   const [, navigate] = useLocation();
 
   useEffect(() => {
@@ -32,15 +34,18 @@ export default function Login() {
           <div className="text-center space-y-4">
             <div className="flex justify-center">
               <img
-                src="/manus-storage/myanmarecommerce-logo_23aadab7.png"
-                alt="Myanmarecommerce"
+                src="/manus-storage/1000023718_b6fea7f4.png"
+                alt="Sonesaye"
                 className="h-24 w-24 object-contain"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
               />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-primary">Myanmarecommerce</h1>
+              <h1 className="text-3xl font-bold text-primary">Sonesaye</h1>
               <p className="text-muted-foreground mt-2">
-                Connect, Share, and Grow Together
+                {t('auth.welcomeBack') || 'Connect, Share, and Grow Together'}
               </p>
             </div>
           </div>
@@ -52,8 +57,8 @@ export default function Login() {
                 <span className="text-primary text-sm font-bold">✓</span>
               </div>
               <div>
-                <h3 className="font-semibold text-foreground">Social Networking</h3>
-                <p className="text-sm text-muted-foreground">Connect with friends and family</p>
+                <h3 className="font-semibold text-foreground">{t('common.home') || 'Social Networking'}</h3>
+                <p className="text-sm text-muted-foreground">{t('feed.whatOnYourMind') || 'Connect with friends and family'}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -61,8 +66,8 @@ export default function Login() {
                 <span className="text-primary text-sm font-bold">✓</span>
               </div>
               <div>
-                <h3 className="font-semibold text-foreground">Video & Reels</h3>
-                <p className="text-sm text-muted-foreground">Share and discover amazing content</p>
+                <h3 className="font-semibold text-foreground">{t('navigation.reels') || 'Video & Reels'}</h3>
+                <p className="text-sm text-muted-foreground">{t('feed.beFirstToShare') || 'Share and discover amazing content'}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -70,8 +75,8 @@ export default function Login() {
                 <span className="text-primary text-sm font-bold">✓</span>
               </div>
               <div>
-                <h3 className="font-semibold text-foreground">Marketplace</h3>
-                <p className="text-sm text-muted-foreground">Buy and sell with confidence</p>
+                <h3 className="font-semibold text-foreground">{t('common.marketplace') || 'Marketplace'}</h3>
+                <p className="text-sm text-muted-foreground">{t('marketplace.marketplace') || 'Buy and sell with confidence'}</p>
               </div>
             </div>
           </div>
@@ -81,7 +86,7 @@ export default function Login() {
             onClick={() => (window.location.href = getLoginUrl())}
             className="w-full bg-primary text-primary-foreground hover:opacity-90 py-6 text-lg font-semibold rounded-lg transition-all"
           >
-            Sign In with Manus
+            {t('auth.signIn') || 'Sign In with Manus'}
           </Button>
 
           {/* Divider */}
@@ -90,21 +95,21 @@ export default function Login() {
               <div className="w-full border-t border-border"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-muted-foreground">New to Myanmarecommerce?</span>
+              <span className="px-2 bg-white text-muted-foreground">{t('auth.dontHaveAccount') || 'New to Sonesaye?'}</span>
             </div>
           </div>
 
           {/* Sign Up Info */}
           <div className="text-center">
             <p className="text-muted-foreground text-sm mb-3">
-              Create an account to get started
+              {t('auth.registerSuccess') || 'Create an account to get started'}
             </p>
             <Button
               onClick={() => (window.location.href = getLoginUrl())}
               variant="outline"
               className="w-full border-primary text-primary hover:bg-primary/10"
             >
-              Create Account
+              {t('auth.signUp') || 'Create Account'}
             </Button>
           </div>
 
@@ -117,7 +122,7 @@ export default function Login() {
               <span>•</span>
               <a href="#" className="hover:text-primary">Help</a>
             </div>
-            <p>© 2026 Myanmarecommerce. All rights reserved.</p>
+            <p>© 2026 Sonesaye. All rights reserved.</p>
           </div>
         </div>
 

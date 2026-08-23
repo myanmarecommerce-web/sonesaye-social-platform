@@ -75,11 +75,11 @@ export class AIPlatformHelpService {
     const defaultTopics: HelpTopic[] = [
       {
         id: 'topic-1',
-        title: 'Getting Started with Myanmarecommerce',
-        description: 'Learn the basics of using Myanmarecommerce Social',
+        title: 'Getting Started with Sonesaye',
+        description: 'Learn the basics of using Sonesaye Social',
         category: 'getting-started',
         keywords: ['signup', 'login', 'profile', 'account'],
-        content: 'Welcome to Myanmarecommerce! Here are the basic steps to get started...',
+        content: 'Welcome to Sonesaye! Here are the basic steps to get started...',
         relatedTopics: ['topic-2', 'topic-3'],
         views: 1000,
         helpful: 850,
@@ -100,7 +100,7 @@ export class AIPlatformHelpService {
       {
         id: 'topic-3',
         title: 'Using the Marketplace',
-        description: 'Learn how to buy and sell products on Myanmarecommerce',
+        description: 'Learn how to buy and sell products on Sonesaye',
         category: 'marketplace',
         keywords: ['buy', 'sell', 'product', 'transaction'],
         content: 'The marketplace allows you to buy and sell products...',
@@ -331,7 +331,7 @@ export class AIPlatformHelpService {
       'what is a creator account': 'A creator account gives you access to advanced features for content creation.',
       'how do i monetize my content': 'Enable monetization in Settings > Creator Tools > Monetization.',
       'how do i contact support':
-        'Go to Settings > Help & Support > Contact Us or email support@myanmarecommerce.com.',
+        'Go to Settings > Help & Support > Contact Us or email support@sonesaye.com.',
     };
 
     for (const [key, answer] of Object.entries(answers)) {

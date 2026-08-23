@@ -351,8 +351,8 @@ export async function generateProductionValidationReport(): Promise<ProductionVa
 
   return {
     timestamp: new Date().toISOString(),
-    projectName: 'Myanmarecommerce Social',
-    version: 'f5ff62d1',
+    projectName: 'Sonesaye Social',
+    version: '26ee5929',
     environment: 'development',
     overallStatus,
     checkpoints,

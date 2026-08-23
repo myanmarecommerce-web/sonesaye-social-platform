@@ -1,6 +1,6 @@
 import type { CookieOptions, Request } from "express";
 
-export const COOKIE_NAME = "manus-session";
+export { COOKIE_NAME } from "@shared/const";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 

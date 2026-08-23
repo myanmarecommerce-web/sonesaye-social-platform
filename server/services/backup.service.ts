@@ -104,7 +104,7 @@ class BackupService {
             filename: file,
             timestamp,
             size: stats.size,
-            database: process.env.DB_NAME || 'myanmarecommerce',
+            database: process.env.DB_NAME || 'sonesaye',
           });
         }
       }

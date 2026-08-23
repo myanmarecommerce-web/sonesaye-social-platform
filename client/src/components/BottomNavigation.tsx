@@ -12,7 +12,7 @@ interface NavItem {
 }
 
 /**
- * @deprecated Use SoneSayeChatBottomNavigation instead
+ * @deprecated Use SonesayeChatBottomNavigation instead
  */
 export const MessengerBottomNavigation = BottomNavigation;
 
@@ -34,25 +34,36 @@ export default function BottomNavigation() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border md:hidden z-40 shadow-lg">
-      <div className="flex items-center justify-around h-16">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 md:hidden z-40 shadow-lg">
+      <div className="flex items-center justify-around h-16 px-2">
         {navItems.map((item) => (
           <button
             key={item.id}
             onClick={() => setLocation(item.href)}
             className={cn(
-              'flex flex-col items-center justify-center w-full h-full gap-1 transition-colors relative',
+              'flex flex-col items-center justify-center w-full h-full gap-1 px-2 py-2 rounded-lg transition-all duration-200 relative group',
               isActive(item.href)
-                ? 'text-primary'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'text-blue-600'
+                : 'text-gray-600 hover:text-gray-900'
             )}
             aria-label={item.label}
             title={item.label}
+            aria-current={isActive(item.href) ? 'page' : undefined}
           >
-            {item.icon}
-            <span className="text-xs font-medium">{item.label}</span>
+            <span className={cn(
+              'transition-colors',
+              isActive(item.href) ? 'text-blue-600' : 'text-gray-600 group-hover:text-gray-900'
+            )}>
+              {item.icon}
+            </span>
+            <span className={cn(
+              'text-xs font-semibold transition-colors',
+              isActive(item.href) ? 'text-blue-600' : 'text-gray-600 group-hover:text-gray-900'
+            )}>
+              {item.label}
+            </span>
             {item.badge !== undefined && item.badge > 0 && (
-              <span className="absolute top-1 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-accent rounded-full">
+              <span className="absolute top-1 right-1 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full">
                 {item.badge > 9 ? '9+' : item.badge}
               </span>
             )}

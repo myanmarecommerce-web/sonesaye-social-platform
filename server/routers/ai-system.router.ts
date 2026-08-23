@@ -272,12 +272,12 @@ export const aiSystemRouter = router({
     .input(z.object({ userId: z.string() }))
     .query(async ({ input }) => {
       return {
-        message: 'Welcome to Myanmarecommerce! I am Ask Sonesaye, your AI assistant.',
+        message: 'Welcome to Sonesaye! I am Ask Sonesaye, your AI assistant.',
         suggestions: [
           'Search for products',
           'Discover creators',
           'Join groups',
-          'Get help',
+          'Get help'
         ],
       };
     }),

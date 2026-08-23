@@ -1,3 +1,4 @@
+import { createComment, getCommentsByPost } from "../db";
 import { router, protectedProcedure, publicProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
@@ -58,18 +59,12 @@ export const commentsRouter = router({
         // SECURITY: Sanitize input to prevent XSS attacks
         const sanitizedContent = sanitizeInput(input.content);
         
-        const commentId = `comment_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        
-        return {
-          id: commentId,
+        return await createComment({
           postId: input.postId,
           userId: ctx.user.id,
           content: sanitizedContent,
           parentCommentId: input.parentCommentId,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          likeCount: 0,
-        };
+        });
       } catch (error) {
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
@@ -86,11 +81,11 @@ export const commentsRouter = router({
     }))
     .query(async ({ input }) => {
       try {
-        // In production, use db.getCommentsByPost(input.postId, input.limit, input.offset)
+        const comments = await getCommentsByPost(input.postId, input.limit, input.offset);
         return {
-          comments: [],
-          hasMore: false,
-          nextCursor: undefined,
+          comments,
+          hasMore: comments.length === input.limit,
+          nextCursor: comments.length > 0 ? input.offset + comments.length : undefined,
         };
       } catch (error) {
         throw new TRPCError({

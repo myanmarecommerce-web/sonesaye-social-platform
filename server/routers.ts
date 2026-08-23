@@ -1,3 +1,5 @@
+import { postsRouter } from "./routers/posts.router";
+import { commentsRouter } from "./routers/comments.router";
 import { COOKIE_NAME, getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
@@ -6,6 +8,7 @@ import * as db from "./db";
 import { TRPCError } from "@trpc/server";
 
 // Import all sub-routers
+import { authRouter } from "./routers/auth.router";
 import { feedRouter } from "./routers/feed.router";
 import { reelsRouter } from "./routers/reels.router";
 import { chatRouter } from "./routers/chat.router";
@@ -39,18 +42,12 @@ import { phase21ReportingRouter } from "./routers/phase21-reporting.router";
 import { searchV2Router } from "./routers/search-v2.router";
 import { businessDashboardRouter } from "./routers/business-dashboard.router";
 import { walletRouter } from "./routers/wallet.router";
+import { inventoryRouter } from "./routers/inventory.router";
+import { relationshipsRouter } from "./routers/relationships.router";
 
 export const appRouter = router({
-  auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
-    }),
-  }),
+  auth: authRouter,
+  comments: commentsRouter,
   chat: chatRouter,
   ai: aiRouter,
   aiSystem: aiSystemRouter,
@@ -72,6 +69,8 @@ export const appRouter = router({
   scalabilityValidation: scalabilityValidationRouter,
   phase21Reporting: phase21ReportingRouter,
   searchV2: searchV2Router,
+  inventory: inventoryRouter,
+  relationships: relationshipsRouter,
 
   // User Profile
   user: router({
@@ -81,18 +80,101 @@ export const appRouter = router({
         const userId = input.userId || ctx.user.id;
         const user = await db.getUserById(userId);
         if (!user) throw new TRPCError({ code: "NOT_FOUND" });
-        return user;
+
+      const database = await db.getDb();
+
+      const isFollowing =
+        ctx.user.id === userId
+          ? false
+          : await db.isFollowing(ctx.user.id, userId);
+
+      if (!database) {
+        return {
+          ...user,
+          postsCount: 0,
+          followersCount: 0,
+          followingCount: 0,
+          isFollowing,
+        };
+      }
+
+      const { posts } = await import("../drizzle/schema-feed");
+      const { relationships } = await import("../drizzle/schema-social");
+      const { eq, count } = await import("drizzle-orm");
+
+      const [postResult, followerResult, followingResult] = await Promise.all([
+        database.select({ count: count() })
+          .from(posts)
+          .where(eq(posts.userId, userId)),
+
+        database.select({ count: count() })
+          .from(relationships)
+          .where(eq(relationships.followingId, userId)),
+
+        database.select({ count: count() })
+          .from(relationships)
+          .where(eq(relationships.followerId, userId)),
+      ]);
+
+      return {
+        ...user,
+        postsCount: Number(postResult[0]?.count ?? 0),
+        followersCount: Number(followerResult[0]?.count ?? 0),
+        followingCount: Number(followingResult[0]?.count ?? 0),
+        isFollowing,
+      };
       }),
 
     updateProfile: protectedProcedure
       .input(z.object({
+        displayName: z.string().min(1).max(255).optional(),
         bio: z.string().optional(),
         profilePicture: z.string().optional(),
         coverPhoto: z.string().optional(),
+        onboardingCompleted: z.boolean().optional(),
+        accountPurpose: z.enum(['personal', 'business']).optional(),
+        gender: z.string().max(20).optional(),
+        businessCategories: z.array(z.string()).optional(),
       }))
       .mutation(async ({ input, ctx }) => {
-        // In production, use db.updateUser
-        return { success: true };
+        const updates: Record<string, unknown> = {};
+
+        if (input.displayName !== undefined) updates.displayName = input.displayName;
+        if (input.bio !== undefined) updates.bio = input.bio;
+        if (input.profilePicture !== undefined) updates.avatar = input.profilePicture;
+        if (input.onboardingCompleted !== undefined) {
+          updates.onboardingCompleted = input.onboardingCompleted;
+        }
+        if (input.accountPurpose !== undefined) {
+          updates.accountPurpose = input.accountPurpose;
+        }
+        if (input.gender !== undefined) updates.gender = input.gender;
+        if (input.businessCategories !== undefined) {
+          updates.businessCategories = input.businessCategories;
+        }
+
+        const user = await db.updateUser(ctx.user.id, updates);
+
+        if (!user) {
+          throw new TRPCError({
+            code: 'INTERNAL_SERVER_ERROR',
+            message: 'Failed to update profile',
+          });
+        }
+
+        return { success: true, user };
+      }),
+
+    follow: protectedProcedure
+      .input(z.object({ userId: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        return await db.followUser(ctx.user.id, input.userId);
+      }),
+
+    unfollow: protectedProcedure
+      .input(z.object({ userId: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        return await db.unfollowUser(ctx.user.id, input.userId);
       }),
 
     toggleCreatorMode: protectedProcedure
@@ -102,89 +184,7 @@ export const appRouter = router({
       }),
   }),
 
-  // Posts
-  posts: router({
-    create: protectedProcedure
-      .input(z.object({
-        content: z.string(),
-        images: z.array(z.string()).optional(),
-        videos: z.array(z.string()).optional(),
-      }))
-      .mutation(async ({ input, ctx }) => {
-        const result = await db.createPost(ctx.user.id, input.content, input.images, input.videos);
-        return { success: true, postId: (result as any)[0]?.insertId || 1 };
-      }),
-
-    getFeed: protectedProcedure
-      .input(z.object({
-        limit: z.number().default(20),
-        offset: z.number().default(0),
-      }))
-      .query(async ({ input }) => {
-        const feedPosts = await db.getFeedPosts(0, input.limit, input.offset);
-        const postsArray = Array.isArray(feedPosts) ? feedPosts : [];
-        return {
-          posts: postsArray,
-          hasMore: postsArray.length >= input.limit,
-        };
-      }),
-
-    getById: publicProcedure
-      .input(z.object({ postId: z.string() }))
-      .query(async ({ input }) => {
-        const post = await db.getPostById(input.postId);
-        if (!post) throw new TRPCError({ code: "NOT_FOUND" });
-        return post;
-      }),
-
-    react: protectedProcedure
-      .input(z.object({
-        postId: z.string(),
-        reactionType: z.enum(["like", "love", "haha", "wow", "sad", "angry"]),
-      }))
-      .mutation(async ({ input, ctx }) => {
-        await db.addPostReaction(input.postId, ctx.user.id, input.reactionType);
-        return { success: true };
-      }),
-
-    removeReaction: protectedProcedure
-      .input(z.object({ postId: z.string() }))
-      .mutation(async ({ input, ctx }) => {
-        await db.removePostReaction(input.postId, ctx.user.id);
-        return { success: true };
-      }),
-
-    getReactions: publicProcedure
-      .input(z.object({ postId: z.string() }))
-      .query(async ({ input }) => {
-        const reactions = await db.getPostReactions(input.postId);
-        return reactions;
-      }),
-
-    share: protectedProcedure
-      .input(z.object({
-        postId: z.string(),
-        caption: z.string().optional(),
-      }))
-      .mutation(async ({ input, ctx }) => {
-        // Share post logic
-        return { success: true };
-      }),
-
-    like: protectedProcedure
-      .input(z.object({ postId: z.string() }))
-      .mutation(async ({ input, ctx }) => {
-        await db.addPostReaction(input.postId, ctx.user.id, 'like');
-        return { success: true, postId: input.postId, likeCount: 1 };
-      }),
-
-    unlike: protectedProcedure
-      .input(z.object({ postId: z.string() }))
-      .mutation(async ({ input, ctx }) => {
-        await db.removePostReaction(input.postId, ctx.user.id);
-        return { success: true, postId: input.postId, likeCount: 0 };
-      }),
-  }),
+  posts: postsRouter,
 
   // Stories
   stories: router({
