@@ -1,0 +1,54 @@
+[Unit]
+Description=Sonesaye Social Platform Application
+Documentation=https://github.com/myanmarecommerce-web/sonesaye-social-platform
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/sonesaye/current
+
+# Environment variables
+EnvironmentFile=/opt/sonesaye/current/.env
+Environment="NODE_ENV=production"
+Environment="NODE_OPTIONS=--max-old-space-size=1024"
+
+# Start command
+ExecStart=/usr/bin/node /opt/sonesaye/current/dist/server/index.js
+
+# Restart policy
+Restart=always
+RestartSec=10
+StartLimitInterval=600
+StartLimitBurst=5
+
+# Process management
+KillMode=process
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/sonesaye/logs /opt/sonesaye/backups
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=65536
+MemoryLimit=2G
+CPUQuota=50%
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sonesaye
+
+# Health check
+ExecHealthCheck=/usr/bin/curl -f http://localhost:3000/health || exit 1
+
+[Install]
+WantedBy=multi-user.target

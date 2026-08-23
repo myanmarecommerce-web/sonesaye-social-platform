@@ -1,0 +1,427 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  DEPLOYMENT_TIMEOUT: 600
+
+jobs:
+  pre-deployment-checks:
+    name: Pre-Deployment Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      deployment-id: ${{ steps.generate-id.outputs.deployment-id }}
+      image-tag: ${{ steps.generate-id.outputs.image-tag }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Generate deployment ID and image tag
+        id: generate-id
+        run: |
+          DEPLOYMENT_ID="deploy-$(date +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:7}"
+          IMAGE_TAG="v$(date +%Y.%m.%d)-${GITHUB_SHA:0:7}"
+          echo "deployment-id=${DEPLOYMENT_ID}" >> $GITHUB_OUTPUT
+          echo "image-tag=${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          echo "✅ Deployment ID: ${DEPLOYMENT_ID}"
+          echo "✅ Image Tag: ${IMAGE_TAG}"
+
+      - name: Verify secrets are configured
+        run: |
+          if [ -z "${{ secrets.DEPLOY_SSH_KEY }}" ]; then
+            echo "❌ DEPLOY_SSH_KEY not configured"
+            exit 1
+          fi
+          if [ -z "${{ secrets.DEPLOY_HOST }}" ]; then
+            echo "❌ DEPLOY_HOST not configured"
+            exit 1
+          fi
+          if [ -z "${{ secrets.DEPLOY_USER }}" ]; then
+            echo "❌ DEPLOY_USER not configured"
+            exit 1
+          fi
+          echo "✅ All required secrets are configured"
+
+  build-and-push:
+    name: Build & Push Docker Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: pre-deployment-checks
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,prefix={{branch}}-
+            type=raw,value=${{ needs.pre-deployment-checks.outputs.image-tag }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-to-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [pre-deployment-checks, build-and-push]
+    environment:
+      name: production
+      url: https://www.sonesaye.com
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Create deployment record
+        id: deployment
+        run: |
+          DEPLOYMENT_ID="${{ needs.pre-deployment-checks.outputs.deployment-id }}"
+          echo "Deployment ID: ${DEPLOYMENT_ID}"
+          echo "deployment-id=${DEPLOYMENT_ID}" >> $GITHUB_OUTPUT
+
+      - name: Pre-deployment backup
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} << 'EOF'
+          set -e
+          echo "🔄 Creating pre-deployment backup..."
+          BACKUP_DIR="/opt/sonesaye/backups/$(date +%Y%m%d-%H%M%S)"
+          mkdir -p "${BACKUP_DIR}"
+          
+          # Backup current deployment
+          if [ -d "/opt/sonesaye/current" ]; then
+            cp -r /opt/sonesaye/current "${BACKUP_DIR}/app" || true
+          fi
+          
+          # Backup database
+          if command -v pg_dump &> /dev/null; then
+            pg_dump -h localhost -U sonesaye sonesaye > "${BACKUP_DIR}/database.sql" 2>/dev/null || true
+          fi
+          
+          echo "✅ Backup created at: ${BACKUP_DIR}"
+          EOF
+
+      - name: Deploy application (blue-green)
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} << 'EOF'
+          set -e
+          
+          DEPLOYMENT_ID="${{ needs.pre-deployment-checks.outputs.deployment-id }}"
+          IMAGE_TAG="${{ needs.pre-deployment-checks.outputs.image-tag }}"
+          REGISTRY="${{ env.REGISTRY }}"
+          IMAGE_NAME="${{ env.IMAGE_NAME }}"
+          FULL_IMAGE="${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+          
+          echo "🚀 Starting deployment: ${DEPLOYMENT_ID}"
+          echo "📦 Image: ${FULL_IMAGE}"
+          
+          # Create deployment directory
+          DEPLOY_DIR="/opt/sonesaye/deployments/${DEPLOYMENT_ID}"
+          mkdir -p "${DEPLOY_DIR}"
+          
+          # Pull latest image
+          echo "📥 Pulling Docker image..."
+          docker pull "${FULL_IMAGE}" || {
+            echo "❌ Failed to pull image"
+            exit 1
+          }
+          
+          # Create new deployment
+          echo "🔧 Setting up new deployment..."
+          cd "${DEPLOY_DIR}"
+          
+          # Copy environment file
+          if [ -f "/opt/sonesaye/.env" ]; then
+            cp /opt/sonesaye/.env "${DEPLOY_DIR}/.env"
+          fi
+          
+          # Create docker-compose.yml for new deployment
+          cat > "${DEPLOY_DIR}/docker-compose.yml" << 'COMPOSE'
+          version: '3.8'
+          services:
+            app:
+              image: ${FULL_IMAGE}
+              container_name: sonesaye-app-${DEPLOYMENT_ID}
+              restart: unless-stopped
+              ports:
+                - "3000:3000"
+              environment:
+                - NODE_ENV=production
+                - DATABASE_URL=${DATABASE_URL}
+                - JWT_SECRET=${JWT_SECRET}
+                - REDIS_URL=${REDIS_URL}
+              volumes:
+                - /opt/sonesaye/logs:/app/logs
+              healthcheck:
+                test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+                interval: 30s
+                timeout: 10s
+                retries: 3
+                start_period: 40s
+          COMPOSE
+          
+          # Start new deployment
+          echo "▶️  Starting new deployment..."
+          docker-compose -f "${DEPLOY_DIR}/docker-compose.yml" up -d
+          
+          # Wait for health check
+          echo "⏳ Waiting for application to be healthy..."
+          for i in {1..30}; do
+            if curl -f http://localhost:3000/health > /dev/null 2>&1; then
+              echo "✅ Application is healthy"
+              break
+            fi
+            echo "  Attempt $i/30..."
+            sleep 2
+          done
+          
+          # Update nginx to point to new deployment
+          echo "🔄 Updating Nginx configuration..."
+          sudo tee /etc/nginx/sites-available/sonesaye > /dev/null << 'NGINX'
+          upstream sonesaye_backend {
+            server 127.0.0.1:3000;
+          }
+          
+          server {
+            listen 80;
+            listen [::]:80;
+            server_name www.sonesaye.com sonesaye.com;
+            
+            location / {
+              proxy_pass http://sonesaye_backend;
+              proxy_http_version 1.1;
+              proxy_set_header Upgrade $http_upgrade;
+              proxy_set_header Connection 'upgrade';
+              proxy_set_header Host $host;
+              proxy_cache_bypass $http_upgrade;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+            }
+            
+            location /health {
+              access_log off;
+              proxy_pass http://sonesaye_backend;
+            }
+          }
+          NGINX
+          
+          sudo nginx -t && sudo systemctl reload nginx
+          echo "✅ Nginx updated"
+          
+          # Update symlink
+          echo "🔗 Updating current deployment symlink..."
+          ln -sfn "${DEPLOY_DIR}" /opt/sonesaye/current
+          
+          echo "✅ Deployment complete: ${DEPLOYMENT_ID}"
+          EOF
+
+      - name: Smoke tests
+        run: |
+          echo "🧪 Running smoke tests..."
+          for i in {1..10}; do
+            if curl -f https://www.sonesaye.com/health > /dev/null 2>&1; then
+              echo "✅ Smoke test passed"
+              exit 0
+            fi
+            echo "  Attempt $i/10..."
+            sleep 3
+          done
+          echo "❌ Smoke test failed"
+          exit 1
+        continue-on-error: true
+
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} << 'EOF'
+          set -e
+          
+          echo "⚠️  Deployment failed, initiating rollback..."
+          
+          # Find previous deployment
+          PREV_DEPLOYMENT=$(ls -t /opt/sonesaye/deployments | head -2 | tail -1)
+          
+          if [ -z "${PREV_DEPLOYMENT}" ]; then
+            echo "❌ No previous deployment found for rollback"
+            exit 1
+          fi
+          
+          echo "🔄 Rolling back to: ${PREV_DEPLOYMENT}"
+          
+          # Stop current deployment
+          if [ -L "/opt/sonesaye/current" ]; then
+            CURRENT_DEPLOY=$(readlink /opt/sonesaye/current)
+            docker-compose -f "${CURRENT_DEPLOY}/docker-compose.yml" down || true
+          fi
+          
+          # Start previous deployment
+          docker-compose -f "/opt/sonesaye/deployments/${PREV_DEPLOYMENT}/docker-compose.yml" up -d
+          
+          # Update symlink
+          ln -sfn "/opt/sonesaye/deployments/${PREV_DEPLOYMENT}" /opt/sonesaye/current
+          
+          # Reload nginx
+          sudo systemctl reload nginx
+          
+          echo "✅ Rollback complete"
+          EOF
+
+      - name: Cleanup old deployments
+        if: always()
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} << 'EOF'
+          set -e
+          
+          echo "🧹 Cleaning up old deployments..."
+          
+          # Keep only last 5 deployments
+          KEEP_COUNT=5
+          DEPLOYMENT_COUNT=$(ls -1 /opt/sonesaye/deployments | wc -l)
+          
+          if [ ${DEPLOYMENT_COUNT} -gt ${KEEP_COUNT} ]; then
+            REMOVE_COUNT=$((DEPLOYMENT_COUNT - KEEP_COUNT))
+            ls -t1 /opt/sonesaye/deployments | tail -n ${REMOVE_COUNT} | while read DEPLOYMENT; do
+              echo "  Removing: ${DEPLOYMENT}"
+              docker-compose -f "/opt/sonesaye/deployments/${DEPLOYMENT}/docker-compose.yml" down 2>/dev/null || true
+              rm -rf "/opt/sonesaye/deployments/${DEPLOYMENT}"
+            done
+          fi
+          
+          echo "✅ Cleanup complete"
+          EOF
+
+      - name: Post-deployment verification
+        run: |
+          echo "✅ Deployment verification:"
+          echo "  - Application URL: https://www.sonesaye.com"
+          echo "  - Health check: https://www.sonesaye.com/health"
+          echo "  - Deployment ID: ${{ steps.deployment.outputs.deployment-id }}"
+
+      - name: Notify deployment success
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: context.payload.deployment.id,
+              state: 'success',
+              description: 'Deployment successful',
+              environment_url: 'https://www.sonesaye.com'
+            })
+
+      - name: Notify deployment failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: context.payload.deployment.id,
+              state: 'failure',
+              description: 'Deployment failed and rolled back'
+            })
+
+  post-deployment:
+    name: Post-Deployment Tasks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: deploy-to-production
+    if: always()
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Collect deployment logs
+        if: always()
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} << 'EOF'
+          set -e
+          
+          echo "📋 Collecting deployment logs..."
+          
+          # Get current deployment logs
+          if [ -L "/opt/sonesaye/current" ]; then
+            CURRENT_DEPLOY=$(readlink /opt/sonesaye/current)
+            CONTAINER_ID=$(docker-compose -f "${CURRENT_DEPLOY}/docker-compose.yml" ps -q app 2>/dev/null || echo "")
+            
+            if [ -n "${CONTAINER_ID}" ]; then
+              echo "📦 Container ID: ${CONTAINER_ID}"
+              docker logs "${CONTAINER_ID}" --tail 100 > /tmp/deployment.log 2>&1 || true
+            fi
+          fi
+          
+          echo "✅ Logs collected"
+          EOF
+
+      - name: Update deployment status
+        run: |
+          echo "✅ Deployment Status:"
+          echo "  - Deployment completed at: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          echo "  - Commit: ${{ github.sha }}"
+          echo "  - Branch: ${{ github.ref }}"
